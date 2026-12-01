@@ -196,6 +196,28 @@ describe('simulation', () => {
     expect(relics).toBeGreaterThanOrEqual(2);
     expect(sim.boss?.kind).toBe('eclipse');
   }, 60000);
+  it('tailwind quickens the bearer and stillness slows the night', () => {
+    const sim = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    expect(sim.hasteBoost()).toBe(1);
+    sim.omen = { id: 'tailwind', t: 20, acc: 0 };
+    expect(sim.hasteBoost()).toBeCloseTo(1.25);
+    const input = { mx: 1, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
+    const x0 = sim.player.x;
+    for (let i = 0; i < 30; i++) sim.step(1 / 60, input);
+    const fast = sim.player.x - x0;
+    const calm = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const x1 = calm.player.x;
+    for (let i = 0; i < 30; i++) calm.step(1 / 60, input);
+    expect(fast).toBeGreaterThan((calm.player.x - x1) * 1.1);
+    calm.omen = { id: 'stillness', t: 20, acc: 0 };
+    const e = calm.spawnEnemy('shade', calm.player.x + 8, calm.player.z, false, 1);
+    const d0 = Math.hypot(e.x - calm.player.x, e.z - calm.player.z);
+    const still = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    for (let i = 0; i < 30; i++) calm.step(1 / 60, still);
+    const moved = d0 - Math.hypot(e.x - calm.player.x, e.z - calm.player.z);
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThan(e.speed * 0.5 * 0.9);
+  });
   it('a trial win does not unlock regions or count as a dawn', () => {
     const save = defaultSave();
     const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, trial: true });
