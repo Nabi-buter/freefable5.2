@@ -13,7 +13,7 @@ import { makeChestPending, makeLevelPending, makeMerchantPending, makeRelicPendi
 import { castSkill, updateSkill } from './skills';
 
 /** timed events during a run */
-export type OmenId = 'golden' | 'deepdark' | 'starfall';
+export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness';
 
 export interface RunConfig {
   seed: number;
@@ -311,7 +311,8 @@ export class Sim {
 
   /** temporary attack-speed multiplier (Overclock) */
   hasteBoost(): number {
-    return this.skill === 'overclock' && this.player.skillT > 0 ? (this.awakened() ? 1.9 : 1.7) : 1;
+    const omen = this.omen?.id === 'tailwind' ? 1.25 : 1;
+    return omen * (this.skill === 'overclock' && this.player.skillT > 0 ? (this.awakened() ? 1.9 : 1.7) : 1);
   }
 
   /** the chosen awakening of the signature ability (picked at the third beacon) */
@@ -702,7 +703,7 @@ export class Sim {
   }
 
   dropXp(x: number, z: number, v: number) {
-    if (this.omen && (this.omen.id === 'golden' || this.omen.id === 'deepdark')) v *= this.omen.id === 'golden' ? 2 : 1.5;
+    if (this.omen) v *= this.omen.id === 'golden' ? 2 : this.omen.id === 'deepdark' ? 1.5 : this.omen.id === 'stillness' ? 0.8 : 1;
     if (this.xpCount > 420) {
       // merge into an existing gem to bound entity count
       for (let tries = 0; tries < 6; tries++) {
@@ -937,7 +938,7 @@ export class Sim {
       }
     } else {
       const k = 1 - Math.exp(-16 * dt);
-      const sp = st.speed * (p.slowT > 0 ? 0.62 : 1) * (p.skillT > 0 ? (this.skill === 'cinderstep' ? 1.45 : this.skill === 'whirl' ? 1.2 : 1) : 1) * (p.glowT > 0 ? 1.18 : 1);
+      const sp = st.speed * (p.slowT > 0 ? 0.62 : 1) * (p.skillT > 0 ? (this.skill === 'cinderstep' ? 1.45 : this.skill === 'whirl' ? 1.2 : 1) : 1) * (p.glowT > 0 ? 1.18 : 1) * (this.omen?.id === 'tailwind' ? 1.2 : 1);
       p.vx += (mx * sp - p.vx) * k;
       p.vz += (mz * sp - p.vz) * k;
     }

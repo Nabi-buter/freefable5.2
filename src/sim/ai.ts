@@ -62,7 +62,7 @@ export function updateDirector(sim: Sim, dt: number) {
   let channeling = false;
   for (const b of sim.beacons) if (b.channeling) channeling = true;
   // gentle opening, steep late game: fewer foes in the first minutes, a real horde once the build is online
-  let rate = (1.1 + 0.6 * I + 0.09 * I * I) * sim.curve(0.65, 0.08) * sim.diff.spawn * sim.spawnBoost * (sim.omen?.id === 'deepdark' ? 1.6 : 1);
+  let rate = (1.1 + 0.6 * I + 0.09 * I * I) * sim.curve(0.65, 0.08) * sim.diff.spawn * sim.spawnBoost * (sim.omen?.id === 'deepdark' ? 1.6 : sim.omen?.id === 'stillness' ? 0.5 : 1);
   if (channeling) rate *= 1.6;
   if (sim.boss) rate *= 0.4;
   const maxAlive = Math.min(440, 50 + 30 * I);
@@ -159,7 +159,7 @@ export function updateDirector(sim: Sim, dt: number) {
     if (d.omenT <= 0) {
       d.omenT = sim.rng.range(170, 220) * (sim.hasRelic('omenbell') ? 0.6 : 1);
       // the Deepening Dark only once a build has had time to come together
-      const ids: OmenId[] = sim.time > 360 ? ['golden', 'deepdark', 'starfall'] : ['golden', 'starfall'];
+      const ids: OmenId[] = sim.time > 360 ? ['golden', 'deepdark', 'starfall', 'tailwind', 'stillness'] : ['golden', 'starfall', 'tailwind'];
       const id = ids[Math.floor(sim.rng.next() * ids.length)];
       sim.omen = { id, t: sim.hasRelic('omenbell') ? 32 : 20, acc: 0 };
       sim.events.push({ t: 'announce', key: 'omen.' + id, tone: id === 'deepdark' ? 'warn' : 'good' });
@@ -227,13 +227,13 @@ export function updateEnemies(sim: Sim, dt: number) {
           if (!e.alive) continue;
         }
       }
-      let speedMul = 1;
+      let speedMul = sim.omen?.id === 'stillness' && !e.boss ? 0.8 : 1;
       if (e.freezeT > 0) {
         e.freezeT -= dt;
         speedMul = 0;
       } else if (e.chillT > 0) {
         e.chillT -= dt;
-        speedMul = 0.55;
+        speedMul *= 0.55;
       }
       // knockback
       if (e.kx !== 0 || e.kz !== 0) {
