@@ -682,7 +682,7 @@ export class Sim {
     for (const b of this.bigs) if (b.alive && b.kind === 'herald') return;
     // wave cleared
     g.wave++;
-    this.heal(p.st.maxHp * 0.35);
+    this.heal(p.st.maxHp * 0.5);
     if (g.wave >= 3) {
       this.gauntlet = null;
       this.bossT = 6;
@@ -774,7 +774,7 @@ export class Sim {
     // bosses scale with the clock only: rushing the beacons must not buy an easier fight
     const loops = this.stats.loops;
     // rushing the beacons must not buy a weaker boss: the clock counts as at least ten minutes
-    if (boss) hpMul = (1 + 0.08 * Math.max(10, this.time / 60)) * (kind === 'herald' ? 1 + 0.35 * (this.gauntlet ? 2 + this.gauntlet.wave : this.stats.beacons) : 1 + loops + 0.25 * loops * loops) * this.diff.hp;
+    if (boss) hpMul = (1 + 0.08 * Math.max(10, this.time / 60)) * (kind === 'herald' ? 1 + 0.35 * (this.gauntlet ? 1.5 + this.gauntlet.wave : this.stats.beacons) : 1 + loops + 0.25 * loops * loops) * this.diff.hp;
     const biome = this.world.biome;
     // endless night: every cycle the horde gets tougher and faster, so no build can coast forever
     if (!boss) hpMul *= biome.enemyHp * (1 + 0.1 * loops);
