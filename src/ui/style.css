@@ -137,6 +137,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .pick-grid.eight { grid-template-columns: repeat(8, 1fr); gap: 0.35em; }
 .pick-grid.nine { grid-template-columns: repeat(9, 1fr); gap: 0.3em; }
 .pick-grid.nine .pick { padding-left: 0.1em; padding-right: 0.1em; }
+.pick-grid.ten { grid-template-columns: repeat(10, 1fr); gap: 0.25em; }
+.pick-grid.ten .pick { padding-left: 0.05em; padding-right: 0.05em; }
+.pick-grid.ten .pick .nm { font-size: 0.72em; }
 .pick-grid.nine .pick .nm { font-size: 0.66em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pick-grid.nine .pick .pic { width: 2.6em; height: 2.6em; }
 .pick-grid.eight .pick { padding-left: 0.15em; padding-right: 0.15em; }

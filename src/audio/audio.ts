@@ -499,6 +499,13 @@ export class AudioEngine {
               this.tone(1200, 0.5, { type: 'triangle', to: 1800, vol: 0.05, rev: 0.6 });
               this.tone(1800, 0.5, { type: 'sine', to: 2400, vol: 0.03, rev: 0.6 });
               break;
+            case 'reap':
+              this.noise(0.45, { type: 'bandpass', freq: 3000, to: 500, q: 1.5, vol: 0.13 });
+              this.tone(160, 0.4, { to: 70, vol: 0.12 });
+              break;
+            case 'crescent':
+              this.noise(0.35, { type: 'bandpass', freq: 1500, to: 4200, q: 2, vol: 0.09 });
+              break;
             case 'whirl':
               this.noise(1.0, { type: 'bandpass', freq: 600, to: 1800, q: 2, vol: 0.12 });
               break;

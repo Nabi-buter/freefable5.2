@@ -236,6 +236,29 @@ export function castSkill(sim: Sim): boolean {
       }
       break;
     }
+    case 'reap': {
+      // one great sweep of the scythe: everything in reach is cut, and the bearer drinks a little of it back
+      radius = 6.5 * area;
+      const list = sim.near(p.x, p.z, radius);
+      let n = 0;
+      for (let i = 0; i < list.length; i++) {
+        strike(sim, list[i], 40 + 9 * L, 0.4, 9);
+        n++;
+      }
+      if (n) sim.heal(Math.min(40, n * 2));
+      break;
+    }
+    case 'crescent': {
+      // a ring of piercing crescent blades flung outward
+      radius = 10;
+      const dmg = (40 + 9 * L) * sim.awDamage();
+      const off = p.aim;
+      for (let i = 0; i < 12; i++) {
+        const a = off + (i / 12) * Math.PI * 2;
+        sim.projs.push({ id: sim.id(), kind: 'ember', weapon: 'scythe', x: p.x, z: p.z, vx: Math.cos(a) * 15, vz: Math.sin(a) * 15, life: 1.1, maxLife: 1.1, r: 0.8 * area, dmg, pierce: 99, hits: [], target: null, evolved: false, phase: 0, spin: 0, alive: true });
+      }
+      break;
+    }
     case 'cinderstep': {
       radius = 3;
       p.skillT = 4.5;

@@ -855,6 +855,19 @@ export class GameView {
             case 'whirl':
               this.ring(ev.x, ev.z, 0.3, ev.r, 0.3, 0.9, 1.8, 2);
               break;
+            case 'reap': {
+              this.ring(ev.x, ev.z, 0.6, ev.r, 0.35, 1.6, 1.1, 0.5);
+              for (let k = 0; k < 40; k++) {
+                const a = (k / 40) * TAU;
+                const rr = ev.r * (0.6 + Math.random() * 0.35);
+                this.sparks.spawn(ev.x + Math.cos(a) * rr, y + 0.8, ev.z + Math.sin(a) * rr, -Math.sin(a) * 7, 0.5, Math.cos(a) * 7, 0.3, 0.55, 1.4, 1.0, 0.5, { drag: 3 });
+              }
+              this.addShake(0.35);
+              break;
+            }
+            case 'crescent':
+              this.ring(ev.x, ev.z, 0.3, 3, 0.3, 1.5, 1.3, 0.8);
+              break;
             case 'overclock':
               this.ring(ev.x, ev.z, 0.3, 5, 0.35, 2.2, 1.6, 0.5);
               this.burst(ev.x, y + 1, ev.z, 36, 7, 0.5, 0.45, 2.4, 1.8, 0.6, 1, 2, 2);

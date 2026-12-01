@@ -339,8 +339,8 @@ export const RELIC_COLORS: Record<RelicId, number> = {
 };
 
 // ---------------------------------------------------------------- characters
-export type CharId = 'kindler' | 'stormcaller' | 'warden' | 'frostweaver' | 'ashwalker' | 'stargazer' | 'tinker' | 'moonknight' | 'huntress';
-export const CHAR_IDS: CharId[] = ['kindler', 'stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer', 'tinker', 'moonknight', 'huntress'];
+export type CharId = 'kindler' | 'stormcaller' | 'warden' | 'frostweaver' | 'ashwalker' | 'stargazer' | 'tinker' | 'moonknight' | 'huntress' | 'reaper';
+export const CHAR_IDS: CharId[] = ['kindler', 'stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer', 'tinker', 'moonknight', 'huntress', 'reaper'];
 
 export interface CharDef {
   id: CharId;
@@ -362,7 +362,7 @@ export interface CharDef {
 }
 
 // ---------------------------------------------------------------- signature abilities
-export type SkillId = 'flare' | 'tempest' | 'bulwark' | 'deepfreeze' | 'cinderstep' | 'starcall' | 'pyre' | 'blink' | 'sanctuary' | 'vortex' | 'effigy' | 'stasis' | 'overclock' | 'barrage' | 'reflect' | 'whirl' | 'decoy' | 'mark';
+export type SkillId = 'flare' | 'tempest' | 'bulwark' | 'deepfreeze' | 'cinderstep' | 'starcall' | 'pyre' | 'blink' | 'sanctuary' | 'vortex' | 'effigy' | 'stasis' | 'overclock' | 'barrage' | 'reflect' | 'whirl' | 'decoy' | 'mark' | 'reap' | 'crescent';
 export interface SkillDef {
   id: SkillId;
   /** cooldown, seconds */
@@ -388,6 +388,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   whirl: { id: 'whirl', cd: 16, color: 0x9feaff },
   decoy: { id: 'decoy', cd: 20, color: 0x9a7aff },
   mark: { id: 'mark', cd: 16, color: 0xff6bd0 },
+  reap: { id: 'reap', cd: 18, color: 0xffc47a },
+  crescent: { id: 'crescent', cd: 13, color: 0xffe0a8 },
 };
 
 export const CHARS: Record<CharId, CharDef> = {
@@ -400,6 +402,7 @@ export const CHARS: Record<CharId, CharDef> = {
   tinker: { id: 'tinker', weapon: 'totem', hp: 105, speed: 7.3, armor: 1, might: 1.05, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'overclock', alt: 'barrage', cloak: 0x5a4030, accent: 0xffd070 },
   moonknight: { id: 'moonknight', weapon: 'glaive', hp: 125, speed: 7.2, armor: 2, might: 1.12, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reflect', alt: 'whirl', cloak: 0x34405e, accent: 0xd8e8ff },
   huntress: { id: 'huntress', weapon: 'darts', hp: 85, speed: 7.8, armor: 0, might: 1.05, haste: 1.05, area: 1, xp: 1, dashCharges: 2, skill: 'decoy', alt: 'mark', cloak: 0x2a1a3a, accent: 0xff6bd0 },
+  reaper: { id: 'reaper', weapon: 'scythe', hp: 125, speed: 7.4, armor: 2, might: 1.1, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reap', alt: 'crescent', cloak: 0x2a2a24, accent: 0xffc47a },
 };
 
 /** lightbearer mastery: wins needed for each star (1, 2, 3) */
@@ -419,6 +422,7 @@ export const ALT_SKINS: Record<CharId, [number, number]> = {
   tinker: [0x2a4a4a, 0x6cf2ff],
   moonknight: [0x5a1a2a, 0xff6a6a],
   huntress: [0x1a3a2a, 0x7dffb0],
+  reaper: [0x3a1a1a, 0xff8a6a],
 };
 
 /** the herald's mantle: crimson and gold, won by finishing the Gauntlet with that lightbearer */

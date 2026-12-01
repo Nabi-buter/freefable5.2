@@ -145,6 +145,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   giveChar('tinker', p.level >= 30);
   giveChar('huntress', sim.stats.eliteKills >= 6);
   giveChar('moonknight', Object.values(st.winsByChar).filter((n) => (n ?? 0) > 0).length >= 3);
+  giveChar('reaper', p.weapons.some((w) => w.id === 'scythe' && w.level >= EVOLVED_LEVEL) || sim.stats.kills >= 2500);
   giveChar('stargazer', p.weapons.filter((w) => w.level >= EVOLVED_LEVEL).length >= 2);
   const unlockedBiomes: BiomeId[] = [];
   const giveBiome = (b: BiomeId, cond: boolean) => {
