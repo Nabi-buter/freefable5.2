@@ -82,7 +82,8 @@ export function makeRelicPending(sim: Sim): Pending | null {
   const avail = RELIC_IDS.filter((r) => !sim.hasRelic(r) && !sim.banished.has('r:' + r));
   if (avail.length === 0) return null;
   sim.rng.shuffle(avail);
-  return { type: 'relic', choices: avail.slice(0, 3).map((id) => ({ type: 'relic', id }) as Choice) };
+  const n = 3 + ((sim.cfg.meta.m_relic ?? 0) > 0 ? 1 : 0);
+  return { type: 'relic', choices: avail.slice(0, n).map((id) => ({ type: 'relic', id }) as Choice) };
 }
 
 export function applyChoice(sim: Sim, c: Choice) {

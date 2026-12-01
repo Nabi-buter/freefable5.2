@@ -485,6 +485,7 @@ export class Sim {
     }
     if ((e.chillT > 0 || e.freezeT > 0) && this.hasRelic('frozencore')) d *= 1.3;
     if ((e.elite || e.boss) && this.hasRelic('huntersmark')) d *= 1.35;
+    if ((e.elite || e.boss) && this.cfg.meta.m_slayer) d *= 1 + 0.04 * this.cfg.meta.m_slayer;
     if (p.glowT > 0) d *= 1.3;
     if (e.markT > 0) d *= 1.6;
     // a shieldbearer turns aside what hits it from the front
@@ -1134,7 +1135,7 @@ export class Sim {
         let cap = 1;
         if (b.guard) for (const g of this.bigs) if (g.alive && g.kind === 'herald') cap = 0.9;
         // each beacon after the first takes longer to wake (13s, 14.5s, 16s...)
-        b.progress = Math.min(cap, b.progress + dt / (13 + 1.5 * (this.stats.beacons % this.beacons.length)));
+        b.progress = Math.min(cap, b.progress + (dt * (1 + 0.08 * (this.cfg.meta.m_beacon ?? 0))) / (13 + 1.5 * (this.stats.beacons % this.beacons.length)));
         if (b.progress >= 1) this.lightBeacon(i);
       } else if (b.progress > 0) {
         b.progress = Math.max(0, b.progress - dt * 0.015);
