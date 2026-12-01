@@ -778,6 +778,13 @@ export class GameView {
               this.addShake(0.4);
               this.flash = Math.max(this.flash, 0.3);
               break;
+            case 'decoy':
+              this.burst(ev.x, y + 1, ev.z, 30, 5, 0.6, 0.5, 1.4, 0.9, 2.4, 0.5, 0, 2);
+              break;
+            case 'mark':
+              this.ring(ev.x, ev.z, 0.5, ev.r, 0.5, 2.2, 0.8, 1.8);
+              this.flash = Math.max(this.flash, 0.15);
+              break;
             case 'reflect':
               this.ring(ev.x, ev.z, 0.3, ev.r, 0.4, 1.4, 1.6, 2);
               this.burst(ev.x, y + 1, ev.z, 30, 6, 0.5, 0.45, 1.6, 1.8, 2.2, 0.8, 0, 2);
@@ -1144,6 +1151,9 @@ export class GameView {
         for (let q = 0; q < 3; q++) if (Math.random() < dt * 60) {
           this.sparks.spawn(p.skillX + (Math.random() - 0.5) * 0.7, y + 0.3 + Math.random() * 1.8, p.skillZ + (Math.random() - 0.5) * 0.7, 0, 2.5 + Math.random() * 2, 0, 0.6, 0.7, 3, 1.3, 0.3, { drag: 1 });
         }
+      } else if (sim.skill === 'decoy') {
+        const f = Math.min(1, p.skillT * 2);
+        dec.add(DECAL.ring, p.skillX, p.skillZ, 1.4, 0.6, 0.4, 1.2, 0.7 * f);
       } else if (sim.skill === 'reflect') {
         const R = 3.6 * p.st.area, f = Math.min(1, p.skillT * 2);
         dec.add(DECAL.ring, p.x, p.z, R, 0.6 * f, 0.7 * f, 0.9 * f, 0.8);
@@ -1188,6 +1198,10 @@ export class GameView {
 
     // --- weapons with persistent visuals
     this.iWisp.begin();
+    if (p.alive && p.skillT > 0 && sim.skill === 'decoy') {
+      const f = Math.min(1, p.skillT * 2), dy = H(p.skillX, p.skillZ);
+      this.iWisp.add(p.skillX, dy + 1.0, p.skillZ, time * 2, 0.55, 1.2, 0.55, 0.6 * f, 0.4 * f, 1.4 * f);
+    }
     for (const w of p.weapons) {
       if (!p.alive) break;
       const s = wstats(w);

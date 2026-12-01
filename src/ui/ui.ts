@@ -621,7 +621,7 @@ export class UI {
         <div class="head"><h1>${t('setup.title')}</h1><span class="purse">${icon('cinder', 18)}${fmtNum(sv.cinders)}</span></div>
         <div class="setup-body">
           <div class="setup-col">
-            <div><div class="group-label">${t('setup.char')}</div><div class="pick-grid eight">${chars}</div></div>
+            <div><div class="group-label">${t('setup.char')}</div><div class="pick-grid nine">${chars}</div></div>
             <div class="panel detail">
               <h2 style="color:${hex(c.accent)}">${icon(sv.last.char, 30)}<span style="color:var(--text)">${t('c.' + sv.last.char)}</span>${charOk ? `<span class="skins">${[0, 1].map((k) => { const ok = k === 0 || (sv.stats.winsByChar[sv.last.char] ?? 0) > 0; const col = k === 0 ? [c.cloak, c.accent] : ALT_SKINS[sv.last.char]; return `<button class="skin f ${(sv.last.skins[sv.last.char] ?? 0) === k ? 'on' : ''} ${ok ? '' : 'locked'}" style="--sk1:${hex(col[0])};--sk2:${hex(col[1])}" data-act="pick-skin" data-arg="${k}" title="${ok ? '' : t('skin.locked')}">${ok ? '' : icon('lock', 12)}</button>`; }).join('')}</span>` : ''}</h2>
               <p>${t(`c.${sv.last.char}.d`)}</p>

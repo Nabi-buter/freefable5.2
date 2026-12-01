@@ -314,7 +314,7 @@ export class Sim {
   /** where the horde is drawn to: the player, or a burning effigy while one stands */
   lure(): { x: number; z: number } {
     const p = this.player;
-    if (this.skill === 'effigy' && p.skillT > 0) return { x: p.skillX, z: p.skillZ };
+    if ((this.skill === 'effigy' || this.skill === 'decoy') && p.skillT > 0) return { x: p.skillX, z: p.skillZ };
     return p;
   }
 
@@ -470,6 +470,7 @@ export class Sim {
     if ((e.chillT > 0 || e.freezeT > 0) && this.hasRelic('frozencore')) d *= 1.3;
     if ((e.elite || e.boss) && this.hasRelic('huntersmark')) d *= 1.35;
     if (p.glowT > 0) d *= 1.3;
+    if (e.markT > 0) d *= 1.6;
     // a shieldbearer turns aside what hits it from the front
     if (e.kind === 'shieldbearer' && (sx !== 0 || sz !== 0)) {
       const fx = Math.cos(e.face), fz = Math.sin(e.face);
@@ -726,7 +727,7 @@ export class Sim {
       id: this.id(), kind, def, x, z, kx: 0, kz: 0,
       hp: def.hp * hpMul * (elite ? 9 : 1), maxHp: 0,
       r: def.radius * scale, speed: def.speed * (elite ? 1.08 : 1) * (boss ? 1 : biome.enemySpeed) * loopSpeed * (this.pacts.has('haste') ? 1.15 : 1) * this.rng.range(0.94, 1.06), dmg: def.dmg * (elite ? 1.4 : 1),
-      alive: true, elite, boss, flash: 0, burnT: 0, burnDps: 0, burnAcc: 0, chillT: 0, freezeT: 0,
+      alive: true, elite, boss, flash: 0, burnT: 0, burnDps: 0, burnAcc: 0, chillT: 0, freezeT: 0, markT: 0,
       t: 0, st: 0, stT: 0, ax: 0, az: 0, n: 0, face: 0, cdA: 0, cdB: 0, seed: this.rng.next(), spawn, scale, tele: 0, buried: false, affix: 0, phase: 1, c1: 0, lx: 0, lz: 0, ll: 0,
     };
     e.maxHp = e.hp;

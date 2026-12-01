@@ -116,6 +116,8 @@ export interface Enemy {
   burnAcc: number;
   chillT: number;
   freezeT: number;
+  /** Huntress's mark: seconds left of taking extra damage */
+  markT: number;
   /** age */
   t: number;
   /** AI state + timer + scratch */

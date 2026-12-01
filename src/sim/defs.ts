@@ -325,8 +325,8 @@ export const RELIC_COLORS: Record<RelicId, number> = {
 };
 
 // ---------------------------------------------------------------- characters
-export type CharId = 'kindler' | 'stormcaller' | 'warden' | 'frostweaver' | 'ashwalker' | 'stargazer' | 'tinker' | 'moonknight';
-export const CHAR_IDS: CharId[] = ['kindler', 'stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer', 'tinker', 'moonknight'];
+export type CharId = 'kindler' | 'stormcaller' | 'warden' | 'frostweaver' | 'ashwalker' | 'stargazer' | 'tinker' | 'moonknight' | 'huntress';
+export const CHAR_IDS: CharId[] = ['kindler', 'stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer', 'tinker', 'moonknight', 'huntress'];
 
 export interface CharDef {
   id: CharId;
@@ -348,7 +348,7 @@ export interface CharDef {
 }
 
 // ---------------------------------------------------------------- signature abilities
-export type SkillId = 'flare' | 'tempest' | 'bulwark' | 'deepfreeze' | 'cinderstep' | 'starcall' | 'pyre' | 'blink' | 'sanctuary' | 'vortex' | 'effigy' | 'stasis' | 'overclock' | 'barrage' | 'reflect' | 'whirl';
+export type SkillId = 'flare' | 'tempest' | 'bulwark' | 'deepfreeze' | 'cinderstep' | 'starcall' | 'pyre' | 'blink' | 'sanctuary' | 'vortex' | 'effigy' | 'stasis' | 'overclock' | 'barrage' | 'reflect' | 'whirl' | 'decoy' | 'mark';
 export interface SkillDef {
   id: SkillId;
   /** cooldown, seconds */
@@ -372,6 +372,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   barrage: { id: 'barrage', cd: 18, color: 0xffb070 },
   reflect: { id: 'reflect', cd: 20, color: 0xd8e8ff },
   whirl: { id: 'whirl', cd: 16, color: 0x9feaff },
+  decoy: { id: 'decoy', cd: 20, color: 0x9a7aff },
+  mark: { id: 'mark', cd: 16, color: 0xff6bd0 },
 };
 
 export const CHARS: Record<CharId, CharDef> = {
@@ -383,6 +385,7 @@ export const CHARS: Record<CharId, CharDef> = {
   stargazer: { id: 'stargazer', weapon: 'starfall', hp: 78, speed: 7.2, armor: 0, might: 0.92, haste: 1, area: 1.12, xp: 1, dashCharges: 1, skill: 'starcall', alt: 'stasis', cloak: 0x2b2a5c, accent: 0xffe08a },
   tinker: { id: 'tinker', weapon: 'totem', hp: 105, speed: 7.3, armor: 1, might: 1.05, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'overclock', alt: 'barrage', cloak: 0x5a4030, accent: 0xffd070 },
   moonknight: { id: 'moonknight', weapon: 'glaive', hp: 125, speed: 7.2, armor: 2, might: 1.12, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reflect', alt: 'whirl', cloak: 0x34405e, accent: 0xd8e8ff },
+  huntress: { id: 'huntress', weapon: 'darts', hp: 85, speed: 7.8, armor: 0, might: 1.05, haste: 1.05, area: 1, xp: 1, dashCharges: 2, skill: 'decoy', alt: 'mark', cloak: 0x2a1a3a, accent: 0xff6bd0 },
 };
 
 /** lightbearer mastery: wins needed for each star (1, 2, 3) */
@@ -401,6 +404,7 @@ export const ALT_SKINS: Record<CharId, [number, number]> = {
   stargazer: [0x5a2a3a, 0xff9a6a],
   tinker: [0x2a4a4a, 0x6cf2ff],
   moonknight: [0x5a1a2a, 0xff6a6a],
+  huntress: [0x1a3a2a, 0x7dffb0],
 };
 
 // ---------------------------------------------------------------- difficulty

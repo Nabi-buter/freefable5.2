@@ -482,6 +482,13 @@ export class AudioEngine {
               this.noise(0.9, { type: 'bandpass', freq: 6400, to: 1800, q: 2, vol: 0.12, rev: 0.6 });
               this.tone(110, 0.6, { to: 50, vol: 0.16 });
               break;
+            case 'decoy':
+              this.noise(0.5, { type: 'bandpass', freq: 1800, to: 500, q: 2, vol: 0.08 });
+              break;
+            case 'mark':
+              this.tone(880, 0.25, { type: 'triangle', vol: 0.06 });
+              this.tone(1320, 0.3, { type: 'triangle', vol: 0.05, delay: 0.08 });
+              break;
             case 'reflect':
               this.tone(1200, 0.5, { type: 'triangle', to: 1800, vol: 0.05, rev: 0.6 });
               this.tone(1800, 0.5, { type: 'sine', to: 2400, vol: 0.03, rev: 0.6 });

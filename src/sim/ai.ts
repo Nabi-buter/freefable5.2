@@ -195,6 +195,7 @@ export function updateEnemies(sim: Sim, dt: number) {
       e.t += dt;
       if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 6);
       if (e.cdA > 0) e.cdA -= dt;
+      if (e.markT > 0) e.markT -= dt;
       if (e.cdB > 0) e.cdB -= dt;
       if (e.spawn < 1) e.spawn = Math.min(1, e.spawn + dt * 1.9);
       if (e.affix === 2 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.022 * dt);

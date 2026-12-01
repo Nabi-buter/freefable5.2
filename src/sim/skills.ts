@@ -215,6 +215,27 @@ export function castSkill(sim: Sim): boolean {
       p.skillAcc = 0;
       break;
     }
+    case 'decoy': {
+      // step away and leave a shadow double that draws the horde and fires darts of its own
+      radius = 3;
+      p.skillX = p.x;
+      p.skillZ = p.z;
+      p.skillT = 6;
+      p.skillAcc = 0;
+      p.iframe = Math.max(p.iframe, 0.8);
+      p.dashCharges = p.st.dashMax;
+      break;
+    }
+    case 'mark': {
+      // mark every foe nearby: marked foes take 60% more damage for 6 seconds
+      radius = 13 * area;
+      const list = sim.near(p.x, p.z, radius);
+      for (let i = 0; i < list.length; i++) {
+        list[i].markT = list[i].boss ? 4 : 6;
+        strike(sim, list[i], 10 + 2 * L, 0.05, 0);
+      }
+      break;
+    }
     case 'cinderstep': {
       radius = 3;
       p.skillT = 4.5;
@@ -320,6 +341,16 @@ export function updateSkill(sim: Sim, dt: number) {
         const sp = 18;
         const dmg = (24 + 5 * L) * sim.awDamage();
         sim.projs.push({ id: sim.id(), kind: 'ember', weapon: 'totem', x: p.x, z: p.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: 0.9, maxLife: 0.9, r: 0.45 * area, dmg, pierce: 2, hits: [], target: null, evolved: false, phase: 0, spin: 0, alive: true });
+      }
+    } else if (id === 'decoy') {
+      p.skillAcc -= dt;
+      if (p.skillAcc <= 0) {
+        p.skillAcc = 0.3;
+        const e = sim.nearest(p.skillX, p.skillZ, 12);
+        if (e) {
+          const dx = e.x - p.skillX, dz = e.z - p.skillZ, d = Math.hypot(dx, dz) || 1;
+          sim.projs.push({ id: sim.id(), kind: 'ember', weapon: 'darts', x: p.skillX, z: p.skillZ, vx: (dx / d) * 22, vz: (dz / d) * 22, life: 0.8, maxLife: 0.8, r: 0.4, dmg: (16 + 3.5 * L) * sim.awDamage(), pierce: 1, hits: [], target: null, evolved: false, phase: 0, spin: 0, alive: true });
+        }
       }
     } else if (id === 'effigy') {
       p.skillAcc -= dt;
