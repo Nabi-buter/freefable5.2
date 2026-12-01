@@ -407,6 +407,9 @@ export const ALT_SKINS: Record<CharId, [number, number]> = {
   huntress: [0x1a3a2a, 0x7dffb0],
 };
 
+/** the herald's mantle: crimson and gold, won by finishing the Gauntlet with that lightbearer */
+export const GAUNTLET_SKIN: [number, number] = [0x3a0d16, 0xffc24a];
+
 // ---------------------------------------------------------------- difficulty
 export interface DifficultyDef {
   id: number;

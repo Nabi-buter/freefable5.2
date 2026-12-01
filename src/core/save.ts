@@ -53,6 +53,8 @@ export interface LifetimeStats {
   bestLoops: number;
   /** wins per signature ability */
   winsBySkill?: Partial<Record<SkillId, number>>;
+  /** Gauntlet wins per lightbearer (unlocks the herald's mantle) */
+  gauntletByChar?: Partial<Record<CharId, number>>;
   bestEndlessTime: number;
   /** fastest Trial of the Eclipse, seconds (0 = none) */
   bestTrial?: number;
@@ -194,7 +196,11 @@ export class SaveStore {
     d.history = d.history.filter((r) => r && typeof r === 'object' && CHAR_IDS.includes(r.char)).slice(0, 12);
     d.last.skills = picks;
     const skins: Partial<Record<CharId, number>> = {};
-    if (d.last.skins && typeof d.last.skins === 'object') for (const c of CHAR_IDS) if ((d.last.skins as Record<string, unknown>)[c] === 1 && (d.stats.winsByChar[c] ?? 0) > 0) skins[c] = 1;
+    if (d.last.skins && typeof d.last.skins === 'object') for (const c of CHAR_IDS) {
+      const k = (d.last.skins as Record<string, unknown>)[c];
+      if (k === 1 && (d.stats.winsByChar[c] ?? 0) > 0) skins[c] = 1;
+      if (k === 2 && (d.stats.gauntletByChar?.[c] ?? 0) > 0) skins[c] = 2;
+    }
     d.last.skins = skins;
     d.last.seed = typeof d.last.seed === 'string' ? d.last.seed.replace(/[^0-9]/g, '').slice(0, 10) : '';
     d.last.pacts = Array.isArray(d.last.pacts) && d.stats.wins > 0 ? [...new Set(d.last.pacts.filter((x) => PACT_IDS.includes(x)))] : [];

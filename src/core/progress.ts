@@ -111,6 +111,10 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
     st.bestGauntlet = sim.time;
     newBest = true;
   }
+  if (sim.cfg.gauntlet && win) {
+    st.gauntletByChar = st.gauntletByChar ?? {};
+    st.gauntletByChar[char] = (st.gauntletByChar[char] ?? 0) + 1;
+  }
   if (fullWin) {
     st.wins++;
     st.winsByChar[char] = (st.winsByChar[char] ?? 0) + 1;
