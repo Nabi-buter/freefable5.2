@@ -440,6 +440,8 @@ const S: Record<string, Pair> = {
   'how.c.pad': ['게임패드 — 왼쪽 스틱 이동, 오른쪽 스틱 조준, A/RB 대시, X/LB 고유 능력, Start 일시정지', 'Gamepad — left stick move, right stick aim, A / RB dash, X / LB ability, Start pause'],
   'how.c.touch': ['터치 — 화면 왼쪽을 끌어 이동, 대시·고유 능력 버튼, 공격·조준은 자동', 'Touch — drag the left side to move, dash and ability buttons, attacks aim themselves'],
   // ------------------------------------------------------------ stat labels
+  'stat.arc': ['베기 각도', 'Arc'],
+  'stat.backswing': ['뒤쪽 베기 추가', 'Adds a back swing'],
   'stat.dmg': ['피해', 'Damage'],
   'stat.cd': ['재사용', 'Cooldown'],
   'stat.count': ['개수', 'Count'],
@@ -822,12 +824,15 @@ export function weaponLevelText(id: WeaponId, level: number): string {
     parts.push(`${t(key)} ${sign}${fmt(Math.abs(d))}${unit}`);
   };
   add('stat.dmg', b.dmg - a.dmg);
-  add(id === 'arc' ? 'stat.chains' : 'stat.count', b.count - a.count);
+  if (id === 'scythe') {
+    if (b.count > a.count) parts.push(t('stat.backswing'));
+  } else add(id === 'arc' ? 'stat.chains' : 'stat.count', b.count - a.count);
   if (b.pierce < 50) add('stat.pierce', b.pierce - a.pierce);
   add('stat.area', b.area - a.area);
   add('stat.cd', b.cd - a.cd, lang === 'ko' ? '초' : 's', true);
   add('stat.dur', b.dur - a.dur, lang === 'ko' ? '초' : 's');
-  if (id !== 'wisps' || b.speed !== a.speed) add('stat.speed', b.speed - a.speed);
+  if (id === 'scythe') add('stat.arc', b.speed - a.speed, '°');
+  else if (id !== 'wisps' || b.speed !== a.speed) add('stat.speed', b.speed - a.speed);
   return parts.join('  ·  ');
 }
 
