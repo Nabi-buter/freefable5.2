@@ -99,6 +99,7 @@ class App implements UIHost {
     this.view.zoom = s.zoom;
     document.documentElement.style.setProperty('--ui-scale', String(s.uiScale || 1));
     if (this.view.quality !== s.quality) this.view.setQuality(s.quality);
+    this.view.setLook(s.brightness, s.glow);
   }
 
   toggleFullscreen() {

@@ -241,6 +241,9 @@ export class GameView {
   shakeMul = 1;
   /** 1 = full-strength screen flashes, lower for the reduce-flash option */
   flashMul = 1;
+  /** player picture settings: exposure multiplier and glow strength */
+  private brightMul = 1;
+  private glowMul = 1;
   /** high-contrast colours for enemy attacks */
   assist = false;
   showDamage = true;
@@ -363,6 +366,13 @@ export class GameView {
   }
 
   // ------------------------------------------------------------------ setup
+  setLook(brightness: number, glow: number) {
+    this.brightMul = brightness;
+    this.glowMul = glow;
+    this.renderer.toneMappingExposure = (this.q.bloom ? 1.05 : 1.15) * this.brightMul;
+    this.bloom.enabled = this.q.bloom && this.glowMul > 0.01;
+  }
+
   setQuality(q: QualityId) {
     const changed = q !== this.quality;
     this.quality = q;
@@ -371,7 +381,8 @@ export class GameView {
     this.fxScale = 1;
     this.bloom.enabled = this.q.bloom;
     // the glow adds its own light on top, so the bloom tiers expose a touch lower to match Low's overall level
-    this.renderer.toneMappingExposure = this.q.bloom ? 1.05 : 1.15;
+    this.renderer.toneMappingExposure = (this.q.bloom ? 1.05 : 1.15) * this.brightMul;
+    this.bloom.enabled = this.q.bloom && this.glowMul > 0.01;
     this.renderer.shadowMap.enabled = this.q.shadows;
     this.sparks.density = this.q.particles;
     this.smoke.density = this.q.particles;
@@ -1109,7 +1120,7 @@ export class GameView {
     // ...and while lots of the player's own projectiles and burning patches are out (a fully evolved build)
     const busy = sim ? sim.projs.length + sim.zones.length * 2 : 0;
     const ease = Math.min(0.6, this.blastLoad / 40 + busy / 220);
-    this.bloom.strength = (0.35 - this.dawn * 0.15) * (1 - ease);
+    this.bloom.strength = (0.35 - this.dawn * 0.15) * (1 - ease) * this.glowMul;
     // frame-time governor: thin effects when frames run slow (any quality), recover when they are quick again
     if (realDt > 0 && realDt < 0.25) {
       this.frameAvg += (realDt - this.frameAvg) * 0.05;

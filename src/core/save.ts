@@ -30,6 +30,10 @@ export interface Settings {
   pad: PadBinds;
   /** interface size multiplier */
   uiScale: number;
+  /** overall picture brightness (tone-mapping exposure multiplier) */
+  brightness: number;
+  /** strength of the glow (bloom) at Medium quality and above */
+  glow: number;
 }
 
 export interface LifetimeStats {
@@ -121,7 +125,7 @@ export function defaultSave(): SaveData {
       runs: 0, wins: 0, kills: 0, eliteKills: 0, beacons: 0, time: 0, maxLevel: 0, maxCombo: 0, cindersEarned: 0, evolutions: 0,
       bestTime: [0, 0, 0], winsByChar: {}, winsByBiome: {}, cleared: 0, bestLoops: 0, bestEndlessTime: 0,
     },
-    settings: { lang: defaultLang(), quality: defaultQuality(), master: 0.8, music: 0.6, sfx: 0.8, shake: 1, damageNumbers: true, autoAim: false, zoom: 1, showFps: false, autoQuality: true, reduceFlash: false, colorAssist: false, rumble: true, keys: { ...DEFAULT_BINDS }, pad: { ...DEFAULT_PAD }, uiScale: 1 },
+    settings: { lang: defaultLang(), quality: defaultQuality(), master: 0.8, music: 0.6, sfx: 0.8, shake: 1, damageNumbers: true, autoAim: false, zoom: 1, showFps: false, autoQuality: true, reduceFlash: false, colorAssist: false, rumble: true, keys: { ...DEFAULT_BINDS }, pad: { ...DEFAULT_PAD }, uiScale: 1, brightness: 1, glow: 1 },
     last: { char: 'kindler', biome: 'ashwood', difficulty: 0, endless: false, skills: {}, pacts: [], skins: {}, seed: '', trial: false, gauntlet: false },
     tutorial: false,
     daily: { date: '', done: false, best: 0, streak: 0 },
@@ -212,6 +216,8 @@ export class SaveStore {
     s.shake = Number.isFinite(s.shake) ? Math.max(0, Math.min(1.5, s.shake)) : 1;
     s.zoom = Number.isFinite(s.zoom) ? Math.max(0.75, Math.min(1.3, s.zoom)) : 1;
     s.uiScale = Number.isFinite(s.uiScale) ? Math.max(0.8, Math.min(1.3, s.uiScale)) : 1;
+    s.brightness = Number.isFinite(s.brightness) ? Math.max(0.6, Math.min(1.2, s.brightness)) : 1;
+    s.glow = c01(s.glow, 1);
     if (s.lang !== 'ko' && s.lang !== 'en') s.lang = defaultLang();
     if (!['low', 'medium', 'high', 'ultra'].includes(s.quality)) s.quality = 'high';
     s.reduceFlash = !!s.reduceFlash;

@@ -786,6 +786,8 @@ export class UI {
           ${PAD_ACTIONS.map((a) => row(t(`set.key.${a}`), `<button class="keycap f ${this.padRebinding === a ? 'wait' : ''}" data-act="padbind" data-arg="${a}">${this.padRebinding === a ? t('set.pad.press') : padLabel(s.pad[a])}</button>`)).join('')}
           <div class="set-note">${t('set.pad.note')}<button class="btn small ghost f" data-act="pad-reset">${t('set.key.reset')}</button></div>
           <div class="set-sec">${t('set.sec.video')}</div>
+          ${row(t('set.brightness'), range('brightness', s.brightness, 0.6, 1.2))}
+          ${row(t('set.glow'), range('glow', s.glow, 0, 1))}
           ${row(t('set.quality'), seg('quality', [['low', t('set.q.low')], ['medium', t('set.q.medium')], ['high', t('set.q.high')], ['ultra', t('set.q.ultra')]], s.quality))}
           ${row(t('set.full'), `<button class="btn small f" data-act="full">${icon('fullscreen', 16)}${t('set.full')}</button>`)}
           ${row(t('set.fps'), seg('showFps', onoff, String(s.showFps)))}
