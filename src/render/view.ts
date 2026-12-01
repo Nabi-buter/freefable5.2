@@ -32,7 +32,7 @@ interface QualityDef {
 export const QUALITY: Record<QualityId, QualityDef> = {
   low: { pr: 1, shadows: false, shadowSize: 512, bloom: false, msaa: 0, decor: 0.22, particles: 0.5 },
   medium: { pr: 1.25, shadows: true, shadowSize: 1024, bloom: true, msaa: 0, decor: 0.55, particles: 0.8 },
-  high: { pr: 1.5, shadows: true, shadowSize: 2048, bloom: true, msaa: 4, decor: 1, particles: 1 },
+  high: { pr: 1.5, shadows: true, shadowSize: 2048, bloom: true, msaa: 2, decor: 1, particles: 1 },
   ultra: { pr: 2, shadows: true, shadowSize: 4096, bloom: true, msaa: 4, decor: 1, particles: 1 },
 };
 
@@ -252,6 +252,12 @@ export class GameView {
   private flash = 0;
   private aberr = 0;
   private fovKick = 0;
+  /** recent explosion load (decays each frame); drives effect thinning and bloom easing */
+  private blastLoad = 0;
+  /** effect density governor: drops when frames run slow, whatever the quality setting */
+  private fxScale = 1;
+  private frameAvg = 1 / 60;
+  private lastFlash = 0;
   /** beacon-lit camera beat: seconds since the last beacon caught fire (large = idle) and where it is */
   private litT = 99;
   private litX = 0;
@@ -573,6 +579,7 @@ export class GameView {
     const H = this.height;
     const p = sim.player;
     let hitFx = 0;
+    let blastFx = 0;
     for (let i = 0; i < events.length; i++) {
       const ev = events[i];
       switch (ev.t) {
@@ -593,7 +600,7 @@ export class GameView {
           const big = ev.elite;
           this.enemies?.addCorpse(ev.kind, ev.x, ev.z, ev.face, ev.scale);
           this.puff(ev.x, y + 0.4, ev.z, big ? 14 : 5, ev.r * 2.6 + 0.8, 0.09);
-          this.burst(ev.x, y + 0.8, ev.z, big ? 28 : 7, big ? 12 : 6.5, 0.55, big ? 0.7 : 0.45, c[0] * 2.4, c[1] * 2.4, c[2] * 2.4, 0.9, 9, 1.6);
+          this.burst(ev.x, y + 0.8, ev.z, big ? 28 : Math.max(2, Math.round(7 / (1 + this.blastLoad / 12))), big ? 12 : 6.5, 0.55, big ? 0.7 : 0.45, c[0] * 2.4, c[1] * 2.4, c[2] * 2.4, 0.9, 9, 1.6);
           this.ring(ev.x, ev.z, ev.r * 0.6, ev.r * 2.6 + (big ? 3 : 0.6), big ? 0.5 : 0.28, c[0], c[1], c[2]);
           if (big) {
             this.addShake(0.35);
@@ -605,14 +612,25 @@ export class GameView {
         case 'explode': {
           const y = H(ev.x, ev.z);
           const col = new THREE.Color(ev.c);
-          this.ring(ev.x, ev.z, ev.r * 0.3, ev.r, 0.32, col.r * 1.6, col.g * 1.6, col.b * 1.6);
-          this.ring(ev.x, ev.z, 0, ev.r * 0.9, 0.45, col.r, col.g, col.b, DECAL.glow);
-          this.burst(ev.x, y + 0.6, ev.z, Math.min(40, 10 + ev.r * 5), 5 + ev.r * 2.2, 0.55, 0.6, col.r * 3, col.g * 3, col.b * 3, 0.8, 8, 2);
-          this.puff(ev.x, y + 0.3, ev.z, 4, ev.r * 1.1, ev.hostile ? 0.1 : 0.16);
+          // hostile blasts stay loud (they are warnings); the player's own blasts get quieter as they pile up
+          this.blastLoad += ev.hostile ? 0.5 : 1;
+          const crowd = ev.hostile ? 1 : 1 / (1 + this.blastLoad / 10);
+          const full = ev.hostile || blastFx++ < 4;
+          const glow = ev.hostile ? 1.6 : 0.9;
+          this.ring(ev.x, ev.z, ev.r * 0.3, ev.r, 0.32, col.r * glow, col.g * glow, col.b * glow);
+          if (!full) break;
+          this.ring(ev.x, ev.z, 0, ev.r * 0.9, 0.45, col.r * 0.6, col.g * 0.6, col.b * 0.6, DECAL.glow);
+          const bright = ev.hostile ? 3 : 1.5;
+          this.burst(ev.x, y + 0.6, ev.z, Math.max(3, Math.round(Math.min(40, 10 + ev.r * 5) * crowd * (ev.hostile ? 1 : 0.6))), 5 + ev.r * 2.2, 0.55, 0.6, col.r * bright, col.g * bright, col.b * bright, 0.8, 8, 2);
+          if (crowd > 0.5) this.puff(ev.x, y + 0.3, ev.z, 4, ev.r * 1.1, ev.hostile ? 0.1 : 0.16);
           const d = Math.hypot(ev.x - p.x, ev.z - p.z);
           if (d < 26) {
-            this.addShake((ev.hostile ? 0.3 : 0.1) * clamp(ev.r / 4, 0.3, 1.5) * (1 - d / 30));
-            this.flashLight(ev.x, y + 1.5, ev.z, col.r, col.g, col.b, 50 + ev.r * 14, 0.3);
+            this.addShake((ev.hostile ? 0.3 : 0.1) * clamp(ev.r / 4, 0.3, 1.5) * (1 - d / 30) * crowd);
+            // flash lights only for hostile or large blasts, and not more than one every 0.12s
+            if ((ev.hostile || ev.r >= 4) && this.time - this.lastFlash > 0.12) {
+              this.lastFlash = this.time;
+              this.flashLight(ev.x, y + 1.5, ev.z, col.r, col.g, col.b, (50 + ev.r * 14) * (ev.hostile ? 1 : 0.6), 0.3);
+            }
           }
           break;
         }
@@ -645,13 +663,18 @@ export class GameView {
           this.ring(ev.x, ev.z, 0.5, ev.r, 0.34, col.r * 1.8, col.g * 1.8, col.b * 1.8);
           this.ring(ev.x, ev.z, 0.2, ev.r * 0.92, 0.42, col.r * 0.9, col.g * 0.9, col.b * 0.9, DECAL.glow);
           const y = H(ev.x, ev.z) + 0.5;
-          const n = Math.min(46, Math.round(ev.r * 4.5));
+          this.blastLoad += 0.6;
+          const crowdN = 1 / (1 + this.blastLoad / 10);
+          const n = Math.max(8, Math.round(Math.min(46, ev.r * 4.5) * crowdN));
           for (let k = 0; k < n; k++) {
             const a = (k / n) * TAU + Math.random() * 0.2;
             const s = ev.r / 0.36;
-            this.sparks.spawn(ev.x + Math.cos(a) * 0.5, y, ev.z + Math.sin(a) * 0.5, Math.cos(a) * s, 1 + Math.random() * 2, Math.sin(a) * s, 0.36, 0.65, col.r * 2.6, col.g * 2.6, col.b * 2.6, { drag: 1.2 });
+            this.sparks.spawn(ev.x + Math.cos(a) * 0.5, y, ev.z + Math.sin(a) * 0.5, Math.cos(a) * s, 1 + Math.random() * 2, Math.sin(a) * s, 0.36, 0.65, col.r * 1.7, col.g * 1.7, col.b * 1.7, { drag: 1.2 });
           }
-          this.flashLight(ev.x, y + 2, ev.z, col.r, col.g, col.b, 70, 0.3);
+          if (this.time - this.lastFlash > 0.12) {
+            this.lastFlash = this.time;
+            this.flashLight(ev.x, y + 2, ev.z, col.r, col.g, col.b, 45, 0.3);
+          }
           this.addShake(0.06);
           break;
         }
@@ -1047,7 +1070,20 @@ export class GameView {
     tint.x = damp(tint.x, 1 + bossMood * 0.12, 1.5, realDt);
     tint.y = damp(tint.y, 1 - bossMood * 0.1, 1.5, realDt);
     tint.z = damp(tint.z, 1 - bossMood * 0.06, 1.5, realDt);
-    this.bloom.strength = 0.55 - this.dawn * 0.25;
+    // ease the glow off while the screen is full of the player's own explosions
+    this.blastLoad *= Math.exp(-2.2 * realDt);
+    // ...and while lots of the player's own projectiles and burning patches are out (a fully evolved build)
+    const busy = sim ? sim.projs.length + sim.zones.length * 2 : 0;
+    const ease = Math.min(0.6, this.blastLoad / 40 + busy / 220);
+    this.bloom.strength = (0.55 - this.dawn * 0.25) * (1 - ease);
+    // frame-time governor: thin effects when frames run slow (any quality), recover when they are quick again
+    if (realDt > 0 && realDt < 0.25) {
+      this.frameAvg += (realDt - this.frameAvg) * 0.05;
+      if (this.frameAvg > 1 / 45) this.fxScale = Math.max(0.3, this.fxScale - realDt * 0.6);
+      else if (this.frameAvg < 1 / 56) this.fxScale = Math.min(1, this.fxScale + realDt * 0.15);
+      this.sparks.density = this.q.particles * this.fxScale;
+      this.smoke.density = this.q.particles * this.fxScale;
+    }
 
     this.composer.render(realDt);
     this.drawOverlay(realDt);
@@ -1082,7 +1118,7 @@ export class GameView {
       switch (pr.kind) {
         case 'ember': {
           const s = pr.r * 2.3 * (pr.evolved ? 1.3 : 1);
-          this.iEmber.add(pr.x, y, pr.z, yaw, s, s, s, 3.4, pr.evolved ? 2.0 : 1.25, 0.3);
+          this.iEmber.add(pr.x, y, pr.z, yaw, s, s, s, pr.evolved ? 1.7 : 3.4, pr.evolved ? 0.95 : 1.25, pr.evolved ? 0.22 : 0.3);
           if (Math.random() < dt * 40) this.sparks.spawn(pr.x, y, pr.z, (Math.random() - 0.5) * 2, Math.random() * 1.5, (Math.random() - 0.5) * 2, 0.3, 0.42, 3, 1.2, 0.25, { drag: 2 });
           break;
         }
@@ -1100,7 +1136,8 @@ export class GameView {
         }
         case 'glaive': {
           const s = pr.r * 1.05;
-          this.iGlaive.add(pr.x, y, pr.z, time * 22, s, s * 1.4, s, 1.8, 2.1, 3.0);
+          // blue-white blades: bright enough to read, kept just above the bloom threshold
+          this.iGlaive.add(pr.x, y, pr.z, time * 22, s, s * 1.4, s, 0.6, 0.8, 1.15);
           if (Math.random() < dt * 40) {
             const a = Math.random() * TAU;
             this.sparks.spawn(pr.x + Math.cos(a) * pr.r, y, pr.z + Math.sin(a) * pr.r, 0, 0.5, 0, 0.25, 0.4, 1.4, 1.7, 3, {});
@@ -1225,7 +1262,7 @@ export class GameView {
           const y = H(x, z) + 1.0 + Math.sin(time * 3 + i) * 0.12;
           if (evo) this.iWisp.add(x, y, z, 0, size, size, size, 2.2, 1.2, 0.3);
           else this.iWisp.add(x, y, z, 0, size, size, size, 0.3, 1.15, 1.8);
-          if (Math.random() < dt * 34) this.sparks.spawn(x, y, z, 0, 0.3, 0, 0.32, 0.6, evo ? 3 : 0.5, evo ? 1.6 : 1.8, evo ? 0.4 : 2.8, { size1: 0.05 });
+          if (Math.random() < dt * 34) this.sparks.spawn(x, y, z, 0, 0.3, 0, 0.32, 0.6, evo ? 1.8 : 0.5, evo ? 1.0 : 1.8, evo ? 0.25 : 2.8, { size1: 0.05 });
           dec.add(DECAL.glow, x, z, 1.5, evo ? 0.8 : 0.15, evo ? 0.45 : 0.5, evo ? 0.1 : 0.75, 0.5);
         }
       } else if (w.id === 'sprite') {
@@ -1257,11 +1294,12 @@ export class GameView {
         case 'fire':
         case 'crater': {
           const fade = Math.min(1, z.t * 5) * Math.min(1, (z.dur - z.t) * 2.5);
-          dec.add(DECAL.fire, z.x, z.z, z.r * 1.08, z.kind === 'fire' ? 1.0 : 0.9, z.kind === 'fire' ? 0.38 : 0.2, 0.08, fade * 1.1, 0, (z.id % 97) / 97);
-          if (Math.random() < dt * z.r * z.r * 5) {
+          // the player's burning ground stacks up fast (evolved trail, craters): keep each patch soft
+          dec.add(DECAL.fire, z.x, z.z, z.r * 1.08, z.kind === 'fire' ? 1.0 : 0.9, z.kind === 'fire' ? 0.38 : 0.2, 0.08, fade * (z.hostile ? 1.1 : 0.7), 0, (z.id % 97) / 97);
+          if (Math.random() < dt * z.r * z.r * 5 / (1 + this.blastLoad / 8)) {
             const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * z.r * 0.9;
             const x = z.x + Math.cos(a) * d, zz = z.z + Math.sin(a) * d;
-            this.sparks.spawn(x, H(x, zz) + 0.15, zz, 0, 1.4 + Math.random() * 2.4, 0, 0.5 + Math.random() * 0.4, 0.7, 3, 0.9 + Math.random() * 0.8, 0.15, { size1: 0.1, drag: 0.5 });
+            this.sparks.spawn(x, H(x, zz) + 0.15, zz, 0, 1.4 + Math.random() * 2.4, 0, 0.5 + Math.random() * 0.4, 0.7, 2.0, 0.65 + Math.random() * 0.5, 0.1, { size1: 0.1, drag: 0.5 });
           }
           break;
         }

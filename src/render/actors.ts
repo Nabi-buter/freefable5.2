@@ -111,7 +111,7 @@ export class PlayerModel {
     this.lantern.position.set(lx + Math.sin(time * 2.3) * 0.03, 1.0 + Math.sin(time * 1.9) * 0.03 + Math.abs(sw) * 0.04 * run, lz);
     this.lantern.rotation.z = Math.sin(this.phase * 0.5) * 0.18 * run + Math.sin(time * 1.3) * 0.06;
     const flick = 1 + Math.sin(time * 13.1) * 0.035 + Math.sin(time * 7.3 + 1.7) * 0.05;
-    const hpFrac = p.hp / p.st.maxHp;
+    const hpFrac = Math.min(1, Math.max(0, p.hp / p.st.maxHp));
     this.lanternLight.position.set(lx, 1.9, lz);
     this.lanternLight.intensity = (22 + hpFrac * 14) * flick;
     // i-frame blink + hurt flash
