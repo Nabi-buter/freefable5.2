@@ -660,6 +660,8 @@ const S: Record<string, Pair> = {
   'e.rime.d': ['서리 호수에만 사는 느린 거인. 쓰러지면 서리 폭발을 일으켜 주변을 얼립니다.', 'A slow giant found only in Frostmere. It bursts into frost when it falls, freezing everything nearby.'],
   'e.worm': ['재벌레', 'Cinderworm'],
   'e.worm.d': ['불씨 황무지의 모래 밑을 파고들어 발밑에서 솟아올라 불덩이를 뱉습니다. 땅속에 있을 때는 공격할 수 없습니다.', 'Tunnels under the Ember Wastes, erupts beneath you and spits fire. It cannot be harmed while underground.'],
+  'e.mender': ['역병 사제', 'Mender'],
+  'e.mender.d': ['무리 뒤에 숨어 몇 초마다 초록빛 맥동으로 주변 적의 체력을 14%씩 회복시킵니다. 몸이 부풀면 곧 맥동합니다. 먼저 노리세요.', 'Hangs back behind the pack and every few seconds pulses green light that restores 14% health to nearby foes. It swells just before a pulse — take it out first.'],
   'e.shieldbearer': ['방패병', 'Shieldbearer'],
   'e.shieldbearer.d': ['커다란 탑 방패를 든 적. 정면에서 오는 공격은 70%를 막아 냅니다. 옆이나 뒤로 돌아 공격하세요.', 'Carries a tower shield that turns aside 70% of blows from the front. Circle round to its flank.'],
   'e.stormling': ['뇌운 정령', 'Stormling'],

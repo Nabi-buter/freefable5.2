@@ -936,6 +936,11 @@ export class GameView {
           this.burst(ev.x, H(ev.x, ev.z) + 1, ev.z, 8, 4, 0.5, 0.45, 1.2, 2.2, 3, 0.8, 4, 2);
           break;
         }
+        case 'mend': {
+          this.ring(ev.x, ev.z, 0.4, ev.r, 0.5, 0.35, 1.1, 0.5);
+          this.burst(ev.x, H(ev.x, ev.z) + 1.6, ev.z, 6, 2, 0.4, 0.6, 0.4, 1.4, 0.6, 0.3, 1, 2);
+          break;
+        }
         case 'spit': {
           this.burst(ev.x, H(ev.x, ev.z) + 1.3, ev.z, 5, 3, 0.3, 0.45, 1.4, 2.6, 0.6, 0.5, 2, 3);
           break;

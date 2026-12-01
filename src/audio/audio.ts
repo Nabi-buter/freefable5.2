@@ -441,6 +441,9 @@ export class AudioEngine {
           if (ev.kind === 'eclipse') this.chord([50, 57, 62, 66, 69, 74, 78, 81, 86], 4, { type: 'triangle', vol: 0.09, strum: 0.11, delay: 0.8, rev: 0.9 });
           else this.chord([57, 64, 69, 73], 1.6, { type: 'triangle', vol: 0.08, strum: 0.08, delay: 0.2, rev: 0.7 });
           break;
+        case 'mend':
+          if (Math.hypot(ev.x - p.x, ev.z - p.z) < 20 && this.ok('mend', 0.3)) this.tone(520, 0.35, { to: 780, type: 'sine', vol: 0.025 });
+          break;
         case 'spit':
           if (Math.hypot(ev.x - p.x, ev.z - p.z) < 22 && this.ok('spit', 0.08)) this.tone(340, 0.1, { to: 180, type: 'square', vol: 0.03 });
           break;

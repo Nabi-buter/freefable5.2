@@ -299,6 +299,7 @@ export type SimEvent =
   | { t: 'bossPhase'; phase: number }
   | { t: 'announce'; key: string; tone: 'info' | 'warn' | 'good' }
   | { t: 'spit'; x: number; z: number }
+  | { t: 'mend'; x: number; z: number; r: number }
   | { t: 'charge'; x: number; z: number }
   | { t: 'revive'; x: number; z: number }
   | { t: 'death'; x: number; z: number }

@@ -22,6 +22,7 @@ const UNLOCKS: { kind: EnemyKind; at: number; w: number; only?: string }[] = [
   { kind: 'skitter', at: 0.75, w: 6 },
   { kind: 'thief', at: 2.0, w: 0.9 },
   { kind: 'shieldbearer', at: 6.5, w: 1.8 },
+  { kind: 'mender', at: 5.2, w: 1.1 },
   { kind: 'bomber', at: 2.4, w: 2.6 },
   { kind: 'spitter', at: 3.4, w: 2.8 },
   { kind: 'brute', at: 4.6, w: 2.2 },
@@ -271,6 +272,24 @@ export function updateEnemies(sim: Sim, dt: number) {
                   if (dist < 7.5) sim.hurtPlayer(e.dmg, e.x, e.z);
                 }
               } else if (e.c1 < 0.8) e.c1 = 0.8;
+            }
+            if (e.kind === 'mender') {
+              // hang back behind the pack and pulse life into whatever is near
+              if (dist < 9) {
+                vx *= dist < 6 ? -0.5 : 0.15;
+                vz *= dist < 6 ? -0.5 : 0.15;
+              }
+              e.c1 -= dt * speedMul;
+              if (e.c1 < 0.6) e.tele = 1;
+              if (e.c1 <= 0) {
+                e.c1 = sim.rng.range(3.6, 4.4);
+                const R = 5.5;
+                for (const o of sim.near(e.x, e.z, R)) {
+                  if (!o.alive || o === e || o.boss) continue;
+                  o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.14);
+                }
+                sim.events.push({ t: 'mend', x: e.x, z: e.z, r: R });
+              }
             }
             if (e.kind === 'sporecap') {
               // swell up near the bearer, then let out a cloud that lingers where it stood

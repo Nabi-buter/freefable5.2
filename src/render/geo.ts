@@ -165,6 +165,22 @@ export function geoSkitter(): THREE.BufferGeometry {
   return merge(parts);
 }
 
+export function geoMender(): THREE.BufferGeometry {
+  // a hooded acolyte carrying a censer of sickly green light
+  const robe = 0x3e6a4c, dark = 0x1e3226, glow = 0x7dff9a, staff = 0x7a6040;
+  return merge([
+    part(cone(0.5, 1.4, 7), robe, { pos: [0, 0.72, 0], jitter: 0.1, sway: (x: number, y: number) => Math.max(0, 0.7 - y) * 0.7 }),
+    part(sph(0.28, 7, 5), dark, { pos: [0.04, 1.5, 0], scl: [1, 1.15, 1] }),
+    part(cone(0.32, 0.5, 6), robe, { pos: [-0.04, 1.78, 0], rot: [0, 0, 0.3] }),
+    part(sph(0.05, 5, 3), glow, { pos: [0.27, 1.52, 0.09], glow: 3 }),
+    part(sph(0.05, 5, 3), glow, { pos: [0.27, 1.52, -0.09], glow: 3 }),
+    part(cyl(0.04, 0.04, 1.9, 5), staff, { pos: [0.42, 1.0, 0.32], rot: [0.12, 0, -0.08] }),
+    part(torus(0.17, 0.035, 4, 10), staff, { pos: [0.48, 1.98, 0.36], rot: [Math.PI / 2, 0, 0] }),
+    part(ico(0.17, 1), glow, { pos: [0.48, 1.98, 0.36], glow: 3.6 }),
+    part(torus(0.36, 0.04, 4, 14), glow, { pos: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0], glow: 1.6 }),
+  ]);
+}
+
 export function geoShieldbearer(): THREE.BufferGeometry {
   const body = 0x2a2230, dark = 0x16121c, shield = 0x5a5468, rim = 0xc8a060, eye = 0xffc04a;
   return merge([
