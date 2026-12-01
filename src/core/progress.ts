@@ -35,6 +35,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'shrines', reward: 120 },
   { id: 'storm', reward: 250 },
   { id: 'trial', reward: 200 },
+  { id: 'gauntlet', reward: 250 },
   { id: 'lore', reward: 300 },
   { id: 'skills12', reward: 250 },
   { id: 'gloom', reward: 200 },
@@ -77,7 +78,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   const p = sim.player;
   const win = sim.state === 'victory';
   // a Trial win is its own record: it does not unlock regions, lightbearers or count toward mastery
-  const fullWin = win && !sim.cfg.trial;
+  const fullWin = win && !sim.challenge;
   const diff = sim.diff.id;
   const char = sim.cfg.char;
   const biome = sim.cfg.biome;
@@ -104,6 +105,10 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   let unlockedDiff = -1;
   if (sim.cfg.trial && win && (!st.bestTrial || sim.time < st.bestTrial)) {
     st.bestTrial = sim.time;
+    newBest = true;
+  }
+  if (sim.cfg.gauntlet && win && (!st.bestGauntlet || sim.time < st.bestGauntlet)) {
+    st.bestGauntlet = sim.time;
     newBest = true;
   }
   if (fullWin) {
@@ -189,6 +194,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('gloom', fullWin && biome === 'gloommire');
   ach('storm', fullWin && biome === 'stormcrag');
   ach('trial', win && !!sim.cfg.trial && sim.time < 180);
+  ach('gauntlet', win && !!sim.cfg.gauntlet);
   ach('lore', save.lore.length >= 25);
   ach('evolve5', evolved >= 5);
   ach('relics10', p.relics.length >= 10);

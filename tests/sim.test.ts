@@ -173,6 +173,29 @@ describe('simulation', () => {
     }
     expect(sim.boss?.kind).toBe('eclipse');
   }, 60000);
+  it('the gauntlet sends three waves of heralds, a relic after each, then the eclipse', () => {
+    const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, gauntlet: true });
+    expect(sim.player.weapons.length).toBe(3);
+    expect(sim.challenge).toBe(true);
+    const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
+    let relics = 0;
+    let heralds = 0;
+    for (let i = 0; i < 60 * 240 && !sim.boss; i++) {
+      sim.player.hp = sim.player.st.maxHp;
+      sim.step(1 / 60, input);
+      for (const ev of sim.events) if (ev.t === 'bossSpawn' && ev.kind === 'herald') heralds++;
+      while (sim.pending.length) {
+        if (sim.pending[0].type === 'relic') relics++;
+        choose(sim, 0);
+      }
+      sim.events.length = 0;
+      // speed things up: heralds fall soon after they arrive
+      for (const b of sim.bigs) if (b.alive && b.kind === 'herald' && b.hp > 1) b.hp = 1;
+    }
+    expect(heralds).toBe(4);
+    expect(relics).toBeGreaterThanOrEqual(2);
+    expect(sim.boss?.kind).toBe('eclipse');
+  }, 60000);
   it('a trial win does not unlock regions or count as a dawn', () => {
     const save = defaultSave();
     const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, trial: true });

@@ -31,6 +31,8 @@ export interface RunConfig {
   mastery?: number;
   /** Trial of the Eclipse: start built up with every beacon lit and race the boss */
   trial?: boolean;
+  /** Gauntlet: a modest build, three waves of heralds back to back, then the Eclipse */
+  gauntlet?: boolean;
 }
 
 /** Uniform spatial hash for enemies. Rebuilt every step. */
@@ -151,6 +153,8 @@ export class Sim {
   relightT = -1;
   /** countdown between last beacon and boss arrival */
   bossT = -1;
+  /** Gauntlet progress: wave about to come (or under way) and the countdown to it */
+  gauntlet: { wave: number; t: number } | null = null;
   private grid: Grid;
   private scratch: Enemy[][] = [];
   private scratchI = 0;
@@ -192,31 +196,37 @@ export class Sim {
     this.player.hp = this.player.st.maxHp;
     this.player.dashCharges = this.player.st.dashMax;
     this.dir = initDirector();
-    if ((cfg.meta.m_kit ?? 0) > 0 && !cfg.trial) {
+    if ((cfg.meta.m_kit ?? 0) > 0 && !this.challenge) {
       // a ready kit: one random passive to start with
       const ps = PASSIVE_IDS.filter((x) => x !== 'multishot');
       this.player.passives.push({ id: ps[Math.floor(this.rng.next() * ps.length)], level: 1 });
       this.recalc();
       this.player.hp = this.player.st.maxHp;
     }
-    if (cfg.trial) this.setupTrial();
+    if (cfg.trial || cfg.gauntlet) this.setupTrial(!!cfg.gauntlet);
+  }
+
+  /** Trial and Gauntlet runs: no wandering merchant, bounty or starter kit, fewer cinders */
+  get challenge(): boolean {
+    return !!(this.cfg.trial || this.cfg.gauntlet);
   }
 
   /** Trial of the Eclipse: a ready-made build, every beacon already burning, the boss on its way */
-  private setupTrial() {
+  private setupTrial(gauntlet = false) {
     const p = this.player;
-    p.level = 16;
+    // the Gauntlet hands over less: the build grows between waves
+    p.level = gauntlet ? 11 : 16;
     p.xpNext = this.xpNeed(p.level);
     const others = WEAPON_IDS.filter((w) => w !== this.char.weapon);
     this.rng.shuffle(others);
-    p.weapons[0].level = 5;
-    for (const id of others.slice(0, 3)) p.weapons.push({ id, level: 4, t: 0.5, a: 0, b: 0, dealt: 0 });
+    p.weapons[0].level = gauntlet ? 4 : 5;
+    for (const id of others.slice(0, gauntlet ? 2 : 3)) p.weapons.push({ id, level: gauntlet ? 3 : 4, t: 0.5, a: 0, b: 0, dealt: 0 });
     const ps = PASSIVE_IDS.slice();
     this.rng.shuffle(ps);
-    for (const id of ps.slice(0, 3)) p.passives.push({ id, level: 3 });
+    for (const id of ps.slice(0, gauntlet ? 2 : 3)) p.passives.push({ id, level: gauntlet ? 2 : 3 });
     const rs = RELIC_IDS.filter((r) => r !== 'phoenix');
     this.rng.shuffle(rs);
-    p.relics.push(rs[0], rs[1]);
+    p.relics.push(...rs.slice(0, gauntlet ? 1 : 2));
     for (const b of this.beacons) {
       b.lit = true;
       b.progress = 1;
@@ -225,7 +235,8 @@ export class Sim {
     this.recalc();
     p.hp = p.st.maxHp;
     p.skillCd = 0;
-    this.bossT = 8;
+    if (gauntlet) this.gauntlet = { wave: 0, t: 8 };
+    else this.bossT = 8;
     this.pending.push({ type: 'awaken', choices: [{ type: 'awaken', id: 'potency' }, { type: 'awaken', id: 'swiftness' }, { type: 'awaken', id: 'reach' }] });
   }
 
@@ -253,7 +264,8 @@ export class Sim {
     const e = Math.min(1, m / 9);
     const k = early + (1 - early) * e * e * (3 - 2 * e);
     // "late" is whichever comes first: the clock, or how far the beacons have been pushed
-    const prog = Math.max(m - 10, (this.stats.beacons - 3) * 1.5, this.boss || this.stats.bossKilled ? 6 : 0);
+    const lit = this.gauntlet ? this.gauntlet.wave + 3 : this.stats.beacons;
+    const prog = Math.max(m - 10, (lit - 3) * 1.5, this.boss || this.stats.bossKilled ? 6 : 0);
     // Endless Night has its own per-cycle scaling, so the run curve stops climbing at a boss-fight level
     const cap = this.cfg.endless ? 9 : Infinity;
     return k * (1 + late * Math.min(cap, Math.max(0, prog)));
@@ -643,6 +655,45 @@ export class Sim {
     if (this.boss === e) this.boss = null;
   }
 
+  /** Gauntlet: count down to each wave of heralds, reward the clear, then call the Eclipse */
+  private stepGauntlet(dt: number) {
+    const g = this.gauntlet!;
+    const p = this.player;
+    if (g.t >= 0) {
+      g.t -= dt;
+      if (g.t >= 0) return;
+      // the wave arrives: one herald, then one with an escort of elites, then two at once
+      const n = g.wave === 2 ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        const pos = this.ringPoint(13, 16, 1.5, Math.atan2(-p.z, -p.x) + i * Math.PI);
+        const e = this.spawnEnemy('herald', pos.x, pos.z);
+        this.events.push({ t: 'bossSpawn', x: e.x, z: e.z, kind: 'herald' });
+      }
+      if (g.wave === 1) {
+        for (let i = 0; i < 2; i++) {
+          const pos = this.ringPoint(10, 14);
+          this.spawnEnemy(this.rng.next() < 0.5 ? 'brute' : 'shade', pos.x, pos.z, true);
+        }
+      }
+      this.events.push({ t: 'announce', key: 'ann.herald', tone: 'warn' });
+      return;
+    }
+    for (const b of this.bigs) if (b.alive && b.kind === 'herald') return;
+    // wave cleared
+    g.wave++;
+    this.heal(p.st.maxHp * 0.35);
+    if (g.wave >= 3) {
+      this.gauntlet = null;
+      this.bossT = 6;
+      this.events.push({ t: 'announce', key: 'ann.eclipse', tone: 'warn' });
+      return;
+    }
+    g.t = 9;
+    this.events.push({ t: 'announce', key: 'ann.gauntlet', tone: 'info' });
+    const pend = makeRelicPending(this);
+    if (pend) this.pending.push(pend);
+  }
+
   private killQuiet(e: Enemy) {
     e.alive = false;
     this.stats.kills++;
@@ -722,7 +773,7 @@ export class Sim {
     // bosses scale with the clock only: rushing the beacons must not buy an easier fight
     const loops = this.stats.loops;
     // rushing the beacons must not buy a weaker boss: the clock counts as at least ten minutes
-    if (boss) hpMul = (1 + 0.08 * Math.max(10, this.time / 60)) * (kind === 'herald' ? 1 + 0.35 * this.stats.beacons : 1 + loops + 0.25 * loops * loops) * this.diff.hp;
+    if (boss) hpMul = (1 + 0.08 * Math.max(10, this.time / 60)) * (kind === 'herald' ? 1 + 0.35 * (this.gauntlet ? 2 + this.gauntlet.wave : this.stats.beacons) : 1 + loops + 0.25 * loops * loops) * this.diff.hp;
     const biome = this.world.biome;
     // endless night: every cycle the horde gets tougher and faster, so no build can coast forever
     if (!boss) hpMul *= biome.enemyHp * (1 + 0.1 * loops);
@@ -926,14 +977,14 @@ export class Sim {
     const p = this.player;
     if (!p.alive || this.endT >= 0 || this.pending.length > 0) return;
     // the wandering merchant turns up once, somewhere near, for a minute and a half
-    if (!this.merchantDone && !this.cfg.trial && this.time > 330 && !this.boss && this.stats.loops === 0) {
+    if (!this.merchantDone && !this.challenge && this.time > 330 && !this.boss && this.stats.loops === 0) {
       this.merchantDone = true;
       const pt = this.ringPoint(12, 18, 1.5);
       this.merchant = { x: pt.x, z: pt.z, until: this.time + 90, visited: false };
       this.events.push({ t: 'announce', key: 'ann.merchant', tone: 'good' });
     }
     // the bounty: once, around minute eight, a named elite with a price on its head
-    if (!this.bountyDone && !this.cfg.trial && this.time > 480 && !this.boss && this.stats.loops === 0) {
+    if (!this.bountyDone && !this.challenge && this.time > 480 && !this.boss && this.stats.loops === 0) {
       this.bountyDone = true;
       const kinds: EnemyKind[] = ['brute', 'wraith', 'husk', 'shieldbearer'];
       const pt = this.ringPoint(20, 26, 1.5);
@@ -1116,7 +1167,8 @@ export class Sim {
       }
       return;
     }
-    if (allLit && !this.boss && !this.stats.bossKilled && this.bossT < 0 && this.endT < 0) {
+    if (this.gauntlet) this.stepGauntlet(dt);
+    if (allLit && !this.gauntlet && !this.boss && !this.stats.bossKilled && this.bossT < 0 && this.endT < 0) {
       this.bossT = 6;
       this.events.push({ t: 'announce', key: 'ann.eclipse', tone: 'warn' });
     }
@@ -1166,6 +1218,6 @@ export class Sim {
   /** cinders earned so far (shown on results; banked into the save) */
   cinderTotal(): number {
     const base = this.stats.cinders + this.stats.kills / 30 + (this.stats.bossKilled ? 60 : 0) + this.stats.loops * 60;
-    return Math.round(base * this.diff.cinder * this.player.st.cinder * (this.cfg.trial ? 0.5 : 1));
+    return Math.round(base * this.diff.cinder * this.player.st.cinder * (this.cfg.trial ? 0.5 : this.cfg.gauntlet ? 0.7 : 1));
   }
 }
