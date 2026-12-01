@@ -2,7 +2,10 @@
 # usage: curve.sh tag  -> runs 4x30 games (all chars, ashwood/frostmere, meta 0/2), prints wins + loss times + hp in wins
 S=${OUT:-/tmp/cinderwake-curve}; mkdir -p $S
 cd "$(dirname "$0")/../.."
-for cfg in "ashwood 0" "frostmere 0" "emberwaste 2" "gloommire 2"; do set -- $cfg; npx tsx tests/simbot.ts 30 0 all 0.7 $1 $2 > $S/cv_${TAG}_$1.txt 2>&1 & done; wait
+# two at a time: four parallel bots can exhaust the container's memory
+run() { npx tsx tests/simbot.ts 30 0 all 0.7 $1 $2 > $S/cv_${TAG}_$1.txt 2>&1; }
+run ashwood 0 & run frostmere 0 & wait
+run emberwaste 2 & run gloommire 2 & wait
 cat $S/cv_${TAG}_*.txt | python3 -c "
 import sys,re
 wins=0;n=0;early=0;late=[];loss=[];minhp=[]
