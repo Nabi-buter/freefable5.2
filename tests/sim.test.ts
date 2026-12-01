@@ -245,6 +245,20 @@ describe('simulation', () => {
     const evo = make(7);
     expect(evo.front && evo.back).toBe(true);
   });
+  it('the reaper reaps all around and flings crescents', () => {
+    for (const skill of ['reap', 'crescent'] as const) {
+      const sim = new Sim({ seed: 21, char: 'reaper', difficulty: 0, biome: 'ashwood', meta: {}, skill });
+      sim.player.weapons.length = 0;
+      sim.player.skillCd = 0;
+      sim.player.hp = 50;
+      const foes = [0, 1, 2, 3].map((i) => sim.spawnEnemy('brute', sim.player.x + Math.cos(i * 1.57) * 3, sim.player.z + Math.sin(i * 1.57) * 3, false, 1));
+      const hp = foes[0].maxHp;
+      const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false, skill: true };
+      for (let i = 0; i < 20; i++) sim.step(1 / 60, i === 0 ? input : { ...input, skill: false });
+      expect(foes.every((f) => !f.alive || f.hp < hp)).toBe(true);
+      if (skill === 'reap') expect(sim.player.hp).toBeGreaterThan(50);
+    }
+  });
   it('a trial win does not unlock regions or count as a dawn', () => {
     const save = defaultSave();
     const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, trial: true });
