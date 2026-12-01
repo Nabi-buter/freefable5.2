@@ -256,6 +256,10 @@ export class GameView {
   private blastLoad = 0;
   /** effect density governor: drops when frames run slow, whatever the quality setting */
   private fxScale = 1;
+  /** dynamic resolution: render-size multiplier the governor lowers when frames run long */
+  private resScale = 1;
+  private slowT = 0;
+  private fastT = 0;
   private frameAvg = 1 / 60;
   private lastFlash = 0;
   /** beacon-lit camera beat: seconds since the last beacon caught fire (large = idle) and where it is */
@@ -284,7 +288,8 @@ export class GameView {
     this.overlay = new Overlay(overlayCanvas);
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.55, 1.0);
+    // a tight glow on only the hottest highlights: a wide, low-threshold bloom hazed the whole screen at medium+ quality
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.3, 1.35);
     this.final = new ShaderPass(FinalShader);
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloom);
@@ -362,7 +367,11 @@ export class GameView {
     const changed = q !== this.quality;
     this.quality = q;
     this.q = QUALITY[q];
+    this.resScale = 1;
+    this.fxScale = 1;
     this.bloom.enabled = this.q.bloom;
+    // the glow adds its own light on top, so the bloom tiers expose a touch lower to match Low's overall level
+    this.renderer.toneMappingExposure = this.q.bloom ? 1.05 : 1.15;
     this.renderer.shadowMap.enabled = this.q.shadows;
     this.sparks.density = this.q.particles;
     this.smoke.density = this.q.particles;
@@ -377,15 +386,18 @@ export class GameView {
   resize(w: number, h: number) {
     this.w = Math.max(1, w);
     this.h = Math.max(1, h);
-    const pr = Math.min(window.devicePixelRatio || 1, this.q.pr);
+    const dpr = window.devicePixelRatio || 1;
+    const pr = Math.max(Math.min(dpr, 0.75), Math.min(dpr, this.q.pr) * this.resScale);
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(this.w, this.h, false);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(this.w, this.h);
     const rt = this.composer.renderTarget1, rt2 = this.composer.renderTarget2;
-    if (rt.samples !== this.q.msaa) {
-      rt.samples = this.q.msaa;
-      rt2.samples = this.q.msaa;
+    // a supersampled high-DPI frame barely needs MSAA, and paying for both was what made High stutter
+    const msaa = pr > 1.2 && this.q.msaa <= 2 ? 0 : this.q.msaa;
+    if (rt.samples !== msaa) {
+      rt.samples = msaa;
+      rt2.samples = msaa;
       rt.dispose();
       rt2.dispose();
     }
@@ -1097,7 +1109,7 @@ export class GameView {
     // ...and while lots of the player's own projectiles and burning patches are out (a fully evolved build)
     const busy = sim ? sim.projs.length + sim.zones.length * 2 : 0;
     const ease = Math.min(0.6, this.blastLoad / 40 + busy / 220);
-    this.bloom.strength = (0.55 - this.dawn * 0.25) * (1 - ease);
+    this.bloom.strength = (0.35 - this.dawn * 0.15) * (1 - ease);
     // frame-time governor: thin effects when frames run slow (any quality), recover when they are quick again
     if (realDt > 0 && realDt < 0.25) {
       this.frameAvg += (realDt - this.frameAvg) * 0.05;
@@ -1105,6 +1117,24 @@ export class GameView {
       else if (this.frameAvg < 1 / 56) this.fxScale = Math.min(1, this.fxScale + realDt * 0.15);
       this.sparks.density = this.q.particles * this.fxScale;
       this.smoke.density = this.q.particles * this.fxScale;
+      // still slow with effects already thinned: render fewer pixels; give them back once frames are quick again
+      if (this.frameAvg > 1 / 45 && this.fxScale < 0.5) {
+        this.slowT += realDt;
+        this.fastT = 0;
+        if (this.slowT > 1.5 && this.resScale > 0.55) {
+          this.slowT = 0;
+          this.resScale = Math.max(0.55, this.resScale - 0.15);
+          this.resize(this.w, this.h);
+        }
+      } else if (this.frameAvg < 1 / 56) {
+        this.fastT += realDt;
+        this.slowT = 0;
+        if (this.fastT > 5 && this.resScale < 1) {
+          this.fastT = 0;
+          this.resScale = Math.min(1, this.resScale + 0.15);
+          this.resize(this.w, this.h);
+        }
+      } else this.slowT = this.fastT = 0;
     }
 
     this.composer.render(realDt);
@@ -1317,7 +1347,7 @@ export class GameView {
         case 'crater': {
           const fade = Math.min(1, z.t * 5) * Math.min(1, (z.dur - z.t) * 2.5);
           // the player's burning ground stacks up fast (evolved trail, craters): keep each patch soft
-          dec.add(DECAL.fire, z.x, z.z, z.r * 1.08, z.kind === 'fire' ? 1.0 : 0.9, z.kind === 'fire' ? 0.38 : 0.2, 0.08, fade * (z.hostile ? 1.1 : 0.7), 0, (z.id % 97) / 97);
+          dec.add(DECAL.fire, z.x, z.z, z.r * 1.08, z.kind === 'fire' ? 1.0 : 0.9, z.kind === 'fire' ? 0.38 : 0.2, 0.08, fade * (z.hostile ? 1.1 : 0.5), 0, (z.id % 97) / 97);
           if (Math.random() < dt * z.r * z.r * 5 / (1 + this.blastLoad / 8)) {
             const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * z.r * 0.9;
             const x = z.x + Math.cos(a) * d, zz = z.z + Math.sin(a) * d;
