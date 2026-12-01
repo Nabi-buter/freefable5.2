@@ -488,6 +488,8 @@ export class Sim {
     if ((e.elite || e.boss) && this.hasRelic('huntersmark')) d *= 1.35;
     if ((e.elite || e.boss) && this.cfg.meta.m_slayer) d *= 1 + 0.04 * this.cfg.meta.m_slayer;
     if (p.glowT > 0) d *= 1.3;
+    // Ashen Heart: the lower the flame burns, the fiercer it bites
+    if (this.hasRelic('ashenheart') && p.hp < p.st.maxHp * 0.4) d *= 1.4;
     if (e.markT > 0) d *= 1.6;
     // a shieldbearer turns aside what hits it from the front
     if (e.kind === 'shieldbearer' && (sx !== 0 || sz !== 0)) {
@@ -922,6 +924,19 @@ export class Sim {
       }
       p.iframe = Math.max(p.iframe, 0.34);
       this.events.push({ t: 'dash', x: p.x, z: p.z });
+      // Stormglass: every dash calls lightning down on up to three foes nearby
+      if (this.hasRelic('stormglass')) {
+        const skip = new Set<number>();
+        const pts: number[] = [p.x, p.z];
+        for (let i = 0; i < 3; i++) {
+          const n = this.nearest(p.x, p.z, 9, skip);
+          if (!n) break;
+          skip.add(n.id);
+          pts.push(n.x, n.z);
+          this.applyDamage(n, (26 + 3 * p.level) * p.st.might, null, false);
+        }
+        if (pts.length > 2) this.events.push({ t: 'lightning', pts });
+      }
     }
     if (p.dashT > 0) {
       p.dashT -= dt;

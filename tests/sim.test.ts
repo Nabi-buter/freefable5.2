@@ -218,6 +218,16 @@ describe('simulation', () => {
     expect(moved).toBeGreaterThan(0);
     expect(moved).toBeLessThan(e.speed * 0.5 * 0.9);
   });
+  it('stormglass strikes foes when the bearer dashes', () => {
+    const sim = new Sim({ seed: 19, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    sim.player.relics.push('stormglass');
+    sim.player.weapons.length = 0;
+    const e = sim.spawnEnemy('brute', sim.player.x + 4, sim.player.z, false, 1);
+    const hp = e.hp;
+    sim.step(1 / 60, { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: true });
+    expect(e.hp).toBeLessThan(hp);
+    expect(sim.events.some((ev) => ev.t === 'lightning')).toBe(true);
+  });
   it('a trial win does not unlock regions or count as a dawn', () => {
     const save = defaultSave();
     const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, trial: true });
