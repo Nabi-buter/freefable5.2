@@ -1111,6 +1111,15 @@ export class GameView {
     }
     this.iEmber.end(); this.iFrost.end(); this.iDart.end(); this.iGlaive.end();
 
+    // --- hunter's marks: a pink ring under every marked foe nearby
+    if (sim.skill === 'mark') {
+      for (let i = 0; i < sim.enemies.length; i++) {
+        const e = sim.enemies[i];
+        if (e.markT <= 0 || !e.alive) continue;
+        if (Math.abs(e.x - p.x) > 30 || Math.abs(e.z - p.z) > 30) continue;
+        dec.add(DECAL.ring, e.x, e.z, e.r + 0.5, 1.4, 0.4, 1.0, Math.min(1, e.markT));
+      }
+    }
     // --- lingering signature effects
     if (p.alive && p.skillT > 0) {
       if (sim.skill === 'bulwark') {
