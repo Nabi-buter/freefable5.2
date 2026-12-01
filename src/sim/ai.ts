@@ -472,7 +472,15 @@ export function updateEnemies(sim: Sim, dt: number) {
               e.stT = 0;
               e.st = 1;
               e.n++;
-              if (e.n % 3 === 0) {
+              if (e.n % 5 === 0) {
+                // shadow lances: a rolling line of strikes from the herald toward the bearer (a fan of three when wounded)
+                const base = Math.atan2(p.z - e.z, p.x - e.x);
+                const lines = hpf < 0.5 ? [-0.42, 0, 0.42] : [0];
+                for (const da of lines) {
+                  const a = base + da;
+                  for (let k = 1; k <= 7; k++) slam(sim, e.x + Math.cos(a) * 2.1 * k, e.z + Math.sin(a) * 2.1 * k, 1.5, 0.85 + k * 0.11, e.dmg * 1.1);
+                }
+              } else if (e.n % 3 === 0) {
                 fireRing(sim, e, 12, 8, e.dmg * 0.7, sim.rng.angle());
               } else {
                 slam(sim, p.x, p.z, 4.6, 1.0, e.dmg * 1.3);
