@@ -71,6 +71,29 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
         }
         break;
       }
+      case 'scythe': {
+        w.t -= dt;
+        if (w.b > 0) {
+          // the back swing
+          w.b -= dt;
+          if (w.b <= 0) reap(sim, w.a + Math.PI, s.area * Math.sqrt(st.area), s.speed, s.dmg * 0.8, false);
+        }
+        if (w.t <= 0) {
+          const tgt = sim.nearest(p.x, p.z, s.area * Math.sqrt(st.area) + 1.5);
+          if (!tgt && !evo) {
+            w.t = 0.12;
+            break;
+          }
+          w.t += cd;
+          if (w.t < 0) w.t = 0;
+          // swing toward the closest foe (or wherever the bearer aims)
+          w.a = tgt ? Math.atan2(tgt.z - p.z, tgt.x - p.x) : p.aim;
+          reap(sim, w.a, s.area * Math.sqrt(st.area), s.speed, s.dmg, evo);
+          if (s.count + st.amount > 1 && !evo) w.b = 0.16;
+          sim.events.push({ t: 'shoot', w: 'scythe', x: p.x, z: p.z });
+        }
+        break;
+      }
       case 'nova': {
         w.t -= dt;
         if (w.b > 0) {
@@ -427,6 +450,26 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
       }
     }
   }
+}
+
+function reap(sim: Sim, a: number, R: number, arcDeg: number, dmg: number, evo: boolean) {
+  const p = sim.player;
+  const half = (arcDeg * Math.PI) / 360;
+  const list = sim.near(p.x, p.z, R);
+  for (let k = 0; k < list.length; k++) {
+    const e = list[k];
+    if (!e.alive) continue;
+    if (half < Math.PI) {
+      let d = Math.atan2(e.z - p.z, e.x - p.x) - a;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      // a little grace for big bodies at the edge of the arc
+      if (Math.abs(d) > half + e.r / Math.max(1, Math.hypot(e.x - p.x, e.z - p.z))) continue;
+    }
+    sim.damageEnemy(e, dmg, 'scythe', 9, p.x, p.z);
+    // Harvest Moon: every reaped life feeds the signature ability
+    if (evo && !e.alive && p.skillCd > 0) p.skillCd = Math.max(0.01, p.skillCd - (e.elite || e.boss ? 2 : 0.2));
+  }
+  sim.events.push({ t: 'sweep', x: p.x, z: p.z, a, r: R, arc: arcDeg, evolved: evo });
 }
 
 function novaPulse(sim: Sim, R: number, dmg: number, burn: boolean) {

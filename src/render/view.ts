@@ -175,7 +175,7 @@ const FinalShader = {
 const AFFIX_COLOR: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#ff6a5a', 4: '#ffe36b', 5: '#c8d2e6', 6: '#c6a2ff' };
 
 const WCOL: Record<WeaponId, [number, number, number]> = {
-  ember: [1.0, 0.5, 0.15], wisps: [0.4, 0.9, 1.0], nova: [1.0, 0.6, 0.2], arc: [0.6, 0.8, 1.0], starfall: [1.0, 0.85, 0.45], sigil: [0.78, 0.6, 1.0], sprite: [1.0, 0.9, 0.55], totem: [1.0, 0.7, 0.4], well: [0.6, 0.48, 1.0],
+  ember: [1.0, 0.5, 0.15], wisps: [0.4, 0.9, 1.0], nova: [1.0, 0.6, 0.2], arc: [0.6, 0.8, 1.0], starfall: [1.0, 0.85, 0.45], sigil: [0.78, 0.6, 1.0], sprite: [1.0, 0.9, 0.55], totem: [1.0, 0.7, 0.4], well: [0.6, 0.48, 1.0], scythe: [1.0, 0.78, 0.48],
   lance: [1.0, 0.95, 0.7], frost: [0.55, 0.9, 1.0], darts: [0.75, 0.55, 1.0], trail: [1.0, 0.4, 0.12], aura: [1.0, 0.85, 0.5], glaive: [0.8, 0.88, 1.0],
 };
 
@@ -656,6 +656,23 @@ export class GameView {
           }
           this.rings.push({ x: ev.x + ev.dx * ev.len * 0.5, z: ev.z + ev.dz * ev.len * 0.5, r0: ev.len * 0.5, r1: ev.w * 1.6, t: 0, dur: 0.4, r: ev.dx, g: ev.dz, b: 0, type: DECAL.beam });
           this.addShake(0.08);
+          break;
+        }
+        case 'sweep': {
+          // a crescent of light along the reaped arc
+          const y = H(ev.x, ev.z) + 0.9;
+          const full = ev.arc >= 360;
+          const span = (ev.arc * Math.PI) / 180;
+          const n = Math.max(8, Math.round((full ? 26 : 14) / (1 + this.blastLoad / 14)));
+          const br = ev.evolved ? 1.3 : 1.1;
+          for (let k = 0; k < n; k++) {
+            const f = k / (n - 1 || 1);
+            const ang = ev.a - span / 2 + span * f;
+            const rr = ev.r * (0.55 + Math.random() * 0.4);
+            const tx = -Math.sin(ang), tz = Math.cos(ang);
+            this.sparks.spawn(ev.x + Math.cos(ang) * rr, y, ev.z + Math.sin(ang) * rr, tx * 5 + Math.cos(ang) * 2, 0.6, tz * 5 + Math.sin(ang) * 2, 0.24, 0.5, 1.0 * br, 0.72 * br, 0.38 * br, { drag: 3 });
+          }
+          if (full) this.ring(ev.x, ev.z, ev.r * 0.4, ev.r, 0.28, 0.9, 0.65, 0.35);
           break;
         }
         case 'nova': {

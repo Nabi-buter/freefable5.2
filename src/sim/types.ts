@@ -286,6 +286,7 @@ export type SimEvent =
   | { t: 'lightning'; pts: number[] }
   | { t: 'beam'; x: number; z: number; dx: number; dz: number; len: number; w: number }
   | { t: 'nova'; x: number; z: number; r: number; c: number }
+  | { t: 'sweep'; x: number; z: number; a: number; r: number; arc: number; evolved: boolean }
   | { t: 'pickup'; kind: PickupKind; v: number; x: number; z: number }
   | { t: 'levelup'; level: number }
   | { t: 'hurt'; dmg: number; x: number; z: number }

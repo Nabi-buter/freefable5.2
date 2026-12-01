@@ -300,6 +300,9 @@ export class AudioEngine {
                 this.noise(0.3, { type: 'bandpass', freq: 800, to: 5200, vol: 0.07 });
               }
               break;
+            case 'scythe':
+              if (this.ok('s.scythe', 0.12)) this.noise(0.16, { type: 'bandpass', freq: 2600, to: 700, vol: 0.07 });
+              break;
             case 'nova':
               if (this.ok('s.nova', 0.1)) {
                 this.tone(130, 0.36, { to: 44, vol: 0.2 });

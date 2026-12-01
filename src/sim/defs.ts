@@ -46,8 +46,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
 };
 
 // ---------------------------------------------------------------- weapons
-export type WeaponId = 'ember' | 'wisps' | 'nova' | 'arc' | 'starfall' | 'lance' | 'frost' | 'darts' | 'trail' | 'aura' | 'glaive' | 'sigil' | 'sprite' | 'totem' | 'well';
-export const WEAPON_IDS: WeaponId[] = ['ember', 'wisps', 'nova', 'arc', 'starfall', 'lance', 'frost', 'darts', 'trail', 'aura', 'glaive', 'sigil', 'sprite', 'totem', 'well'];
+export type WeaponId = 'ember' | 'wisps' | 'nova' | 'arc' | 'starfall' | 'lance' | 'frost' | 'darts' | 'trail' | 'aura' | 'glaive' | 'sigil' | 'sprite' | 'totem' | 'well' | 'scythe';
+export const WEAPON_IDS: WeaponId[] = ['ember', 'wisps', 'nova', 'arc', 'starfall', 'lance', 'frost', 'darts', 'trail', 'aura', 'glaive', 'sigil', 'sprite', 'totem', 'well', 'scythe'];
 
 export interface WStats {
   /** base damage per hit (or per tick) */
@@ -105,6 +105,19 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       L(20, 0, 6, 0, 3.9, 0, 3.4),
       L(24, 0, 7, 0, 4.2, 0, 3.6),
       L(32, 0, 9, 0, 5.2, 0, 4.0), // Halo of Suns: burn on touch
+    ],
+  },
+  // a sweeping reap in the aimed direction; count 2 adds a back swing; speed = arc in degrees
+  scythe: {
+    id: 'scythe', evo: 'rite', color: 0xffc47a,
+    levels: [
+      L(24, 1.3, 1, 0, 3.6, 0, 120),
+      L(30, 1.25, 1, 0, 3.8, 0, 130),
+      L(36, 1.15, 1, 0, 4.0, 0, 140),
+      L(42, 1.1, 2, 0, 4.2, 0, 150),
+      L(50, 1.0, 2, 0, 4.5, 0, 160),
+      L(60, 0.95, 2, 0, 4.8, 0, 170),
+      L(90, 0.85, 1, 0, 5.6, 0, 360), // Harvest Moon: a full circle; every kill hastens the signature ability
     ],
   },
   // periodic radial blast
@@ -426,7 +439,7 @@ export const DIFFICULTIES: DifficultyDef[] = [
 ];
 
 // ---------------------------------------------------------------- weapon synergies: two weapons at level 3+ work together
-export type SynergyId = 'superconduct' | 'wildfire' | 'vigil' | 'judgement' | 'bladeorbit' | 'shatter' | 'implosion';
+export type SynergyId = 'superconduct' | 'wildfire' | 'vigil' | 'judgement' | 'bladeorbit' | 'shatter' | 'implosion' | 'harvest';
 export const SYNERGIES: Record<SynergyId, { a: WeaponId; b: WeaponId; color: number }> = {
   superconduct: { a: 'frost', b: 'arc', color: 0x9fd8ff },
   wildfire: { a: 'ember', b: 'trail', color: 0xff7a30 },
@@ -435,6 +448,7 @@ export const SYNERGIES: Record<SynergyId, { a: WeaponId; b: WeaponId; color: num
   bladeorbit: { a: 'glaive', b: 'wisps', color: 0x9feaff },
   shatter: { a: 'lance', b: 'darts', color: 0xc8ff9a },
   implosion: { a: 'well', b: 'nova', color: 0x9a7aff },
+  harvest: { a: 'scythe', b: 'aura', color: 0xffc47a },
 };
 export const SYNERGY_IDS = Object.keys(SYNERGIES) as SynergyId[];
 export const SYNERGY_LEVEL = 3;

@@ -228,6 +228,23 @@ describe('simulation', () => {
     expect(e.hp).toBeLessThan(hp);
     expect(sim.events.some((ev) => ev.t === 'lightning')).toBe(true);
   });
+  it('the scythe reaps what is in front, and harvest moon reaps all around', () => {
+    const make = (level: number) => {
+      const sim = new Sim({ seed: 20, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+      sim.player.weapons = [{ id: 'scythe', level, t: 0, a: 0, b: 0, dealt: 0 }];
+      sim.recalc();
+      const front = sim.spawnEnemy('brute', sim.player.x + 2.5, sim.player.z, false, 1);
+      const back = sim.spawnEnemy('brute', sim.player.x - 2.5, sim.player.z, false, 1);
+      const hp = front.hp;
+      sim.step(1 / 60, { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false });
+      return { front: front.hp < hp, back: back.hp < hp, sweep: sim.events.some((e) => e.t === 'sweep') };
+    };
+    const one = make(1);
+    expect(one.sweep).toBe(true);
+    expect(one.front !== one.back).toBe(true);
+    const evo = make(7);
+    expect(evo.front && evo.back).toBe(true);
+  });
   it('a trial win does not unlock regions or count as a dawn', () => {
     const save = defaultSave();
     const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, trial: true });

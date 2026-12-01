@@ -61,7 +61,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     // --- steering: flee from nearby threats, otherwise go to the nearest unlit beacon
     let fx = 0, fz = 0, threat = 0;
     // melee-only builds must let enemies come close
-    const melee = p.weapons.every((w) => w.id === 'wisps' || w.id === 'aura' || w.id === 'nova');
+    const melee = p.weapons.every((w) => w.id === 'wisps' || w.id === 'aura' || w.id === 'nova' || w.id === 'scythe');
     const fear = melee ? 2.4 : 5.5;
     const consider = (x: number, z: number, r: number, weight: number) => {
       const dx = p.x - x, dz = p.z - z;
