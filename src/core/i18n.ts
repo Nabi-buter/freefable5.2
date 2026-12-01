@@ -36,7 +36,7 @@ const S: Record<string, Pair> = {
   'mode.dawn': ['새벽', 'Dawn'],
   'mode.dawn.d': ['다섯 봉화를 밝히고 일식을 쓰러뜨리면 새벽이 옵니다.', 'Light five beacons and defeat the Eclipse to bring the dawn.'],
   'mode.endless': ['무한 밤', 'Endless Night'],
-  'mode.endless.d': ['일식을 쓰러뜨려도 밤은 끝나지 않습니다. 봉화가 다시 꺼지고, 두 번째 순환부터는 무작위 서약이 하나씩 더해집니다. 몇 번의 순환을 버틸 수 있을까요?', 'Slaying the Eclipse does not end this night. The beacons gutter, and from the second loop on each night adds a random pact. How many loops can you endure?'],
+  'mode.endless.d': ['일식을 쓰러뜨려도 밤은 끝나지 않습니다. 봉화가 다시 꺼지고, 세 번째 순환부터는 무작위 서약이 하나씩 더해집니다. 몇 번의 순환을 버틸 수 있을까요?', 'Slaying the Eclipse does not end this night. The beacons gutter, and from the third loop on each night adds a random pact. How many loops can you endure?'],
   'mode.endless.u': ['새벽을 한 번 맞이하기', 'Reach dawn once'],
   'setup.weapon': ['시작 무기', 'Starting weapon'],
   'setup.hp': ['체력', 'Health'],

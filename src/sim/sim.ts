@@ -108,6 +108,8 @@ export class Sim {
   synergies = new Set<SynergyId>();
   /** the wandering merchant: where it waits and until when (seconds of sim time) */
   merchant: { x: number; z: number; until: number; visited: boolean } | null = null;
+  /** when the current Endless cycle began (seconds); 0 for a normal run */
+  cycleStart = 0;
   /** the bounty: a named elite to hunt before time runs out */
   bounty: { id: number; until: number } | null = null;
   private bountyDone = false;
@@ -252,7 +254,9 @@ export class Sim {
     const k = early + (1 - early) * e * e * (3 - 2 * e);
     // "late" is whichever comes first: the clock, or how far the beacons have been pushed
     const prog = Math.max(m - 10, (this.stats.beacons - 3) * 1.5, this.boss || this.stats.bossKilled ? 6 : 0);
-    return k * (1 + late * Math.max(0, prog));
+    // Endless Night has its own per-cycle scaling, so the run curve stops climbing at a boss-fight level
+    const cap = this.cfg.endless ? 9 : Infinity;
+    return k * (1 + late * Math.min(cap, Math.max(0, prog)));
   }
 
   /** extra damage a weapon gets from its active synergies */
@@ -681,7 +685,8 @@ export class Sim {
     const p = this.player;
     if (!p.alive || p.iframe > 0 || this.state !== 'playing' || this.endT >= 0) return false;
     // past the 18 minute mark the night turns lethal, so no vigil can stall forever
-    const late = Math.max(0, this.time / 60 - 18);
+    // in Endless Night the enrage clock restarts with each cycle
+    const late = Math.max(0, (this.time - this.cycleStart) / 60 - 18);
     const I = this.intensity();
     const mult = (1 + 0.04 * I) * this.curve(0.6, 0.2) * (1 + late * 0.15) * this.diff.dmg * (this.skill === 'reflect' && p.skillT > 0 ? 0.5 : 1);
     const d = Math.max(1, Math.round(dmg * mult - p.st.armor));
@@ -1095,11 +1100,12 @@ export class Sim {
           b.channeling = false;
           b.pulseT = 0;
         }
-        this.heal(p.st.maxHp * 0.4);
+        this.heal(p.st.maxHp * 0.7);
+        this.cycleStart = this.time;
         this.events.push({ t: 'loop', n: this.stats.loops });
         // from the second cycle on, each night brings a fresh burden of its own (and its reward)
         const left = PACT_IDS.filter((x) => !this.pacts.has(x));
-        if (left.length && this.stats.loops >= 2) {
+        if (left.length && this.stats.loops >= 3) {
           const id = left[Math.floor(this.rng.next() * left.length)];
           this.addPact(id);
           this.events.push({ t: 'announce', key: 'ann.pact.' + id, tone: 'warn' });
