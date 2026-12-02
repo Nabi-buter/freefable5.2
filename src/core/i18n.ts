@@ -120,7 +120,7 @@ const S: Record<string, Pair> = {
   'sk.reap': ['수확', 'Reap'],
   'sk.reap.d': ['주변 6.5m를 한 번에 크게 베어 냅니다. 맞힌 적 하나당 체력 2를 되찾습니다(최대 40).', 'One great sweep cuts everything within 6.5m. Recover 2 health per foe struck (up to 40).'],
   'sk.crescent': ['초승달 물결', 'Crescent Wave'],
-  'sk.crescent.d': ['관통하는 초승달 칼날 12개를 사방으로 날립니다.', 'Fling twelve piercing crescent blades out in every direction.'],
+  'sk.crescent.d': ['관통하는 초승달 칼날 12개를 사방으로 두 번 연달아 날립니다.', 'Fling two waves of twelve piercing crescent blades out in every direction.'],
   'sk.whirl': ['회전 베기', 'Whirl'],
   'sk.whirl.d': ['3초 동안 회전하며 주변을 계속 베고, 이동 속도가 20% 빨라집니다.', 'Spin for 3s, cutting everything around you, with 20% more speed.'],
   'sk.overclock': ['과열', 'Overclock'],

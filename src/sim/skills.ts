@@ -16,6 +16,15 @@ function strike(sim: Sim, e: Enemy, flat: number, frac: number, kb: number) {
   sim.applyDamage(e, (flat * p.st.might + e.maxHp * share) * aw, null, false, kb, p.x, p.z);
 }
 
+function crescentRing(sim: Sim, off: number, area: number) {
+  const p = sim.player;
+  const dmg = (34 + 7.5 * p.level) * sim.awDamage();
+  for (let i = 0; i < 12; i++) {
+    const a = off + (i / 12) * Math.PI * 2;
+    sim.projs.push({ id: sim.id(), kind: 'ember', weapon: 'scythe', x: p.x, z: p.z, vx: Math.cos(a) * 15, vz: Math.sin(a) * 15, life: 1.1, maxLife: 1.1, r: 0.8 * area, dmg, pierce: 99, hits: [], target: null, evolved: false, phase: 0, spin: 0, alive: true });
+  }
+}
+
 export function skillReady(sim: Sim): boolean {
   return sim.player.alive && sim.player.skillCd <= 0;
 }
@@ -251,12 +260,9 @@ export function castSkill(sim: Sim): boolean {
     case 'crescent': {
       // a ring of piercing crescent blades flung outward
       radius = 10;
-      const dmg = (40 + 9 * L) * sim.awDamage();
-      const off = p.aim;
-      for (let i = 0; i < 12; i++) {
-        const a = off + (i / 12) * Math.PI * 2;
-        sim.projs.push({ id: sim.id(), kind: 'ember', weapon: 'scythe', x: p.x, z: p.z, vx: Math.cos(a) * 15, vz: Math.sin(a) * 15, life: 1.1, maxLife: 1.1, r: 0.8 * area, dmg, pierce: 99, hits: [], target: null, evolved: false, phase: 0, spin: 0, alive: true });
-      }
+      crescentRing(sim, p.aim, area);
+      // a second wave follows, offset to fill the gaps
+      p.skillT = 0.35;
       break;
     }
     case 'cinderstep': {
@@ -289,7 +295,9 @@ export function updateSkill(sim: Sim, dt: number) {
     p.skillT -= dt;
     const L = p.level, area = p.st.area * sim.awArea();
     const id = sim.skill;
-    if (id === 'pyre') {
+    if (id === 'crescent') {
+      if (p.skillT <= 0) crescentRing(sim, p.aim + Math.PI / 12, area);
+    } else if (id === 'pyre') {
       p.skillAcc -= dt;
       if (p.skillAcc <= 0) {
         p.skillAcc = 0.45;
