@@ -302,6 +302,8 @@ const S: Record<string, Pair> = {
   'a.trial.d': ['일식의 시련을 3분 안에 끝내기', 'Finish the Trial of the Eclipse in under 3 minutes'],
   'a.storm': ['뇌운을 가르다', 'Through the Thunderhead'],
   'a.storm.d': ['폭풍 고원에서 새벽 맞이하기', 'Reach dawn on Stormcrag'],
+  'a.sanctum': ['종이 다시 울릴 때', 'When the Bell Rings Again'],
+  'a.sanctum.d': ['가라앉은 성소에서 새벽 맞이하기', 'Reach dawn in the Drowned Sanctum'],
   'a.shrines': ['순례자', 'Pilgrim'],
   'a.shrines.d': ['한 판에서 제단 3곳을 모두 찾기', 'Visit all three shrines in one run'],
   'a.skills12': ['모든 불꽃', 'Every Flame'],

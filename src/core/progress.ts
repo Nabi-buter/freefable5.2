@@ -34,6 +34,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'pact3', reward: 300 },
   { id: 'shrines', reward: 120 },
   { id: 'storm', reward: 250 },
+  { id: 'sanctum', reward: 300 },
   { id: 'trial', reward: 200 },
   { id: 'gauntlet', reward: 250 },
   { id: 'harvest', reward: 150 },
@@ -201,6 +202,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('skills12', (Object.keys(SKILLS) as SkillId[]).every((k) => (st.winsBySkill?.[k] ?? 0) > 0));
   ach('gloom', fullWin && biome === 'gloommire');
   ach('storm', fullWin && biome === 'stormcrag');
+  ach('sanctum', fullWin && biome === 'drowned');
   ach('trial', win && !!sim.cfg.trial && sim.time < 180);
   ach('gauntlet', win && !!sim.cfg.gauntlet);
   ach('harvest', p.weapons.some((w) => w.id === 'scythe' && w.level >= EVOLVED_LEVEL));
