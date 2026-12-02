@@ -452,8 +452,8 @@ export interface DifficultyDef {
 }
 export const DIFFICULTIES: DifficultyDef[] = [
   { id: 0, hp: 1, dmg: 1, spawn: 1, cinder: 1 },
-  { id: 1, hp: 1.55, dmg: 1.35, spawn: 1.22, cinder: 1.6 },
-  { id: 2, hp: 2.45, dmg: 1.85, spawn: 1.55, cinder: 2.4 },
+  { id: 1, hp: 1.65, dmg: 1.4, spawn: 1.24, cinder: 1.6 },
+  { id: 2, hp: 2.7, dmg: 1.95, spawn: 1.58, cinder: 2.4 },
 ];
 
 // ---------------------------------------------------------------- weapon synergies: two weapons at level 3+ work together
