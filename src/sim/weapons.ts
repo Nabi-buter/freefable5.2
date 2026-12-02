@@ -160,7 +160,7 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
             skip.add(cur.id);
             pts.push(cur.x, cur.z);
             const cx: number = cur.x, cz: number = cur.z;
-            sim.damageEnemy(cur, s.dmg, 'arc', 2, p.x, p.z);
+            sim.damageEnemy(cur, hits === 0 ? s.dmg * 1.6 : s.dmg, 'arc', 2, p.x, p.z); // the first strike lands hardest
             if (evo && sim.rng.next() < 0.3) sim.freeze(cur, 0.6);
             hits++;
             cur = sim.nearest(cx, cz, range, skip);

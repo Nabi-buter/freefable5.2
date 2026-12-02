@@ -484,7 +484,7 @@ const S: Record<string, Pair> = {
   'w.nova.e': ['초신성', 'Supernova'],
   'w.nova.ed': ['폭발 직후 더 큰 여진이 뒤따릅니다.', 'Each blast is followed by a larger echo.'],
   'w.arc': ['폭풍 사슬', 'Storm Arc'],
-  'w.arc.d': ['가까운 적에게 번개가 꽂히고 주변으로 연쇄합니다.', 'Lightning strikes the nearest foe and leaps onward.'],
+  'w.arc.d': ['가까운 적에게 번개가 강하게 꽂히고 주변으로 연쇄합니다.', 'Lightning strikes the nearest foe hard, then leaps onward.'],
   'w.arc.e': ['폭풍우', 'Tempest'],
   'w.arc.ed': ['끝없이 이어지는 번개가 적을 얼어붙게 합니다.', 'A relentless chain that can stun what it strikes.'],
   'w.scythe': ['등불 낫', 'Lantern Scythe'],

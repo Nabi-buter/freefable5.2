@@ -407,8 +407,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 };
 
 export const CHARS: Record<CharId, CharDef> = {
-  kindler: { id: 'kindler', weapon: 'ember', hp: 100, speed: 7.2, armor: 0, might: 1, haste: 1, area: 1, xp: 1.1, dashCharges: 1, skill: 'flare', alt: 'pyre', cloak: 0x7a3524, accent: 0xffa040 },
-  stormcaller: { id: 'stormcaller', weapon: 'arc', hp: 88, speed: 7.9, armor: 0, might: 1, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'tempest', alt: 'blink', cloak: 0x2a3f7a, accent: 0x9fc4ff },
+  kindler: { id: 'kindler', weapon: 'ember', hp: 108, speed: 7.2, armor: 0, might: 1, haste: 1, area: 1, xp: 1.1, dashCharges: 1, skill: 'flare', alt: 'pyre', cloak: 0x7a3524, accent: 0xffa040 },
+  stormcaller: { id: 'stormcaller', weapon: 'arc', hp: 94, speed: 7.9, armor: 1, might: 1, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'tempest', alt: 'blink', cloak: 0x2a3f7a, accent: 0x9fc4ff },
   warden: { id: 'warden', weapon: 'wisps', hp: 150, speed: 6.8, armor: 3, might: 1, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'bulwark', alt: 'sanctuary', cloak: 0x2f5a44, accent: 0x7de8ff },
   frostweaver: { id: 'frostweaver', weapon: 'frost', hp: 90, speed: 7.2, armor: 0, might: 1, haste: 1, area: 1.18, xp: 1, dashCharges: 1, skill: 'deepfreeze', alt: 'vortex', cloak: 0x3b5d7c, accent: 0xbdf0ff },
   ashwalker: { id: 'ashwalker', weapon: 'trail', hp: 95, speed: 7.7, armor: 0, might: 1.1, haste: 1, area: 1, xp: 1, dashCharges: 2, skill: 'cinderstep', alt: 'effigy', cloak: 0x3a2d33, accent: 0xff5a2a },
