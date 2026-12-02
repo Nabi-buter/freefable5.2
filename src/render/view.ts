@@ -11,7 +11,7 @@ import { EVOLVED_LEVEL, WEAPONS } from '../sim/defs';
 import type { Sim } from '../sim/sim';
 import type { SimEvent } from '../sim/types';
 import { SEA_LEVEL, type World } from '../sim/worldgen';
-import { wstats } from '../sim/weapons';
+import { wispRadius, wstats } from '../sim/weapons';
 import { Environment, PALETTES, buildTerrain, type Palette } from './env';
 import { buildProps, type PropsResult } from './props';
 import { EnemyRenderer, KIND_COLOR, PlayerModel } from './actors';
@@ -1330,7 +1330,7 @@ export class GameView {
       const evo = w.level >= EVOLVED_LEVEL;
       if (w.id === 'wisps') {
         const n = s.count + p.st.amount;
-        const R = s.area * p.st.area;
+        const R = wispRadius(s.area * p.st.area, sim.time);
         const size = 0.95 * Math.sqrt(p.st.area) * (evo ? 1.25 : 1);
         for (let i = 0; i < n; i++) {
           const a = w.a + (i / n) * TAU;

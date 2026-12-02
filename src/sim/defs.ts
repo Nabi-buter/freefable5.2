@@ -99,26 +99,26 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   wisps: {
     id: 'wisps', evo: 'reach', color: 0x7de8ff,
     levels: [
-      L(11, 0, 3, 0, 3.0, 0, 3.1),
-      L(13, 0, 4, 0, 3.0, 0, 3.1),
-      L(15, 0, 4, 0, 3.5, 0, 3.2),
-      L(17, 0, 5, 0, 3.5, 0, 3.2),
-      L(20, 0, 6, 0, 3.9, 0, 3.4),
-      L(24, 0, 7, 0, 4.2, 0, 3.6),
-      L(32, 0, 9, 0, 5.2, 0, 4.0), // Halo of Suns: burn on touch
+      L(13, 0, 3, 0, 3.4, 0, 3.1),
+      L(16, 0, 4, 0, 3.4, 0, 3.1),
+      L(18, 0, 4, 0, 4, 0, 3.2),
+      L(20, 0, 5, 0, 4, 0, 3.2),
+      L(24, 0, 6, 0, 4.5, 0, 3.4),
+      L(29, 0, 7, 0, 4.8, 0, 3.6),
+      L(38, 0, 9, 0, 6, 0, 4.0), // Halo of Suns: burn on touch
     ],
   },
   // a sweeping reap in the aimed direction; count 2 adds a back swing; speed = arc in degrees
   scythe: {
     id: 'scythe', evo: 'rite', color: 0xffc47a,
     levels: [
-      L(24, 1.3, 1, 0, 3.6, 0, 120),
-      L(30, 1.25, 1, 0, 3.8, 0, 130),
-      L(36, 1.15, 1, 0, 4.0, 0, 140),
-      L(42, 1.1, 2, 0, 4.2, 0, 150),
-      L(50, 1.0, 2, 0, 4.5, 0, 160),
-      L(60, 0.95, 2, 0, 4.8, 0, 170),
-      L(90, 0.85, 1, 0, 5.6, 0, 360), // Harvest Moon: a full circle; every kill hastens the signature ability
+      L(24, 1.3, 1, 0, 4.4, 0, 120),
+      L(30, 1.25, 1, 0, 4.6, 0, 130),
+      L(36, 1.15, 1, 0, 4.9, 0, 140),
+      L(42, 1.1, 2, 0, 5.1, 0, 150),
+      L(50, 1.0, 2, 0, 5.5, 0, 160),
+      L(60, 0.95, 2, 0, 5.9, 0, 170),
+      L(90, 0.85, 1, 0, 6.8, 0, 360), // Harvest Moon: a full circle; every kill hastens the signature ability
     ],
   },
   // periodic radial blast
@@ -138,13 +138,13 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   arc: {
     id: 'arc', evo: 'focus', color: 0xa9c8ff,
     levels: [
-      L(16, 1.7, 3, 0, 7.5, 0, 0),
-      L(20, 1.6, 4, 0, 7.5, 0, 0),
-      L(24, 1.5, 5, 0, 8, 0, 0),
-      L(29, 1.35, 6, 0, 8, 0, 0),
-      L(34, 1.2, 7, 0, 8.5, 0, 0),
-      L(40, 1.05, 9, 0, 9, 0, 0),
-      L(52, 0.8, 14, 0, 10, 0, 0), // Tempest: forks from every hit
+      L(18, 1.7, 3, 0, 7.5, 0, 0),
+      L(23, 1.6, 4, 0, 7.5, 0, 0),
+      L(28, 1.5, 5, 0, 8, 0, 0),
+      L(33, 1.35, 6, 0, 8, 0, 0),
+      L(39, 1.2, 7, 0, 8.5, 0, 0),
+      L(46, 1.05, 9, 0, 9, 0, 0),
+      L(60, 0.8, 14, 0, 10, 0, 0), // Tempest: forks from every hit
     ],
   },
   // a knot of gravity that drags foes together and then collapses on them
@@ -190,26 +190,26 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   sigil: {
     id: 'sigil', evo: 'fortune', color: 0xc9a2ff,
     levels: [
-      L(46, 2.4, 1, 0, 2.7, 7, 0),
-      L(56, 2.3, 2, 0, 2.7, 7, 0),
-      L(66, 2.2, 2, 0, 3.1, 8, 0),
-      L(78, 2.0, 3, 0, 3.1, 8, 0),
-      L(86, 1.9, 3, 0, 3.5, 9, 0),
-      L(96, 1.7, 4, 0, 3.7, 9, 0),
-      L(120, 1.4, 5, 0, 4.4, 10, 0), // Seal of Fate: every rune bursts twice
+      L(41, 2.4, 1, 0, 2.7, 7, 0),
+      L(50, 2.3, 2, 0, 2.7, 7, 0),
+      L(59, 2.2, 2, 0, 3.1, 8, 0),
+      L(70, 2.0, 3, 0, 3.1, 8, 0),
+      L(77, 1.9, 3, 0, 3.5, 9, 0),
+      L(86, 1.7, 4, 0, 3.7, 9, 0),
+      L(108, 1.4, 5, 0, 4.4, 10, 0), // Seal of Fate: every rune bursts twice
     ],
   },
   // meteors on random enemies
   starfall: {
     id: 'starfall', evo: 'multishot', color: 0xffe08a,
     levels: [
-      L(34, 2.6, 1, 0, 2.6, 0, 0),
-      L(42, 2.5, 2, 0, 2.6, 0, 0),
-      L(50, 2.4, 2, 0, 3.0, 0, 0),
-      L(58, 2.2, 3, 0, 3.0, 0, 0),
-      L(68, 2.0, 3, 0, 3.4, 0, 0),
-      L(80, 1.8, 4, 0, 3.6, 0, 0),
-      L(110, 1.5, 6, 0, 4.4, 2.5, 0), // Cataclysm: craters keep burning
+      L(31, 2.6, 1, 0, 2.6, 0, 0),
+      L(38, 2.5, 2, 0, 2.6, 0, 0),
+      L(45, 2.4, 2, 0, 3.0, 0, 0),
+      L(52, 2.2, 3, 0, 3.0, 0, 0),
+      L(61, 2.0, 3, 0, 3.4, 0, 0),
+      L(72, 1.8, 4, 0, 3.6, 0, 0),
+      L(99, 1.5, 6, 0, 4.4, 2.5, 0), // Cataclysm: craters keep burning
     ],
   },
   // piercing beam along aim

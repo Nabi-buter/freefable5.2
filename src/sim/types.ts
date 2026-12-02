@@ -130,6 +130,8 @@ export interface Enemy {
   /** contact cooldowns for orbit / re-hit style weapons */
   cdA: number;
   cdB: number;
+  /** boss attack cadence (kept apart from cdA/cdB, which weapons use as per-foe hit cooldowns) */
+  cdC: number;
   /** per-enemy random 0..1 (wander phase, visual variety) */
   seed: number;
   /** spawn-in animation timer (counts up to 1) */

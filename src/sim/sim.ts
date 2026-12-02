@@ -516,12 +516,14 @@ export class Sim {
     if (!e.alive) return 0;
     if (e.spawn < 0.35) d *= 0.5;
     if (e.affix === 5) d *= 0.55;
+    const eff = Math.min(d, Math.max(0, e.hp));
     e.hp -= d;
     e.flash = 1;
     this.stats.dmgDealt += d;
     if (w) {
+      // per-weapon totals count only damage that landed on living health, not overkill
       const wi = this.weapon(w);
-      if (wi) wi.dealt += d;
+      if (wi) wi.dealt += eff;
     }
     if (kb > 0 && e.def.mass < 100) {
       let dx = e.x - sx, dz = e.z - sz;
@@ -747,7 +749,7 @@ export class Sim {
     // in Endless Night the enrage clock restarts with each cycle
     const late = Math.max(0, (this.time - this.cycleStart) / 60 - 18);
     const I = this.intensity();
-    const mult = (1 + 0.04 * I) * this.curve(0.6, 0.2) * (1 + late * 0.15) * this.diff.dmg * (this.skill === 'reflect' && p.skillT > 0 ? 0.5 : 1);
+    const mult = (1 + 0.04 * I) * this.curve(0.6, 0.24) * (1 + late * 0.15) * this.diff.dmg * (this.skill === 'reflect' && p.skillT > 0 ? 0.5 : 1);
     const d = Math.max(1, Math.round(dmg * mult - p.st.armor));
     p.hp -= d;
     p.iframe = 0.55;
@@ -777,7 +779,7 @@ export class Sim {
     const def = ENEMIES[kind];
     const I = this.intensity();
     const boss = kind === 'herald' || kind === 'eclipse';
-    let hpMul = (1 + 0.11 * I + 0.011 * I * I) * this.curve(0.7, 0.15) * this.diff.hp;
+    let hpMul = (1 + 0.11 * I + 0.011 * I * I) * this.curve(0.7, 0.2) * this.diff.hp;
     // bosses scale with the clock only: rushing the beacons must not buy an easier fight
     const loops = this.stats.loops;
     // rushing the beacons must not buy a weaker boss: the clock counts as at least ten minutes
@@ -792,7 +794,7 @@ export class Sim {
       hp: def.hp * hpMul * (elite ? 9 : 1), maxHp: 0,
       r: def.radius * scale, speed: def.speed * (elite ? 1.08 : 1) * (boss ? 1 : biome.enemySpeed) * loopSpeed * (this.pacts.has('haste') ? 1.15 : 1) * this.rng.range(0.94, 1.06), dmg: def.dmg * (elite ? 1.4 : 1),
       alive: true, elite, boss, flash: 0, burnT: 0, burnDps: 0, burnAcc: 0, chillT: 0, freezeT: 0, markT: 0,
-      t: 0, st: 0, stT: 0, ax: 0, az: 0, n: 0, face: 0, cdA: 0, cdB: 0, seed: this.rng.next(), spawn, scale, tele: 0, buried: false, affix: 0, phase: 1, c1: 0, lx: 0, lz: 0, ll: 0,
+      t: 0, st: 0, stT: 0, ax: 0, az: 0, n: 0, face: 0, cdA: 0, cdB: 0, cdC: 0, seed: this.rng.next(), spawn, scale, tele: 0, buried: false, affix: 0, phase: 1, c1: 0, lx: 0, lz: 0, ll: 0,
     };
     e.maxHp = e.hp;
     if (boss) this.bigs.push(e);

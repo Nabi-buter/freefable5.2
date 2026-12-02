@@ -728,9 +728,10 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
       e.az *= 0.25;
       e.tele = 1;
       const rate = phase === 2 ? 0.085 : 0.065;
-      e.cdA -= dt;
-      if (e.stT > 0.4 && e.cdA <= 0) {
-        e.cdA = rate;
+      // (this used to share cdA with the wisps' hit cooldown, so wisps quietly slowed the spiral)
+      e.cdC -= dt * 2;
+      if (e.stT > 0.4 && e.cdC <= 0) {
+        e.cdC = rate;
         const arms = phase === 2 ? 2 : 3;
         for (let k = 0; k < arms; k++) {
           const a = e.stT * 2.6 + (k / arms) * Math.PI * 2;

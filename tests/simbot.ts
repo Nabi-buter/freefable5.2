@@ -22,6 +22,8 @@ export interface BotResult {
   stepMs: number;
   maxEnemies: number;
   loops: number;
+  /** per weapon: damage dealt, seconds owned, final level */
+  wstats: { id: string; dealt: number; owned: number; level: number }[];
 }
 
 /** skill 0..1: how well the bot dodges */
@@ -40,6 +42,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
   const t0 = performance.now();
   let steps = 0;
   let wander = 0;
+  const got: Record<string, number> = {};
   while (sim.state === 'playing' && sim.time < maxTime) {
     while (sim.pending.length > 0) {
       const pend = sim.pending[0];
@@ -61,8 +64,11 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     // --- steering: flee from nearby threats, otherwise go to the nearest unlit beacon
     let fx = 0, fz = 0, threat = 0;
     // melee-only builds must let enemies come close
-    const melee = p.weapons.every((w) => w.id === 'wisps' || w.id === 'aura' || w.id === 'nova' || w.id === 'scythe');
-    const fear = melee ? 2.4 : 5.5;
+    // and mixed builds let them a little closer, the way a player leans in to use a close-range weapon
+    const isMelee = (id: string) => id === 'wisps' || id === 'aura' || id === 'nova' || id === 'scythe';
+    const meleeShare = p.weapons.filter((w) => isMelee(w.id)).length / Math.max(1, p.weapons.length);
+    const melee = meleeShare === 1;
+    const fear = 5.5 - 3.1 * meleeShare;
     const consider = (x: number, z: number, r: number, weight: number) => {
       const dx = p.x - x, dz = p.z - z;
       const d = Math.hypot(dx, dz) || 0.01;
@@ -138,6 +144,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     input.skill = p.skillCd <= 0 && (threat > 1.6 || sim.bigs.length > 0 || p.hp < p.st.maxHp * 0.4) && Math.random() < 0.05 + skill * 0.2;
     sim.step(dt, input);
     sim.events.length = 0;
+    for (const w of p.weapons) if (got[w.id] === undefined) got[w.id] = sim.time;
     steps++;
     hpLow = Math.min(hpLow, p.hp / p.st.maxHp);
     if (sim.time > 540 || sim.stats.beacons >= 4 || sim.boss) hpLowLate = Math.min(hpLowLate, p.hp / p.st.maxHp);
@@ -164,6 +171,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     stepMs: (performance.now() - t0) / steps,
     maxEnemies,
     loops: sim.stats.loops,
+    wstats: p.weapons.map((w) => ({ id: w.id, dealt: w.dealt, owned: sim.time - (got[w.id] ?? 0), level: w.level })),
   };
 }
 

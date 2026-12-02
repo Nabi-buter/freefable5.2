@@ -7,6 +7,11 @@ export function wstats(w: WeaponInst): WStats {
   return WEAPONS[w.id].levels[w.level - 1];
 }
 
+/** wisps breathe in and out so they also sweep foes pressed against the bearer */
+export function wispRadius(base: number, time: number): number {
+  return base * (0.7 + 0.3 * Math.cos(time * 2.2));
+}
+
 function spawnProj(sim: Sim, kind: Proj['kind'], weapon: WeaponId, x: number, z: number, vx: number, vz: number, life: number, r: number, dmg: number, pierce: number, evolved: boolean): Proj {
   const pr: Proj = { id: sim.id(), kind, weapon, x, z, vx, vz, life, maxLife: life, r, dmg, pierce, hits: [], target: null, evolved, phase: 0, spin: 0, alive: true };
   sim.projs.push(pr);
@@ -54,7 +59,7 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
       }
       case 'wisps': {
         const n = s.count + st.amount;
-        const R = s.area * st.area;
+        const R = wispRadius(s.area * st.area, sim.time);
         w.a += s.speed * dt * (0.8 + st.projSpeed * 0.2);
         const orb = 0.6 * Math.sqrt(st.area);
         for (let i = 0; i < n; i++) {
@@ -64,8 +69,8 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
           for (let k = 0; k < list.length; k++) {
             const e = list[k];
             if (e.cdA > 0) continue;
-            e.cdA = 0.42;
-            sim.damageEnemy(e, s.dmg, 'wisps', 7, p.x, p.z);
+            e.cdA = 0.3;
+            sim.damageEnemy(e, s.dmg * 1.15, 'wisps', 7, p.x, p.z);
             if (evo) sim.burn(e, s.dmg * 0.5, 3);
           }
         }
