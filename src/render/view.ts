@@ -1843,8 +1843,10 @@ export class GameView {
         const l = Math.hypot(dx, dy) || 1;
         dx /= l;
         dy /= l;
+        // keep clear of the HUD along the top (taller in portrait, where the kit stacks under the health bar)
+        const mt = ov.h > ov.w ? Math.min(ov.h * 0.27, 240) : Math.max(m, Math.min(ov.h * 0.14, 110));
         const sx = (ov.w / 2 - m) / Math.max(0.001, Math.abs(dx));
-        const sy = (ov.h / 2 - m) / Math.max(0.001, Math.abs(dy));
+        const sy = (dy < 0 ? ov.h / 2 - mt : ov.h / 2 - m) / Math.max(0.001, Math.abs(dy));
         const s = Math.min(sx, sy);
         const ax = ov.w / 2 + dx * s, ay = ov.h / 2 + dy * s;
         const pulse = 1 + Math.sin(this.time * 4) * 0.08;
