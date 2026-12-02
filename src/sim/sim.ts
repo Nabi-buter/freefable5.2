@@ -271,7 +271,8 @@ export class Sim {
     const lit = this.gauntlet ? this.gauntlet.wave + 3 : this.stats.beacons;
     const prog = Math.max(m - 10, (lit - 3) * 1.5, this.boss || this.stats.bossKilled ? 6 : 0);
     // Endless Night has its own per-cycle scaling, so the run curve stops climbing at a boss-fight level
-    const cap = this.cfg.endless ? 9 : Infinity;
+    // (7 steps at the current late rates lands where 9 did before the late curve was raised)
+    const cap = this.cfg.endless ? 7 : Infinity;
     return k * (1 + late * Math.min(cap, Math.max(0, prog)));
   }
 
