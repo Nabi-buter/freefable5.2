@@ -753,7 +753,6 @@ export class GameView {
             this.sparks.spawn(p.x + Math.cos(a) * d, y + Math.random() * 0.5, p.z + Math.sin(a) * d, 0, 4 + Math.random() * 9, 0, 0.9, 0.5, 1.0, 2.0, 3.0, { drag: 1.5 });
           }
           this.flashLight(p.x, y + 2, p.z, 0.6, 0.85, 1, 100, 0.5);
-          this.overlay.text(p.x, y + 2.2, p.z, 'LEVEL UP', '#9fe0ff', 22, 1.1);
           break;
         }
         case 'hurt': {
