@@ -1422,7 +1422,8 @@ export class UI {
   showResult(sum: RunSummary) {
     this.lastSummary = sum;
     const maxD = Math.max(1, ...sum.weapons.map((w) => w.dealt));
-    const bars = sum.weapons.map((w) => `<div class="wbar" style="--c:${hex(WEAPONS[w.id as keyof typeof WEAPONS].color)}"><span class="slot small ${w.level >= EVOLVED_LEVEL ? 'evo' : ''}" style="--c:${hex(WEAPONS[w.id as keyof typeof WEAPONS].color)}">${icon(w.id, 15)}</span><div class="track"><i data-w="${(w.dealt / maxD) * 100}"></i></div><span class="v">${fmtNum(w.dealt)}</span></div>`).join('');
+    const totD = Math.max(1, sum.weapons.reduce((a, w) => a + w.dealt, 0));
+    const bars = sum.weapons.map((w) => `<div class="wbar" style="--c:${hex(WEAPONS[w.id as keyof typeof WEAPONS].color)}"><span class="slot small ${w.level >= EVOLVED_LEVEL ? 'evo' : ''}" style="--c:${hex(WEAPONS[w.id as keyof typeof WEAPONS].color)}">${icon(w.id, 15)}</span><div class="wb-mid"><span class="wb-nm">${t(w.level >= EVOLVED_LEVEL ? `w.${w.id}.e` : `w.${w.id}`)} <em>${w.level >= EVOLVED_LEVEL ? '★' : 'Lv' + w.level}</em></span><div class="track"><i data-w="${(w.dealt / maxD) * 100}"></i></div></div><span class="v">${fmtNum(w.dealt)}<small>${Math.round((w.dealt / totD) * 100)}%</small></span></div>`).join('');
     const unlocks: string[] = [];
     for (const c of sum.unlockedChars) unlocks.push(`<div class="unlock">${icon(c, 22)}<div><small>${t('result.unlock')} · ${t('setup.char')}</small>${t('c.' + c)}</div></div>`);
     for (const b of sum.unlockedBiomes) unlocks.push(`<div class="unlock">${icon(BIOME_ICON[b], 22)}<div><small>${t('result.unlock')} · ${t('setup.stage')}</small>${t('b.' + b)}</div></div>`);

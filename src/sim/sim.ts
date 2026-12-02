@@ -519,9 +519,9 @@ export class Sim {
     const eff = Math.min(d, Math.max(0, e.hp));
     e.hp -= d;
     e.flash = 1;
-    this.stats.dmgDealt += d;
+    this.stats.dmgDealt += eff;
     if (w) {
-      // per-weapon totals count only damage that landed on living health, not overkill
+      // totals count only damage that landed on living health, not overkill
       const wi = this.weapon(w);
       if (wi) wi.dealt += eff;
     }
