@@ -502,7 +502,18 @@ export function updateEnemies(sim: Sim, dt: number) {
               e.stT = 0;
               e.st = 1;
               e.n++;
-              if (e.n % 5 === 0) {
+              if (e.n % 7 === 0 && hpf < 0.7) {
+                // shadow cage: a ring of strikes around the bearer with one gap (never facing the herald), and the middle falls too
+                const away = Math.atan2(p.z - e.z, p.x - e.x) + sim.rng.range(-1.2, 1.2);
+                const N = 13;
+                const gap = Math.round(((away / (Math.PI * 2)) % 1 + 1) % 1 * N) % N;
+                for (let k = 0; k < N; k++) {
+                  if (k === gap || k === (gap + 1) % N) continue;
+                  const a = ((k + 0.5) / N) * Math.PI * 2;
+                  slam(sim, p.x + Math.cos(a) * 5, p.z + Math.sin(a) * 5, 1.6, 1.3, e.dmg * 1.1);
+                }
+                slam(sim, p.x, p.z, 3.2, 1.3, e.dmg * 1.2);
+              } else if (e.n % 5 === 0) {
                 // shadow lances: a rolling line of strikes from the herald toward the bearer (a fan of three when wounded)
                 const base = Math.atan2(p.z - e.z, p.x - e.x);
                 const lines = hpf < 0.5 ? [-0.42, 0, 0.42] : [0];

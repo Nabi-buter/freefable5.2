@@ -196,6 +196,25 @@ describe('simulation', () => {
     expect(relics).toBeGreaterThanOrEqual(2);
     expect(sim.boss?.kind).toBe('eclipse');
   }, 60000);
+  it('a wounded herald cages the bearer in strikes with one way out', () => {
+    const sim = new Sim({ seed: 21, char: 'warden', difficulty: 0, biome: 'ashwood', meta: {} });
+    const p = sim.player;
+    const h = sim.spawnEnemy('herald', p.x + 9, p.z, false, 1);
+    h.hp = h.maxHp * 0.6;
+    h.n = 6;
+    h.stT = 10;
+    h.st = 0;
+    const still = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    sim.zones.length = 0;
+    sim.step(1 / 60, still);
+    const slams = sim.zones.filter((z) => z.kind === 'slam' && z.hostile);
+    expect(slams.length).toBe(12);
+    // the gap never opens toward the herald
+    const ring = slams.filter((z) => Math.hypot(z.x - p.x, z.z - p.z) > 4);
+    const angs = ring.map((z) => Math.atan2(z.z - p.z, z.x - p.x));
+    const towardHerald = angs.some((a) => Math.abs(a) < 0.3);
+    expect(towardHerald).toBe(true);
+  });
   it('tailwind quickens the bearer and stillness slows the night', () => {
     const sim = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     expect(sim.hasteBoost()).toBe(1);
