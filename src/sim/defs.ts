@@ -483,6 +483,23 @@ export const PACTS: Record<PactId, { reward: number; color: number }> = {
   haste: { reward: 0.2, color: 0x6cf2ff },
 };
 
+// ---------------------------------------------------------------- offerings: one-run boons paid for with banked cinders before the vigil
+export type OfferingId = 'kindle' | 'tribute' | 'ward' | 'insight';
+export const OFFERING_IDS: OfferingId[] = ['kindle', 'tribute', 'ward', 'insight'];
+export const OFFERINGS: Record<OfferingId, { cost: number; color: number; icon: string }> = {
+  kindle: { cost: 60, color: 0xffa040, icon: 'ember' },
+  tribute: { cost: 120, color: 0xffd24a, icon: 'chest' },
+  ward: { cost: 150, color: 0xff6a6a, icon: 'phoenix' },
+  insight: { cost: 45, color: 0x9fc4ff, icon: 'reroll' },
+};
+/** at most this many offerings per vigil */
+export const MAX_OFFERINGS = 2;
+
+// ---------------------------------------------------------------- lightbearers that can be bought outright instead of earned
+export const CHAR_PRICE: Partial<Record<CharId, number>> = {
+  stormcaller: 250, warden: 300, huntress: 350, frostweaver: 450, tinker: 450, reaper: 500, stargazer: 550, moonknight: 600, ashwalker: 700,
+};
+
 // ---------------------------------------------------------------- meta upgrades (bought with cinders between runs)
 export type MetaId = 'm_hp' | 'm_might' | 'm_haste' | 'm_speed' | 'm_regen' | 'm_armor' | 'm_magnet' | 'm_xp' | 'm_cinder' | 'm_revive' | 'm_reroll' | 'm_banish' | 'm_luck' | 'm_skill' | 'm_dash' | 'm_shrine' | 'm_kit' | 'm_slayer' | 'm_beacon' | 'm_relic';
 export interface MetaDef {

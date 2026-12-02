@@ -1,7 +1,7 @@
 import { RNG, clamp } from '../core/rng';
 import {
   CHARS, DIFFICULTIES, ENEMIES, META, PASSIVES, PASSIVE_IDS, RELIC_IDS, SKILLS, WEAPONS, WEAPON_IDS,
-  PACTS, PACT_IDS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type SynergyId, type PactId, type SkillId, type CharDef, type CharId, type DifficultyDef, type EnemyKind, type MetaId, type PassiveId, type RelicId, type WeaponId,
+  PACTS, PACT_IDS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type SynergyId, type PactId, type OfferingId, type SkillId, type CharDef, type CharId, type DifficultyDef, type EnemyKind, type MetaId, type PassiveId, type RelicId, type WeaponId,
 } from './defs';
 import { World, type BiomeId } from './worldgen';
 import type {
@@ -33,6 +33,8 @@ export interface RunConfig {
   trial?: boolean;
   /** Gauntlet: a modest build, three waves of heralds back to back, then the Eclipse */
   gauntlet?: boolean;
+  /** one-run boons bought with banked cinders (ignored in Trial and Gauntlet) */
+  offerings?: OfferingId[];
 }
 
 /** Uniform spatial hash for enemies. Rebuilt every step. */
@@ -206,6 +208,36 @@ export class Sim {
       this.player.hp = this.player.st.maxHp;
     }
     if (cfg.trial || cfg.gauntlet) this.setupTrial(!!cfg.gauntlet);
+    else if (cfg.offerings?.length) this.applyOfferings(cfg.offerings);
+  }
+
+  /** offerings made before the vigil */
+  private applyOfferings(list: OfferingId[]) {
+    const p = this.player;
+    for (const id of new Set(list)) {
+      switch (id) {
+        case 'kindle':
+          // two levels already burning
+          for (let i = 0; i < 2; i++) {
+            p.level++;
+            this.pending.push(makeLevelPending(this));
+          }
+          p.xpNext = this.xpNeed(p.level);
+          break;
+        case 'tribute': {
+          const pend = makeRelicPending(this);
+          if (pend) this.pending.push(pend);
+          break;
+        }
+        case 'ward':
+          p.revives++;
+          break;
+        case 'insight':
+          p.rerolls += 2;
+          p.banishes += 1;
+          break;
+      }
+    }
   }
 
   /** Trial and Gauntlet runs: no wandering merchant, bounty or starter kit, fewer cinders */
@@ -384,7 +416,7 @@ export class Sim {
       pickup: 3.4 * (1 + m('m_magnet') / 100 + pl('magnet') / 100),
       xp: c.xp * (1 + m('m_xp') / 100 + pl('wisdom') / 100),
       luck: 1 + m('m_luck') / 100 + pl('fortune') / 100,
-      cinder: 1 + m('m_cinder') / 100 + pl('fortune') / 200,
+      cinder: 1 + m('m_cinder') / 100 + pl('fortune') / 300,
       dashMax: c.dashCharges + m('m_dash'),
       dashCd: 2.6,
     };
@@ -600,12 +632,12 @@ export class Sim {
       this.stats.eliteKills++;
       this.spawnPickup('chest', e.x, e.z, 1);
       if (this.omen?.id === 'hunt') this.spawnPickup('chest', e.x + 1.2, e.z, 1);
-      for (let i = 0; i < 3; i++) this.spawnPickup('cinder', e.x + this.rng.range(-1, 1), e.z + this.rng.range(-1, 1), 3);
+      for (let i = 0; i < 3; i++) this.spawnPickup('cinder', e.x + this.rng.range(-1, 1), e.z + this.rng.range(-1, 1), 2);
     } else if (!e.boss) {
       const roll = this.rng.next();
       if (roll < 0.006 * luck && !this.pacts.has('famine')) this.spawnPickup('heal', e.x, e.z, 1);
       else if (roll < 0.0075 * luck) this.spawnPickup('magnet', e.x, e.z, 1);
-      else if (roll < 0.03 * luck) this.spawnPickup('cinder', e.x, e.z, 1);
+      else if (roll < 0.02 * luck) this.spawnPickup('cinder', e.x, e.z, 1);
     }
     if (e.affix === 3) {
       // volatile: leaves a delayed blast where it fell
@@ -624,13 +656,13 @@ export class Sim {
       this.events.push({ t: 'announce', key: 'ann.bounty.won', tone: 'good' });
       this.spawnPickup('chest', e.x, e.z, 1);
       this.spawnPickup('chest', e.x + 1, e.z, 1);
-      for (let i = 0; i < 8; i++) this.spawnPickup('cinder', e.x + this.rng.range(-2, 2), e.z + this.rng.range(-2, 2), 5);
+      for (let i = 0; i < 8; i++) this.spawnPickup('cinder', e.x + this.rng.range(-2, 2), e.z + this.rng.range(-2, 2), 4);
     }
     if (e.kind === 'thief' && (e.c1 > 0 || this.hasRelic('snare'))) {
       // the loot comes back with interest
       this.dropXp(e.x, e.z, e.c1 * 1.5);
       if ((e.c1 > 25 && this.rng.next() < 0.35) || this.hasRelic('snare')) this.spawnPickup('chest', e.x, e.z, 1);
-      else this.spawnPickup('cinder', e.x, e.z, 3);
+      else this.spawnPickup('cinder', e.x, e.z, 2);
     }
     if (e.kind === 'husk') {
       for (let i = 0; i < 3; i++) {
@@ -647,7 +679,7 @@ export class Sim {
     if (e.kind === 'herald') {
       this.events.push({ t: 'bossDie', x: e.x, z: e.z, kind: e.kind });
       this.spawnPickup('chest', e.x, e.z, 1);
-      for (let i = 0; i < 6; i++) this.spawnPickup('cinder', e.x + this.rng.range(-2, 2), e.z + this.rng.range(-2, 2), 4);
+      for (let i = 0; i < 6; i++) this.spawnPickup('cinder', e.x + this.rng.range(-2, 2), e.z + this.rng.range(-2, 2), 3);
     }
     if (e.kind === 'eclipse') {
       this.boss = null;
@@ -664,7 +696,7 @@ export class Sim {
       for (const o of this.bigs) if (o.alive && o !== e) this.killQuiet(o);
       for (const b of this.eprojs) b.alive = false;
       for (const z of this.zones) if (z.hostile) z.alive = false;
-      this.stats.cinders += 100;
+      this.stats.cinders += 80;
     }
     if (this.boss === e) this.boss = null;
   }
@@ -1257,7 +1289,7 @@ export class Sim {
     b.channeling = false;
     b.litAt = this.time;
     this.stats.beacons++;
-    this.stats.cinders += 15;
+    this.stats.cinders += 10;
     this.events.push({ t: 'beaconLit', i, x: b.x, z: b.z, count: this.stats.beacons });
     const list = this.near(b.x, b.z, 18);
     for (let k = 0; k < list.length; k++) {
@@ -1277,7 +1309,7 @@ export class Sim {
 
   /** cinders earned so far (shown on results; banked into the save) */
   cinderTotal(): number {
-    const base = this.stats.cinders + this.stats.kills / 30 + (this.stats.bossKilled ? 60 : 0) + this.stats.loops * 60;
+    const base = this.stats.cinders + this.stats.kills / 50 + (this.stats.bossKilled ? 60 : 0) + this.stats.loops * 50;
     return Math.round(base * this.diff.cinder * this.player.st.cinder * (this.cfg.trial ? 0.5 : this.cfg.gauntlet ? 0.7 : 1));
   }
 }

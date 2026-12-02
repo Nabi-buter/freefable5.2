@@ -119,7 +119,7 @@ export function applyChoice(sim: Sim, c: Choice) {
       sim.heal(p.st.maxHp * 0.3);
       break;
     case 'cinder':
-      sim.stats.cinders += 25;
+      sim.stats.cinders += 15;
       break;
     case 'boon':
       applyBoon(sim, c.id);
@@ -141,7 +141,7 @@ export function applyChoice(sim: Sim, c: Choice) {
 /** the merchant sells for embers gathered this vigil (spent embers are not banked) */
 export function makeMerchantPending(sim: Sim): Pending {
   const I = Math.max(1, sim.time / 60);
-  const price = (base: number) => Math.round(base * (1 + I * 0.05));
+  const price = (base: number) => Math.round(base * 0.75 * (1 + I * 0.05));
   const wares: Choice[] = [
     { type: 'buy', id: 'salve', cost: price(25) },
     { type: 'buy', id: 'whetstone', cost: price(60) },
@@ -246,7 +246,7 @@ export function makeChestPending(sim: Sim): Pending {
     applyChoice(sim, c);
     got.push(c);
   }
-  const cinders = sim.rng.int(8, 16) * n;
+  const cinders = sim.rng.int(3, 7) * n;
   sim.stats.cinders += cinders;
   if (got.length === 0) {
     sim.heal(sim.player.st.maxHp * 0.3);

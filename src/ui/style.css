@@ -291,6 +291,11 @@ input[type='range']::-moz-range-thumb { width: 1.2em; height: 1.2em; border-radi
 .pact.on { border-color: var(--c); color: var(--text); background: color-mix(in srgb, var(--c) 16%, rgba(16, 20, 42, 0.8)); box-shadow: 0 0 0.8em color-mix(in srgb, var(--c) 30%, transparent); }
 .pact.on small { color: var(--dim); }
 .pact:hover, .pact.focus { border-color: var(--c); }
+.pacts.offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.offer b { display: flex; align-items: center; gap: 0.35em; width: 100%; }
+.offer b svg { color: var(--c); flex: none; }
+.offer b .oc { margin-left: auto; display: inline-flex; align-items: center; gap: 0.15em; color: var(--amber-hot); font-size: 0.9em; }
+.buy-char { margin: 0.2em 0 0.4em; width: 100%; }
 .pact-mul { margin-left: 0.6em; color: var(--amber-hot); letter-spacing: 0.05em; font-weight: 800; }
 .seed-row { display: flex; align-items: center; gap: 0.8em; }
 .seed-in { flex: 1; min-width: 0; padding: 0.45em 0.8em; border-radius: 0.6em; border: 1px solid var(--line); background: rgba(10, 12, 28, 0.7); color: var(--text); font: inherit; font-size: 0.9em; letter-spacing: 0.08em; pointer-events: auto; }

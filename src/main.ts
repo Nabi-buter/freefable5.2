@@ -6,7 +6,7 @@ import { dailyInfo } from './core/daily';
 import { SaveStore } from './core/save';
 import { GameView } from './render/view';
 import { banish, choose, reroll, skip } from './sim/choices';
-import { ALT_SKINS, GAUNTLET_SKIN, CHARS, masteryOf } from './sim/defs';
+import { ALT_SKINS, GAUNTLET_SKIN, CHARS, masteryOf, type OfferingId } from './sim/defs';
 import { Sim } from './sim/sim';
 import type { InputState } from './sim/types';
 import { World } from './sim/worldgen';
@@ -37,6 +37,8 @@ class App implements UIHost {
   private forcedQuality = false;
   private aimCursor = false;
   private runDaily = false;
+  /** offerings paid for on the setup screen, handed to the next run */
+  paidOfferings: OfferingId[] = [];
   /** boss introduction: slow the world and swing the camera over */
   private cine: { t: number; dur: number; x: number; z: number } | null = null;
   private slowT = 0;
@@ -168,7 +170,8 @@ class App implements UIHost {
       const d = dailyInfo();
       const cfg = daily
         ? { seed: d.seed, char: d.char, difficulty: 0, biome: d.biome, meta: this.save.data.meta, skill: d.skill, pacts: [d.pact] }
-        : { seed: last.seed ? Number(last.seed) >>> 0 : (Math.random() * 0xffffffff) >>> 0, char: last.char, difficulty: last.difficulty, biome: last.biome, meta: this.save.data.meta, endless: last.endless && this.save.data.stats.wins > 0, trial: last.trial && !last.endless && this.save.data.stats.wins > 0, gauntlet: last.gauntlet && !last.trial && !last.endless && this.save.data.stats.wins > 0, skill: last.skills[last.char], pacts: this.save.data.stats.wins > 0 ? last.pacts : [], mastery: masteryOf(this.save.data.stats.winsByChar[last.char] ?? 0) };
+        : { seed: last.seed ? Number(last.seed) >>> 0 : (Math.random() * 0xffffffff) >>> 0, char: last.char, difficulty: last.difficulty, biome: last.biome, meta: this.save.data.meta, endless: last.endless && this.save.data.stats.wins > 0, trial: last.trial && !last.endless && this.save.data.stats.wins > 0, gauntlet: last.gauntlet && !last.trial && !last.endless && this.save.data.stats.wins > 0, skill: last.skills[last.char], pacts: this.save.data.stats.wins > 0 ? last.pacts : [], offerings: this.paidOfferings, mastery: masteryOf(this.save.data.stats.winsByChar[last.char] ?? 0) };
+      this.paidOfferings = [];
       this.sim = new Sim(cfg);
       const base = CHARS[cfg.char];
       const sk = daily ? 0 : this.save.data.last.skins[cfg.char] ?? 0;

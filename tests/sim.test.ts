@@ -215,6 +215,17 @@ describe('simulation', () => {
     const towardHerald = angs.some((a) => Math.abs(a) < 0.3);
     expect(towardHerald).toBe(true);
   });
+  it('offerings bought before the vigil take hold, but not in the Gauntlet', () => {
+    const base = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const sim = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'tribute', 'ward', 'insight'] });
+    expect(sim.player.level).toBe(base.player.level + 2);
+    expect(sim.pending.filter((x) => x.type === 'levelup').length).toBe(2);
+    expect(sim.pending.some((x) => x.type === 'relic')).toBe(true);
+    expect(sim.player.revives).toBe(base.player.revives + 1);
+    expect(sim.player.rerolls).toBe(base.player.rerolls + 2);
+    const g = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, gauntlet: true, offerings: ['ward'] });
+    expect(g.player.revives).toBe(0);
+  });
   it('tailwind quickens the bearer and stillness slows the night', () => {
     const sim = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     expect(sim.hasteBoost()).toBe(1);

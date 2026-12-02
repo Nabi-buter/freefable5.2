@@ -1,4 +1,4 @@
-import { CHARS, CHAR_IDS, META, PACT_IDS, type CharId, type MetaId, type PactId, type SkillId } from '../sim/defs';
+import { CHARS, CHAR_IDS, MAX_OFFERINGS, META, OFFERING_IDS, PACT_IDS, type CharId, type MetaId, type OfferingId, type PactId, type SkillId } from '../sim/defs';
 import type { BiomeId } from '../sim/worldgen';
 import { BIND_ACTIONS, DEFAULT_BINDS, DEFAULT_PAD, PAD_ACTIONS, type KeyBinds, type PadBinds } from './input';
 
@@ -93,7 +93,7 @@ export interface SaveData {
   achievements: Record<string, number>;
   stats: LifetimeStats;
   settings: Settings;
-  last: { char: CharId; biome: BiomeId; difficulty: number; endless: boolean; skills: Partial<Record<CharId, SkillId>>; pacts: PactId[]; skins: Partial<Record<CharId, number>>; seed: string; trial: boolean; gauntlet: boolean };
+  last: { char: CharId; biome: BiomeId; difficulty: number; endless: boolean; skills: Partial<Record<CharId, SkillId>>; pacts: PactId[]; skins: Partial<Record<CharId, number>>; seed: string; trial: boolean; gauntlet: boolean; offerings: OfferingId[] };
   tutorial: boolean;
   /** daily vigil record for `date` (UTC) */
   daily: { date: string; done: boolean; best: number; streak: number };
@@ -126,7 +126,7 @@ export function defaultSave(): SaveData {
       bestTime: [0, 0, 0], winsByChar: {}, winsByBiome: {}, cleared: 0, bestLoops: 0, bestEndlessTime: 0,
     },
     settings: { lang: defaultLang(), quality: defaultQuality(), master: 0.8, music: 0.6, sfx: 0.8, shake: 1, damageNumbers: true, autoAim: false, zoom: 1, showFps: false, autoQuality: true, reduceFlash: false, colorAssist: false, rumble: true, keys: { ...DEFAULT_BINDS }, pad: { ...DEFAULT_PAD }, uiScale: 1, brightness: 1, glow: 1 },
-    last: { char: 'kindler', biome: 'ashwood', difficulty: 0, endless: false, skills: {}, pacts: [], skins: {}, seed: '', trial: false, gauntlet: false },
+    last: { char: 'kindler', biome: 'ashwood', difficulty: 0, endless: false, skills: {}, pacts: [], skins: {}, seed: '', trial: false, gauntlet: false, offerings: [] },
     tutorial: false,
     daily: { date: '', done: false, best: 0, streak: 0 },
     history: [],
@@ -208,6 +208,7 @@ export class SaveStore {
     d.last.skins = skins;
     d.last.seed = typeof d.last.seed === 'string' ? d.last.seed.replace(/[^0-9]/g, '').slice(0, 10) : '';
     d.last.pacts = Array.isArray(d.last.pacts) && d.stats.wins > 0 ? [...new Set(d.last.pacts.filter((x) => PACT_IDS.includes(x)))] : [];
+    d.last.offerings = Array.isArray(d.last.offerings) ? [...new Set(d.last.offerings.filter((x) => OFFERING_IDS.includes(x)))].slice(0, MAX_OFFERINGS) : [];
     const s = d.settings;
     const c01 = (v: number, def: number) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : def);
     s.master = c01(s.master, 0.8);

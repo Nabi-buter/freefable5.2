@@ -2,7 +2,7 @@ import './style.css';
 import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel/latin-900.css';
 import type { AudioEngine } from '../audio/audio';
-import { ALT_SKINS, GAUNTLET_SKIN, MASTERY_WINS, masteryOf, PACTS, PACT_IDS, SKILLS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type PactId, type SkillId } from '../sim/defs';
+import { ALT_SKINS, CHAR_PRICE, GAUNTLET_SKIN, MASTERY_WINS, MAX_OFFERINGS, masteryOf, OFFERINGS, OFFERING_IDS, PACTS, PACT_IDS, type OfferingId, SKILLS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type PactId, type SkillId } from '../sim/defs';
 import { BIND_ACTIONS, DEFAULT_BINDS, DEFAULT_PAD, PAD_ACTIONS, isTouchPrimary, keyLabel, padLabel, type BindAction, type Input, type PadAction } from '../core/input';
 import { evoHint, fmtNum, fmtTime, getLang, passiveText, setLang, t, weaponLevelText, weaponName } from '../core/i18n';
 import { ACHIEVEMENTS, type RunSummary } from '../core/progress';
@@ -23,6 +23,7 @@ export interface UIHost {
   input: Input;
   version: string;
   startRun(daily?: boolean): void;
+  paidOfferings: OfferingId[];
   resume(): void;
   abandon(): void;
   restart(): void;
@@ -422,9 +423,55 @@ export class UI {
           au.ui('deny');
           break;
         }
+        // offerings are paid for now; any the purse can no longer cover are dropped
+        const paid: OfferingId[] = [];
+        if (!sv.last.trial && !sv.last.gauntlet) {
+          for (const id of sv.last.offerings) {
+            if (sv.cinders >= OFFERINGS[id].cost) {
+              sv.cinders -= OFFERINGS[id].cost;
+              paid.push(id);
+            }
+          }
+          sv.last.offerings = paid.slice();
+        }
+        this.host.paidOfferings = paid;
         au.ui('select');
         this.host.save.save();
         this.host.startRun();
+        break;
+      }
+      case 'toggle-offer': {
+        const id = arg as OfferingId;
+        if (!OFFERING_IDS.includes(id)) break;
+        const i = sv.last.offerings.indexOf(id);
+        if (i >= 0) sv.last.offerings.splice(i, 1);
+        else {
+          const total = sv.last.offerings.reduce((a, o) => a + OFFERINGS[o].cost, 0) + OFFERINGS[id].cost;
+          if (sv.last.offerings.length >= MAX_OFFERINGS || total > sv.cinders) {
+            au.ui('deny');
+            this.toast(t(sv.last.offerings.length >= MAX_OFFERINGS ? 'offer.full' : 'merchant.poor'));
+            break;
+          }
+          sv.last.offerings.push(id);
+        }
+        au.ui('click');
+        this.showSetup();
+        break;
+      }
+      case 'buy-char': {
+        const c = sv.last.char;
+        const price = CHAR_PRICE[c];
+        if (!price || sv.chars.includes(c) || sv.cinders < price) {
+          au.ui('deny');
+          if (price && sv.cinders < price) this.toast(t('merchant.poor'));
+          break;
+        }
+        sv.cinders -= price;
+        sv.chars.push(c);
+        this.host.save.save();
+        au.ui('buy');
+        this.toast(t('char.bought', t('c.' + c)));
+        this.showSetup();
         break;
       }
       case 'buy': {
@@ -628,6 +675,7 @@ export class UI {
               <h2 style="color:${hex(c.accent)}">${icon(sv.last.char, 30)}<span style="color:var(--text)">${t('c.' + sv.last.char)}</span>${charOk ? `<span class="skins">${[0, 1, 2].map((k) => { const ok = k === 0 || (k === 1 ? (sv.stats.winsByChar[sv.last.char] ?? 0) > 0 : (sv.stats.gauntletByChar?.[sv.last.char] ?? 0) > 0); const col = k === 0 ? [c.cloak, c.accent] : k === 1 ? ALT_SKINS[sv.last.char] : GAUNTLET_SKIN; return `<button class="skin f ${(sv.last.skins[sv.last.char] ?? 0) === k ? 'on' : ''} ${ok ? '' : 'locked'}" style="--sk1:${hex(col[0])};--sk2:${hex(col[1])}" data-act="pick-skin" data-arg="${k}" title="${ok ? '' : t(k === 2 ? 'skin.locked2' : 'skin.locked')}">${ok ? '' : icon('lock', 12)}</button>`; }).join('')}</span>` : ''}</h2>
               <p>${t(`c.${sv.last.char}.d`)}</p>
               ${charOk ? '' : lock(`c.${sv.last.char}.u`)}
+              ${!charOk && CHAR_PRICE[sv.last.char] ? `<button class="btn small buy-char f ${sv.cinders >= CHAR_PRICE[sv.last.char]! ? 'primary' : ''}" data-act="buy-char">${t('char.buy')} ${icon('cinder', 15)}${fmtNum(CHAR_PRICE[sv.last.char]!)}</button>` : ''}
               <div class="statline">
                 <span class="k">${t('setup.weapon')}</span><span class="v" style="color:${hex(WEAPONS[c.weapon].color)}">${icon(c.weapon, 20)}<span style="color:var(--text)">${t('w.' + c.weapon)}</span></span>
                 <span class="k">${t('setup.hp')}</span><span class="v"><span class="meter"><i style="width:${(c.hp / 140) * 100}%"></i></span>${c.hp}</span>
@@ -650,6 +698,9 @@ export class UI {
               <button class="pick row f ${gauntlet ? 'sel' : ''} ${endlessOk ? '' : 'locked'}" style="--c:#ff5e7a" data-act="pick-mode" data-arg="gauntlet"><span class="pic">${icon(endlessOk ? 'oathbrand' : 'lock', 22)}</span><span class="nm">${t('mode.gauntlet')}</span></button>
             </div></div>
             <div class="panel detail slim"><p>${t(trial ? 'mode.trial.d' : gauntlet ? 'mode.gauntlet.d' : endless ? 'mode.endless.d' : 'mode.dawn.d')}</p>${(endless || trial || gauntlet) && !endlessOk ? lock('mode.endless.u') : ''}${trial && sv.stats.bestTrial ? `<p>${icon('clock', 16)} ${t('mode.trial.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestTrial)}</b></p>` : ''}${gauntlet && sv.stats.bestGauntlet ? `<p>${icon('clock', 16)} ${t('mode.gauntlet.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestGauntlet)}</b></p>` : ''}${endless && endlessOk && sv.stats.bestLoops > 0 ? `<p>${icon('trophy', 16)} ${t('rec.loops')}: <b style="color:var(--amber-hot)">${sv.stats.bestLoops}</b></p>` : ''}</div>
+            ${trial || gauntlet ? '' : `<div><div class="group-label">${t('setup.offer')} <span class="pact-mul">${sv.last.offerings.length}/${MAX_OFFERINGS}${sv.last.offerings.length ? ` · ${icon('cinder', 12)} −${fmtNum(sv.last.offerings.reduce((a, o) => a + OFFERINGS[o].cost, 0))}` : ''}</span></div>
+              <div class="pacts offers">${OFFERING_IDS.map((id) => `<button class="pact offer f ${sv.last.offerings.includes(id) ? 'on' : ''}" style="--c:${hex(OFFERINGS[id].color)}" data-act="toggle-offer" data-arg="${id}" title="${t(`offer.${id}.d`)}"><b>${icon(OFFERINGS[id].icon, 14)}${t('offer.' + id)}<span class="oc">${icon('cinder', 11)}${OFFERINGS[id].cost}</span></b><small>${t(`offer.${id}.d`)}</small></button>`).join('')}</div>
+            </div>`}
             <div class="seed-row"><span class="group-label">${t('setup.seed')}</span><input class="seed-in" data-seed inputmode="numeric" maxlength="10" placeholder="${t('setup.seed.random')}" value="${sv.last.seed}"></div>
             <div><div class="group-label">${t('setup.pacts')}${sv.stats.wins > 0 ? ` <span class="pact-mul">${icon('cinder', 12)} ×${(1 + sv.last.pacts.reduce((a, id) => a + PACTS[id].reward, 0)).toFixed(2)}</span>` : ''}</div>
               ${sv.stats.wins > 0 ? `<div class="pacts">${PACT_IDS.map((id) => `<button class="pact f ${sv.last.pacts.includes(id) ? 'on' : ''}" style="--c:${hex(PACTS[id].color)}" data-act="toggle-pact" data-arg="${id}" title="${t(`pact.${id}.d`)}"><b>${t('pact.' + id)}</b><small>${t(`pact.${id}.d`)} · +${Math.round(PACTS[id].reward * 100)}%</small></button>`).join('')}</div>` : `<div class="panel detail slim">${lock('mode.endless.u')}</div>`}

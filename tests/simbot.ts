@@ -22,6 +22,9 @@ export interface BotResult {
   stepMs: number;
   maxEnemies: number;
   loops: number;
+  /** cinders banked at the end of the run */
+  cinders: number;
+  cinderParts?: { picked: number; kills: number; mul: number; elites: number };
   /** per weapon: damage dealt, seconds owned, final level */
   wstats: { id: string; dealt: number; owned: number; level: number }[];
 }
@@ -160,6 +163,8 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
   const p = sim.player;
   return {
     win: sim.state === 'victory',
+    cinders: sim.cinderTotal(),
+    cinderParts: { picked: Math.round(sim.stats.cinders), kills: Math.round(sim.stats.kills / 30), mul: Math.round(sim.diff.cinder * sim.player.st.cinder * 100) / 100, elites: sim.stats.eliteKills },
     time: sim.time,
     level: p.level,
     kills: sim.stats.kills,
