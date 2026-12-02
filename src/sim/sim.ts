@@ -115,6 +115,8 @@ export class Sim {
   /** the bounty: a named elite to hunt before time runs out */
   bounty: { id: number; until: number } | null = null;
   private bountyDone = false;
+  /** tidecharm relic: seconds until the next friendly whirlpool */
+  private tideT = 4;
   private merchantDone = false;
   /** lasting gifts from shrine bargains */
   boons = { hp: 0, might: 0, dashCd: 0, speed: 0 };
@@ -959,6 +961,25 @@ export class Sim {
       p.vz += (mz * sp - p.vz) * k;
     }
     if (p.slowT > 0) p.slowT -= dt;
+    if (this.hasRelic('tidecharm')) {
+      this.tideT -= dt;
+      if (this.tideT <= 0) {
+        this.tideT = 7;
+        // open a whirlpool under the thickest knot of foes nearby
+        const list = this.near(p.x, p.z, 14);
+        let best: Enemy | null = null, bn = 0;
+        for (let i = 0; i < list.length && i < 24; i++) {
+          const n = this.near(list[i].x, list[i].z, 3.5).length;
+          if (n > bn) { bn = n; best = list[i]; }
+        }
+        if (best) {
+          this.zones.push({
+            id: this.id(), kind: 'tide', x: best.x, z: best.z, r: 4, t: 0, dur: 0.6, dmg: 0,
+            tick: 0, hostile: false, weapon: null, evolved: false, dx: 3, dz: 0, len: 0, alive: true,
+          });
+        }
+      }
+    }
     p.x += p.vx * dt;
     p.z += p.vz * dt;
     this.world.resolve(p, 0.5);

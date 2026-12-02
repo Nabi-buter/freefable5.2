@@ -775,7 +775,7 @@ export function updateZones(sim: Sim, dt: number) {
             if (tick) sim.applyDamage(e, 6 + 1.6 * I, null, false, 0, 0, 0, true);
           }
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (dx * dx + dz * dz < z.r * z.r) p.slowT = Math.max(p.slowT, 0.3);
+          if (z.hostile && dx * dx + dz * dz < z.r * z.r) p.slowT = Math.max(p.slowT, 0.3);
           if (z.len <= 0) z.alive = false;
           break;
         }
@@ -783,7 +783,7 @@ export function updateZones(sim: Sim, dt: number) {
           // dx carries a shorter whirlpool for a tidecaller's song
           z.len = z.dx > 0 ? z.dx : 3;
           z.tick = 0.25;
-          sim.events.push({ t: 'explode', x: z.x, z: z.z, r: z.r, c: 0x4fe0d0, hostile: true });
+          sim.events.push({ t: 'explode', x: z.x, z: z.z, r: z.r, c: 0x4fe0d0, hostile: z.hostile });
           const I = sim.intensity();
           const list = sim.near(z.x, z.z, z.r);
           for (let k = 0; k < list.length; k++) {
@@ -791,7 +791,7 @@ export function updateZones(sim: Sim, dt: number) {
             sim.applyDamage(e, (40 + 10 * I) * (e.boss ? 0.5 : 1), null, false, 0, 0, 0);
           }
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z);
+          if (z.hostile && dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z);
         }
         break;
       }

@@ -228,6 +228,26 @@ describe('simulation', () => {
     expect(e.hp).toBeLessThan(hp);
     expect(sim.events.some((ev) => ev.t === 'lightning')).toBe(true);
   });
+  it('tidecharm opens a friendly whirlpool on a crowd and drags it in', () => {
+    const sim = new Sim({ seed: 23, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    sim.player.relics.push('tidecharm');
+    sim.player.weapons.length = 0;
+    const foes = [0, 1, 2, 3].map((k) => sim.spawnEnemy('brute', sim.player.x + 9 + (k % 2) * 1.5, sim.player.z + Math.floor(k / 2) * 1.5, false, 1));
+    for (const e of foes) e.speed = 0;
+    const hp0 = foes.map((e) => e.hp);
+    const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
+    let seen = false;
+    for (let i = 0; i < 60 * 6; i++) {
+      sim.player.iframe = 0;
+      const before = sim.player.hp;
+      sim.step(1 / 60, input);
+      sim.events.length = 0;
+      if (sim.zones.some((z) => z.kind === 'tide' && !z.hostile)) seen = true;
+      expect(sim.player.hp).toBe(before);
+    }
+    expect(seen).toBe(true);
+    expect(foes.some((e, k) => e.hp < hp0[k])).toBe(true);
+  });
   it('the scythe reaps what is in front, and harvest moon reaps all around', () => {
     const make = (level: number) => {
       const sim = new Sim({ seed: 20, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });

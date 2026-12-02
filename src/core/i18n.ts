@@ -591,6 +591,8 @@ const S: Record<string, Pair> = {
   'r.omenbell.d': ['징조가 더 자주 찾아오고 더 오래 머뭅니다.', 'Omens come more often and last longer.'],
   'r.ashenheart': ['잿빛 심장', 'Ashen Heart'],
   'r.ashenheart.d': ['체력이 40% 미만이면 모든 피해 +40%', 'All damage +40% while below 40% health.'],
+  'r.tidecharm': ['조류의 부적', 'Tidecharm'],
+  'r.tidecharm.d': ['7초마다 근처에서 적이 가장 많이 모인 곳에 소용돌이를 열어 적을 끌어모으고 피해를 줍니다', 'Every 7 seconds, opens a whirlpool on the thickest knot of nearby foes, dragging them together and wearing them down.'],
   'r.stormglass': ['폭풍 유리병', 'Stormglass'],
   'r.stormglass.d': ['대시할 때마다 가까운 적 3명에게 번개가 떨어집니다', 'Every dash calls lightning down on up to three nearby foes.'],
   'r.snare': ['도둑 덫', 'Thief Snare'],
