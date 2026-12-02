@@ -1147,7 +1147,7 @@ export class Sim {
             if (e.boss || !e.alive) continue;
             const dx = e.x - b.x, dz = e.z - b.z;
             const dd = Math.hypot(dx, dz) || 1;
-            const f = 16 / Math.max(1, e.def.mass);
+            const f = 12 / Math.max(1, e.def.mass);
             e.kx += (dx / dd) * f;
             e.kz += (dz / dd) * f;
           }
@@ -1169,7 +1169,7 @@ export class Sim {
         if (b.progress >= 1) this.lightBeacon(i);
       } else if (b.progress > 0) {
         // a half-lit beacon cools slowly, so being driven off it costs little
-        b.progress = Math.max(0, b.progress - dt * 0.008);
+        b.progress = Math.max(0, b.progress - dt * 0.012);
       }
     }
     if (this.relightT >= 0) {
