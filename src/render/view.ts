@@ -1417,6 +1417,29 @@ export class GameView {
           if (k > 0.6 && Math.random() < dt * 30) this.sparks.spawn(z.x + (Math.random() - 0.5) * z.r, H(z.x, z.z) + 6 + Math.random() * 4, z.z + (Math.random() - 0.5) * z.r, 0, -8, 0, 0.3, 0.3, 2, 2.4, 3, { drag: 0.2 });
           break;
         }
+        case 'tide': {
+          if (z.len > 0) {
+            // whirlpool: a spinning ring of foam and a dark eye
+            const fade = Math.min(1, z.len * 1.5);
+            dec.add(DECAL.ring, z.x, z.z, z.r, this.assist ? 1.0 : 0.15, this.assist ? 0.3 : 0.6, this.assist ? 1.0 : 0.58, 0.6 * fade);
+            dec.add(DECAL.ring, z.x, z.z, z.r * (0.45 + ((time * 0.8 + z.id * 0.3) % 1) * 0.5), 0.12, 0.45, 0.42, 0.35 * fade);
+            dec.add(DECAL.glow, z.x, z.z, z.r, 0.04, 0.2, 0.24, 0.35 * fade);
+            if (Math.random() < dt * 30) {
+              const a = Math.random() * TAU, d = z.r * (0.4 + Math.random() * 0.6);
+              const x = z.x + Math.cos(a) * d, zz = z.z + Math.sin(a) * d;
+              this.sparks.spawn(x, H(x, zz) + 0.2, zz, -Math.sin(a) * 4 - Math.cos(a) * 1.5, 0.5, Math.cos(a) * 4 - Math.sin(a) * 1.5, 0.7, 0.3, 0.8, 2.2, 2.0, { drag: 0.6 });
+            }
+            break;
+          }
+          if (this.assist) dec.add(DECAL.telegraph, z.x, z.z, z.r, 1.0, 0.3, 1.0, 1.0, k);
+          else dec.add(DECAL.telegraph, z.x, z.z, z.r, 0.2, 0.7, 0.65, 1.0, k);
+          if (k > 0.5 && Math.random() < dt * 20) {
+            const a = Math.random() * TAU, d = Math.random() * z.r;
+            const x = z.x + Math.cos(a) * d, zz = z.z + Math.sin(a) * d;
+            this.sparks.spawn(x, H(x, zz) + 0.1, zz, 0, 1 + Math.random() * 1.5, 0, 0.5, 0.25, 0.7, 1.8, 1.8, { drag: 0.5 });
+          }
+          break;
+        }
         case 'spore': {
           if (z.len > 0) {
             const fade = Math.min(1, z.len * 1.5) * (0.8 + Math.sin(time * 3 + z.id) * 0.2);
@@ -1664,7 +1687,7 @@ export class GameView {
   private ambient(dt: number) {
     const biome = this.world!.biome.id;
     const c = new THREE.Color(this.pal.firefly);
-    this.ambientT += dt * (biome === 'frostmere' ? 60 : biome === 'stormcrag' ? 80 : 16);
+    this.ambientT += dt * (biome === 'frostmere' ? 60 : biome === 'stormcrag' ? 80 : biome === 'drowned' ? 22 : 16);
     const tx = this.camTarget.x, tz = this.camTarget.z;
     while (this.ambientT >= 1) {
       this.ambientT -= 1;
@@ -1674,6 +1697,7 @@ export class GameView {
       if (y < SEA_LEVEL) continue;
       if (biome === 'frostmere') this.sparks.spawn(x, y + 9 + Math.random() * 6, z, 0.6, -2.2 - Math.random(), 0.3, 5, 0.22, 0.8, 0.9, 1.1, {});
       else if (biome === 'stormcrag') this.sparks.spawn(x, y + 10 + Math.random() * 5, z, 1.2, -9 - Math.random() * 3, 0.6, 1.4, 0.12, 0.6, 0.7, 0.9, {});
+      else if (biome === 'drowned') this.sparks.spawn(x, y + 0.3 + Math.random() * 1.5, z, (Math.random() - 0.5) * 0.3, 0.4 + Math.random() * 0.5, (Math.random() - 0.5) * 0.3, 3 + Math.random() * 2, 0.18, c.r * 1.8, c.g * 1.8, c.b * 1.8, { grav: -0.1 });
       else if (biome === 'emberwaste') this.sparks.spawn(x, y + 0.2, z, 0.5, 0.8 + Math.random() * 1.2, 0.2, 4, 0.24, 2.2, 0.8, 0.2, {});
       else this.sparks.spawn(x, y + 0.6 + Math.random() * 2.2, z, (Math.random() - 0.5) * 0.7, (Math.random() - 0.3) * 0.3, (Math.random() - 0.5) * 0.7, 3 + Math.random() * 3, 0.26, c.r * 2.2, c.g * 2.2, c.b * 2.2, {});
     }

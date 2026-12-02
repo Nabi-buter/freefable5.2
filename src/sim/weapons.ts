@@ -753,6 +753,47 @@ export function updateZones(sim: Sim, dt: number) {
         }
         break;
       }
+      case 'tide': {
+        // tidal surge: a geyser of brine, then a whirlpool that drags the horde into its eye
+        if (z.len > 0) {
+          z.len -= dt;
+          const list = sim.near(z.x, z.z, z.r + 1.5);
+          z.tick -= dt;
+          const tick = z.tick <= 0;
+          if (tick) z.tick = 0.5;
+          const I = sim.intensity();
+          for (let k = 0; k < list.length; k++) {
+            const e = list[k];
+            if (e.boss) continue;
+            const dx = z.x - e.x, dz = z.z - e.z;
+            const d = Math.hypot(dx, dz) || 0.01;
+            if (d > 0.6) {
+              const f = (7 * dt) / Math.max(1, e.def.mass);
+              e.x += (dx / d) * f;
+              e.z += (dz / d) * f;
+            }
+            if (tick) sim.applyDamage(e, 6 + 1.6 * I, null, false, 0, 0, 0, true);
+          }
+          const dx = p.x - z.x, dz = p.z - z.z;
+          if (dx * dx + dz * dz < z.r * z.r) p.slowT = Math.max(p.slowT, 0.3);
+          if (z.len <= 0) z.alive = false;
+          break;
+        }
+        if (z.t >= z.dur) {
+          z.len = 3;
+          z.tick = 0.25;
+          sim.events.push({ t: 'explode', x: z.x, z: z.z, r: z.r, c: 0x4fe0d0, hostile: true });
+          const I = sim.intensity();
+          const list = sim.near(z.x, z.z, z.r);
+          for (let k = 0; k < list.length; k++) {
+            const e = list[k];
+            sim.applyDamage(e, (40 + 10 * I) * (e.boss ? 0.5 : 1), null, false, 0, 0, 0);
+          }
+          const dx = p.x - z.x, dz = p.z - z.z;
+          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z);
+        }
+        break;
+      }
       case 'spore': {
         // spore bloom: bursts into a cloud that lingers and eats at everything inside it
         if (z.len > 0) {

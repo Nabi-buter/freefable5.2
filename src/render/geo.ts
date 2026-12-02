@@ -387,6 +387,11 @@ export function geoHerald(biome = 'ashwood'): THREE.BufferGeometry {
   } else if (biome === 'stormcrag') {
     for (let i = 0; i < 3; i++) parts.push(part(oct(0.22), 0xbfe0ff, { pos: [-0.2 + i * 0.25, 4.55 + (i === 1 ? 0.25 : 0), (i - 1) * 0.35], scl: [0.6, 1.6, 0.6], glow: 2.4 }));
     parts.push(part(box(0.05, 2.2, 0.05), 0xbfe0ff, { pos: [0.75, 2.2, 1.45], glow: 2 }));
+  } else if (biome === 'drowned') {
+    // barnacled pauldrons, a coral crown and a dripping trident head on the staff
+    for (const z of [1.15, -1.15]) for (let i = 0; i < 3; i++) parts.push(part(cone(0.1, 0.35, 4), 0xd8cfb8, { pos: [-0.1 + i * 0.15, 3.65, z + (i - 1) * 0.15], rot: [z * 0.3, 0, 0] }));
+    for (let i = 0; i < 4; i++) parts.push(part(cyl(0.05, 0.08, 0.6 + (i % 2) * 0.3, 4), 0xff8a7a, { pos: [0.1 + (i - 1.5) * 0.12, 4.45, (i - 1.5) * 0.22], rot: [(i - 1.5) * 0.3, 0, 0] }));
+    for (const dz of [-0.22, 0, 0.22]) parts.push(part(cone(0.06, 0.5, 4), 0x4fe0d0, { pos: [0.93, 4.55, 1.3 + dz], glow: 2.2 }));
   }
   return merge(parts);
 }

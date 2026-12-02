@@ -136,6 +136,7 @@ export class AudioEngine {
       emberwaste: { type: 'bandpass', freq: 2600, q: 2.5, vol: 0.012, lfo: 3.2, depth: 900 },
       gloommire: { type: 'lowpass', freq: 220, q: 4, vol: 0.05, lfo: 0.2, depth: 60 },
       stormcrag: { type: 'bandpass', freq: 700, q: 0.8, vol: 0.03, lfo: 0.17, depth: 450 },
+      drowned: { type: 'lowpass', freq: 420, q: 1.2, vol: 0.04, lfo: 0.11, depth: 220 },
     };
     const c = cfg[region] ?? cfg.ashwood;
     const src = ctx.createBufferSource();
@@ -615,6 +616,12 @@ const PROG_REGION: Record<string, number[][]> = {
     [29, 41, 48, 53, 57, 60], // F
     [31, 43, 50, 55, 59, 62], // G
     [28, 40, 47, 52, 56, 59], // E (dominant tension)
+  ],
+  drowned: [
+    [38, 50, 57, 62, 65, 69], // Dm
+    [41, 53, 57, 60, 65, 69], // F
+    [36, 48, 55, 60, 64, 67], // C
+    [43, 55, 58, 62, 67, 70], // Gm
   ],
   gloommire: [
     [37, 49, 56, 61, 64, 68], // C#m

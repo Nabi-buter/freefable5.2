@@ -8,6 +8,7 @@ const I: Record<string, string> = {
   wisps: `<circle ${N} cx="12" cy="12" r="7.5" stroke-dasharray="1.5 3.2"/><circle ${F} cx="12" cy="4.5" r="2.6"/><circle ${F} cx="18.5" cy="15.8" r="2.6"/><circle ${F} cx="5.5" cy="15.8" r="2.6"/>`,
   scythe: `<path ${N} d="M6 22 15 5"/><path ${F} d="M15 5c-4-3-9-2-12 1 4-1 8 0 10.500 2.500z"/>`,
   nova: `<circle ${F} cx="12" cy="12" r="3.2"/><path ${N} d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.8 16.2 5 19"/>`,
+  tide: `<path ${N} d="M12 12m-1.5 0a1.5 1.5 0 1 0 3 0a4 4 0 1 0-8 0a6.500 6.500 0 1 0 13 0a9 9 0 1 0-18 0"/>`,
   arc: `<path ${F} d="M13.5 1.5 4.5 13.5h5.2L8.2 22.5l10-12.8h-5.4z"/>`,
   starfall: `<path ${F} d="m9 11 1.5 3.4 3.7.4-2.8 2.5.8 3.7L9 19.1 5.8 21l.8-3.7-2.8-2.5 3.7-.4z"/><path ${N} d="M13 9l7-7M16.5 12.5 21 8M12 5l3-3"/>`,
   lance: `<path ${N} stroke-width="3.2" d="M4 20 16.5 7.5"/><path ${F} d="M21.5 2.5 13 5l6 6z"/><path ${N} d="M3 14l2 2M8 19l-2-2"/>`,

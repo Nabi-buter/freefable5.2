@@ -160,6 +160,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   giveBiome('emberwaste', fullWin && biome === 'frostmere');
   giveBiome('gloommire', fullWin && biome === 'emberwaste');
   giveBiome('stormcrag', fullWin && biome === 'gloommire');
+  giveBiome('drowned', fullWin && biome === 'stormcrag');
 
   // ---- achievements
   const got: string[] = [];
@@ -207,7 +208,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('lore', save.lore.length >= 25);
   ach('evolve5', evolved >= 5);
   ach('relics10', p.relics.length >= 10);
-  ach('allbiomes', (['ashwood', 'frostmere', 'emberwaste', 'gloommire', 'stormcrag'] as BiomeId[]).every((b) => (st.winsByBiome[b] ?? 0) > 0));
+  ach('allbiomes', (['ashwood', 'frostmere', 'emberwaste', 'gloommire', 'stormcrag', 'drowned'] as BiomeId[]).every((b) => (st.winsByBiome[b] ?? 0) > 0));
   save.cinders += bonus;
 
   // ---- daily vigil

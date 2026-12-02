@@ -1,6 +1,6 @@
 import { Noise2D, RNG, clamp, smoothstep, lerp } from '../core/rng';
 
-export type BiomeId = 'ashwood' | 'frostmere' | 'emberwaste' | 'gloommire' | 'stormcrag';
+export type BiomeId = 'ashwood' | 'frostmere' | 'emberwaste' | 'gloommire' | 'stormcrag' | 'drowned';
 
 export type ObstacleKind = 'pine' | 'oak' | 'dead' | 'rock' | 'pillar' | 'wall' | 'crystal' | 'stump' | 'shroom' | 'ice' | 'cactus' | 'bone';
 
@@ -50,7 +50,7 @@ export interface BiomeDef {
   /** spawn weight multipliers by enemy kind (missing = 1) */
   weights: Record<string, number>;
   /** environmental hazard that erupts near the player */
-  hazard: 'none' | 'vent' | 'frost' | 'spore' | 'storm';
+  hazard: 'none' | 'vent' | 'frost' | 'spore' | 'storm' | 'tide';
 }
 
 export const BIOMES: Record<BiomeId, BiomeDef> = {
@@ -87,6 +87,15 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     treeDensity: 0.32,
     hill: 1.55,
     enemyHp: 1.2, enemySpeed: 1.04, weights: { wraith: 1.6, spitter: 1.4, bomber: 1.2, skitter: 0.8 }, hazard: 'storm',
+  },
+  // flooded marble ruins: whirlpools well up and drag the horde together
+  drowned: {
+    id: 'drowned',
+    trees: [['dead', 3], ['pine', 2]],
+    props: [['pillar', 6], ['wall', 4], ['rock', 3], ['crystal', 2]],
+    treeDensity: 0.3,
+    hill: 0.9,
+    enemyHp: 1.28, enemySpeed: 1.05, weights: { wraith: 1.5, shade: 1.2, spitter: 1.3, brute: 0.8 }, hazard: 'tide',
   },
   gloommire: {
     id: 'gloommire',

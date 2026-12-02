@@ -186,7 +186,7 @@ export interface EProj {
   alive: boolean;
 }
 
-export type ZoneKind = 'fire' | 'meteor' | 'slam' | 'crater' | 'charge' | 'vent' | 'frost' | 'sigil' | 'spore' | 'totem' | 'storm' | 'well';
+export type ZoneKind = 'fire' | 'meteor' | 'slam' | 'crater' | 'charge' | 'vent' | 'frost' | 'sigil' | 'spore' | 'totem' | 'storm' | 'well' | 'tide';
 
 /** a summoned light belonging to the 'sprite' weapon */
 export interface Sprite {

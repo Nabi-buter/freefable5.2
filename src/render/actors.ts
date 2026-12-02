@@ -173,6 +173,7 @@ const BOSS_TINT: Record<string, [number, number, number]> = {
   emberwaste: [1.5, 0.7, 0.4],
   gloommire: [0.65, 1.35, 0.7],
   stormcrag: [0.8, 0.95, 1.4],
+  drowned: [0.45, 1.25, 1.2],
 };
 
 export class EnemyRenderer {
