@@ -216,10 +216,10 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   starfall: {
     id: 'starfall', evo: 'multishot', color: 0xffe08a,
     levels: [
-      L(31, 2.6, 1, 0, 2.6, 0, 0),
-      L(38, 2.5, 2, 0, 2.6, 0, 0),
-      L(45, 2.4, 2, 0, 3.0, 0, 0),
-      L(52, 2.2, 3, 0, 3.0, 0, 0),
+      L(31, 2.2, 1, 0, 2.6, 0, 0),
+      L(38, 2.1, 2, 0, 2.6, 0, 0),
+      L(45, 2.0, 2, 0, 3.0, 0, 0),
+      L(52, 1.95, 3, 0, 3.0, 0, 0),
       L(61, 2.0, 3, 0, 3.4, 0, 0),
       L(72, 1.8, 4, 0, 3.6, 0, 0),
       L(99, 1.5, 6, 0, 4.4, 2.5, 0), // Cataclysm: craters keep burning
