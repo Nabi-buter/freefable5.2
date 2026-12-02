@@ -1391,9 +1391,11 @@ export class UI {
     rows.push(`<h4>${t('setup.skill')}</h4>`);
     rows.push(`<div class="row"><span class="slot" style="--c:${hex(sk.color)}">${icon(sk.id, 22)}</span><div style="min-width:0"><div class="nm">${t('sk.' + sk.id)} · ${t('sk.cd', Math.round(sim.skillCooldown() * 10) / 10)}</div><div class="ds">${t(`sk.${sk.id}.d`)}</div></div></div>`);
     rows.push(`<h4>${t('tag.weapon')}</h4>`);
+    const totD = p.weapons.reduce((a, w) => a + w.dealt, 0);
     for (const w of p.weapons) {
       const evo = w.level >= EVOLVED_LEVEL;
-      rows.push(`<div class="row"><span class="slot ${evo ? 'evo' : ''}" style="--c:${hex(WEAPONS[w.id].color)}">${icon(w.id, 22)}<b>${evo ? '★' : w.level}</b></span><div style="min-width:0"><div class="nm">${weaponName(w.id, w.level)}</div><div class="ds">${evo ? t(`w.${w.id}.ed`) : evoHint(w.id)}</div></div></div>`);
+      const share = totD > 0 ? `<span class="share">${t('pause.share', Math.round((w.dealt / totD) * 100))}</span>` : '';
+      rows.push(`<div class="row"><span class="slot ${evo ? 'evo' : ''}" style="--c:${hex(WEAPONS[w.id].color)}">${icon(w.id, 22)}<b>${evo ? '★' : w.level}</b></span><div style="min-width:0"><div class="nm">${weaponName(w.id, w.level)}${share}</div><div class="ds">${evo ? t(`w.${w.id}.ed`) : evoHint(w.id)}</div></div></div>`);
     }
     rows.push(`<h4>${t('tag.passive')}</h4>`);
     if (p.passives.length === 0) rows.push(`<div class="row"><div class="ds">${t('pause.none')}</div></div>`);

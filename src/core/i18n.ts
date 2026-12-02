@@ -336,6 +336,7 @@ const S: Record<string, Pair> = {
   'pause.confirm': ['정말 포기하시겠습니까? 지금까지 모은 재는 유지됩니다.', 'Abandon this vigil? Cinders collected so far are kept.'],
   'pause.build': ['현재 빌드', 'Current Build'],
   'pause.relics': ['유물', 'Relics'],
+  'pause.share': ['피해 {0}%', '{0}% of damage'],
   'pause.none': ['없음', 'None'],
   'result.win': ['새벽이 밝았다', 'Dawn Has Broken'],
   'result.win.sub': ['긴 밤이 끝나고 섬에 빛이 돌아왔습니다', 'The long night ends and light returns to the isle'],
