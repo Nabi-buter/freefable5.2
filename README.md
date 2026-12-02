@@ -23,6 +23,7 @@ GitHub Pages: **https://nabi-buter.github.io/freefable5.2/**
 | ![Level up](docs/screenshots/levelup.jpg) | ![Lighting a beacon](docs/screenshots/beacon.jpg) |
 | ![The Eclipse](docs/screenshots/boss.jpg) | ![Dawn](docs/screenshots/dawn.jpg) |
 | ![Gloommire](docs/screenshots/gloommire.jpg) | ![Stormcrag](docs/screenshots/stormcrag.jpg) |
+| ![Drowned Sanctum](docs/screenshots/drowned.jpg) | ![Reaper](docs/screenshots/reaper.jpg) |
 
 ## 특징 / Features
 
