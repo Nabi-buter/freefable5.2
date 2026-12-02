@@ -179,7 +179,7 @@ export class Sim {
     this.char = CHARS[cfg.char];
     this.skill = cfg.skill === this.char.alt ? this.char.alt : this.char.skill;
     this.grid = new Grid(this.world.radius + 8, 1024);
-    this.beacons = this.world.beacons.map((b) => ({ x: b.x, z: b.z, progress: 0, lit: false, channeling: false, pulseT: 0, guard: false, litAt: 0 }));
+    this.beacons = this.world.beacons.map((b) => ({ x: b.x, z: b.z, progress: 0, lit: false, channeling: false, pulseT: 0, guard: false, litAt: 0, wardAt: -99 }));
     const m = (id: MetaId) => cfg.meta[id] ?? 0;
     this.player = {
       x: 0, z: 2.5, vx: 0, vz: 0, facing: Math.PI / 2, aim: Math.PI / 2,
@@ -1140,6 +1140,19 @@ export class Sim {
           this.events.push({ t: 'beaconStart', i });
           this.events.push({ t: 'announce', key: 'ann.channel', tone: 'info' });
         }
+        // stepping into the ring wakes the beacon's ward: the press of foes is thrown back (once every 12s)
+        if (!was && this.time - b.wardAt > 12) {
+          b.wardAt = this.time;
+          for (const e of this.near(b.x, b.z, 8)) {
+            if (e.boss || !e.alive) continue;
+            const dx = e.x - b.x, dz = e.z - b.z;
+            const dd = Math.hypot(dx, dz) || 1;
+            const f = 16 / Math.max(1, e.def.mass);
+            e.kx += (dx / dd) * f;
+            e.kz += (dz / dd) * f;
+          }
+          this.events.push({ t: 'nova', x: b.x, z: b.z, r: 8, c: 0xffd98a });
+        }
         // guardians appear at the 2nd and 4th beacon
         const n = this.stats.beacons % this.beacons.length;
         if (!b.guard && (n === 1 || n === 3) && b.progress > 0.2) {
@@ -1155,7 +1168,8 @@ export class Sim {
         b.progress = Math.min(cap, b.progress + (dt * (1 + 0.08 * (this.cfg.meta.m_beacon ?? 0))) / (13 + 1.5 * (this.stats.beacons % this.beacons.length)));
         if (b.progress >= 1) this.lightBeacon(i);
       } else if (b.progress > 0) {
-        b.progress = Math.max(0, b.progress - dt * 0.015);
+        // a half-lit beacon cools slowly, so being driven off it costs little
+        b.progress = Math.max(0, b.progress - dt * 0.008);
       }
     }
     if (this.relightT >= 0) {

@@ -249,6 +249,8 @@ export interface Beacon {
   pulseT: number;
   guard: boolean;
   litAt: number;
+  /** last time the beacon's ward threw foes back */
+  wardAt: number;
 }
 
 export type Choice =
