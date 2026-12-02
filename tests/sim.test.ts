@@ -215,6 +215,29 @@ describe('simulation', () => {
     const towardHerald = angs.some((a) => Math.abs(a) < 0.3);
     expect(towardHerald).toBe(true);
   });
+  it('a wounded herald marks a lane, then charges down it', () => {
+    const sim = new Sim({ seed: 22, char: 'warden', difficulty: 0, biome: 'ashwood', meta: {} });
+    const p = sim.player;
+    const h = sim.spawnEnemy('herald', p.x + 12, p.z, false, 1);
+    h.hp = h.maxHp * 0.8;
+    h.n = 1;
+    h.stT = 10;
+    h.st = 0;
+    const still = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    sim.zones.length = 0;
+    sim.step(1 / 60, still);
+    expect(h.st).toBe(2);
+    const lane = sim.zones.filter((z) => z.kind === 'slam' && z.hostile);
+    expect(lane.length).toBeGreaterThan(5);
+    // every mark lies on the line from the herald through the bearer
+    for (const z of lane) expect(Math.abs(z.z - p.z)).toBeLessThan(0.5);
+    const x0 = h.x;
+    for (let i = 0; i < 60 * 1.4; i++) {
+      p.hp = p.st.maxHp;
+      sim.step(1 / 60, still);
+    }
+    expect(x0 - h.x).toBeGreaterThan(6);
+  });
   it('offerings bought before the vigil take hold, but not in the Gauntlet', () => {
     const base = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const sim = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'tribute', 'ward', 'insight'] });

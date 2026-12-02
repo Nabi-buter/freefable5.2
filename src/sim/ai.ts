@@ -490,7 +490,24 @@ export function updateEnemies(sim: Sim, dt: number) {
             vz = nz * e.speed;
             e.stT += dt;
             const hpf = e.hp / e.maxHp;
-            if (e.st > 0) {
+            if (e.st === 2) {
+              // charge wind-up: the lane is already marked
+              vx = vz = 0;
+              e.tele = 1;
+              if (e.stT >= 0.8) {
+                e.st = 3;
+                e.stT = 0;
+              }
+            } else if (e.st === 3) {
+              // the charge itself
+              vx = e.ax * 16;
+              vz = e.az * 16;
+              e.tele = 1;
+              if (e.stT >= e.c1) {
+                e.st = 0;
+                e.stT = 0;
+              }
+            } else if (e.st > 0) {
               // wind-up: stand still
               vx = vz = 0;
               e.tele = 1;
@@ -521,6 +538,15 @@ export function updateEnemies(sim: Sim, dt: number) {
                   const a = base + da;
                   for (let k = 1; k <= 7; k++) slam(sim, e.x + Math.cos(a) * 2.1 * k, e.z + Math.sin(a) * 2.1 * k, 1.5, 0.85 + k * 0.11, e.dmg * 1.1);
                 }
+              } else if (e.n % 4 === 2 && hpf < 0.85) {
+                // charge: marks a straight lane through the bearer, barrels down it, and the lane erupts in its wake
+                const a = Math.atan2(p.z - e.z, p.x - e.x);
+                e.ax = Math.cos(a);
+                e.az = Math.sin(a);
+                e.st = 2;
+                const len = Math.min(26, dist + 8);
+                e.c1 = len / 16;
+                for (let d = 2.2; d <= len; d += 2.2) slam(sim, e.x + e.ax * d, e.z + e.az * d, 1.5, 0.8 + d / 16 + 0.35, e.dmg * 0.9);
               } else if (e.n % 3 === 0) {
                 fireRing(sim, e, 12, 8, e.dmg * 0.7, sim.rng.angle());
               } else {
