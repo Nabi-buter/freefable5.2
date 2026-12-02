@@ -653,7 +653,7 @@ const S: Record<string, Pair> = {
   'c.tinker.u': ['레벨 30 도달', 'Reach level 30'],
   'c.stargazer': ['별지기', 'Stargazer'],
   'c.stargazer.d': ['밤하늘을 읽어 별을 끌어내리는 점성가.', 'A reader of the night sky who pulls the stars down.'],
-  'c.stargazer.t': ['범위 +12%, 피해 -4%', 'Area +12%, damage -4%'],
+  'c.stargazer.t': ['범위 +12%', 'Area +12%'],
   'c.stargazer.u': ['한 판에서 무기 2개 진화시키기', 'Evolve two weapons in one run'],
   'c.ashwalker': ['재걸음꾼', 'Ashwalker'],
   'c.ashwalker.d': ['불길 속을 달리는 방랑자.', 'A wanderer who runs through the fire.'],
