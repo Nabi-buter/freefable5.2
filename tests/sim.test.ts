@@ -218,6 +218,16 @@ describe('simulation', () => {
     expect(moved).toBeGreaterThan(0);
     expect(moved).toBeLessThan(e.speed * 0.5 * 0.9);
   });
+  it("an elite felled under the Hunter's Moon leaves an extra chest", () => {
+    const chests = (hunt: boolean) => {
+      const sim = new Sim({ seed: 24, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+      if (hunt) sim.omen = { id: 'hunt', t: 20, acc: 0 };
+      const e = sim.spawnEnemy('brute', sim.player.x + 20, sim.player.z, true, 1);
+      sim.kill(e);
+      return sim.pickups.filter((k) => k.kind === 'chest').length;
+    };
+    expect(chests(true)).toBe(chests(false) + 1);
+  });
   it('stormglass strikes foes when the bearer dashes', () => {
     const sim = new Sim({ seed: 19, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     sim.player.relics.push('stormglass');

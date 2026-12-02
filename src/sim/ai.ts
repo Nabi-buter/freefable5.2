@@ -108,21 +108,7 @@ export function updateDirector(sim: Sim, dt: number) {
   d.eliteT -= dt;
   if (d.eliteT <= 0) {
     d.eliteT = sim.rng.range(48, 62);
-    let kind = pickKind(sim, I);
-    if (kind === 'skitter' || kind === 'bomber') kind = 'shade';
-    const pos = sim.ringPoint(24, 28, 1.5);
-    const el = sim.spawnEnemy(kind, pos.x, pos.z, true);
-    // from the third minute on, elites arrive with a random affix
-    if (I >= 3) {
-      el.affix = sim.rng.int(1, 6);
-      if (el.affix === 6) el.ll = 4;
-      if (el.affix === 1) {
-        el.speed *= 1.45;
-        el.hp *= 0.8;
-        el.maxHp = el.hp;
-      } else if (el.affix === 5) el.speed *= 0.85;
-    }
-    sim.events.push({ t: 'spawnElite', x: pos.x, z: pos.z });
+    const el = spawnElite(sim, I);
     sim.events.push({ t: 'announce', key: el.affix ? 'ann.elite.' + el.affix : 'ann.elite', tone: 'warn' });
   }
   // encirclement swarms
@@ -160,12 +146,33 @@ export function updateDirector(sim: Sim, dt: number) {
     if (d.omenT <= 0) {
       d.omenT = sim.rng.range(170, 220) * (sim.hasRelic('omenbell') ? 0.6 : 1);
       // the Deepening Dark only once a build has had time to come together
-      const ids: OmenId[] = sim.time > 360 ? ['golden', 'deepdark', 'starfall', 'tailwind', 'stillness'] : ['golden', 'starfall', 'tailwind'];
+      const ids: OmenId[] = sim.time > 360 ? ['golden', 'deepdark', 'starfall', 'tailwind', 'stillness', 'hunt'] : ['golden', 'starfall', 'tailwind'];
       const id = ids[Math.floor(sim.rng.next() * ids.length)];
       sim.omen = { id, t: sim.hasRelic('omenbell') ? 32 : 20, acc: 0 };
-      sim.events.push({ t: 'announce', key: 'omen.' + id, tone: id === 'deepdark' ? 'warn' : 'good' });
+      sim.events.push({ t: 'announce', key: 'omen.' + id, tone: id === 'deepdark' || id === 'hunt' ? 'warn' : 'good' });
+      // the Hunter's Moon: three elites stalk in at once, and each one felled under it pays double
+      if (id === 'hunt') for (let k = 0; k < 3; k++) spawnElite(sim, I, 20);
     }
   }
+}
+
+function spawnElite(sim: Sim, I: number, near = 24): Enemy {
+  let kind = pickKind(sim, I);
+  if (kind === 'skitter' || kind === 'bomber') kind = 'shade';
+  const pos = sim.ringPoint(near, near + 4, 1.5);
+  const el = sim.spawnEnemy(kind, pos.x, pos.z, true);
+  // from the third minute on, elites arrive with a random affix
+  if (I >= 3) {
+    el.affix = sim.rng.int(1, 6);
+    if (el.affix === 6) el.ll = 4;
+    if (el.affix === 1) {
+      el.speed *= 1.45;
+      el.hp *= 0.8;
+      el.maxHp = el.hp;
+    } else if (el.affix === 5) el.speed *= 0.85;
+  }
+  sim.events.push({ t: 'spawnElite', x: pos.x, z: pos.z });
+  return el;
 }
 
 function fireRing(sim: Sim, e: Enemy, n: number, speed: number, dmg: number, off: number, kind = 1) {

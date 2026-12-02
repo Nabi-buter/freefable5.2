@@ -13,7 +13,7 @@ import { makeChestPending, makeLevelPending, makeMerchantPending, makeRelicPendi
 import { castSkill, updateSkill } from './skills';
 
 /** timed events during a run */
-export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness';
+export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness' | 'hunt';
 
 export interface RunConfig {
   seed: number;
@@ -593,6 +593,7 @@ export class Sim {
     if (e.elite) {
       this.stats.eliteKills++;
       this.spawnPickup('chest', e.x, e.z, 1);
+      if (this.omen?.id === 'hunt') this.spawnPickup('chest', e.x + 1.2, e.z, 1);
       for (let i = 0; i < 3; i++) this.spawnPickup('cinder', e.x + this.rng.range(-1, 1), e.z + this.rng.range(-1, 1), 3);
     } else if (!e.boss) {
       const roll = this.rng.next();

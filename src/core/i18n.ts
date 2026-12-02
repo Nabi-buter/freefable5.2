@@ -234,6 +234,8 @@ const S: Record<string, Pair> = {
   'omen.deepdark.short': ['깊어지는 어둠', 'Deepening Dark'],
   'omen.starfall.short': ['별똥비', 'Starfall'],
   'omen.tailwind.short': ['순풍', 'Tailwind'],
+  'omen.hunt.short': ['사냥의 달', "Hunter's Moon"],
+  'omen.hunt': ['징조 — 사냥의 달: 정예 셋이 한꺼번에 다가옵니다. 20초 안에 쓰러뜨린 정예는 상자를 하나 더 남깁니다', "Omen — Hunter's Moon: three elites close in at once. Each one felled within 20s leaves an extra chest"],
   'omen.stillness.short': ['고요한 밤', 'Stillness'],
   'omen.tailwind': ['징조 — 순풍: 20초간 이동 속도 +20%, 공격 속도 +25%', 'Omen — Tailwind: +20% move speed and +25% attack speed for 20s'],
   'omen.stillness': ['징조 — 고요한 밤: 20초간 적이 절반만 오고 느려지지만 불씨 0.8배', 'Omen — Stillness: for 20s half as many foes come, and slower, but embers x0.8'],
