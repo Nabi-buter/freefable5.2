@@ -780,7 +780,8 @@ export function updateZones(sim: Sim, dt: number) {
           break;
         }
         if (z.t >= z.dur) {
-          z.len = 3;
+          // dx carries a shorter whirlpool for a tidecaller's song
+          z.len = z.dx > 0 ? z.dx : 3;
           z.tick = 0.25;
           sim.events.push({ t: 'explode', x: z.x, z: z.z, r: z.r, c: 0x4fe0d0, hostile: true });
           const I = sim.intensity();

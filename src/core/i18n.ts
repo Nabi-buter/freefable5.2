@@ -704,6 +704,8 @@ const S: Record<string, Pair> = {
   'e.mender.d': ['무리 뒤에 숨어 몇 초마다 초록빛 맥동으로 주변 적의 체력을 14%씩 회복시킵니다. 몸이 부풀면 곧 맥동합니다. 먼저 노리세요.', 'Hangs back behind the pack and every few seconds pulses green light that restores 14% health to nearby foes. It swells just before a pulse — take it out first.'],
   'e.shieldbearer': ['방패병', 'Shieldbearer'],
   'e.shieldbearer.d': ['커다란 탑 방패를 든 적. 정면에서 오는 공격은 70%를 막아 냅니다. 옆이나 뒤로 돌아 공격하세요.', 'Carries a tower shield that turns aside 70% of blows from the front. Circle round to its flank.'],
+  'e.tidecaller': ['조류 성가대', 'Tidecaller'],
+  'e.tidecaller.d': ['가라앉은 성소에만 나타나는 익사한 성가대원. 거리를 두고 소라를 불어 발밑에 작은 소용돌이를 불러냅니다. 소라가 빛나면 자리를 옮기세요.', 'A drowned chorister found only in the Drowned Sanctum. It keeps its distance and blows a conch to raise a small whirlpool under your feet. When the conch glows, move.'],
   'e.stormling': ['뇌운 정령', 'Stormling'],
   'e.stormling.d': ['폭풍 고원에만 사는 떠다니는 구체. 가까이 오면 지지직 충전한 뒤 번개를 쏩니다. 충전하는 동안 거리를 벌리세요.', 'A crackling orb found only on Stormcrag. Up close it winds up and fires a bolt — back away while it charges.'],
   'e.thief': ['불씨 도둑', 'Ember Thief'],

@@ -32,6 +32,7 @@ const UNLOCKS: { kind: EnemyKind; at: number; w: number; only?: string }[] = [
   { kind: 'worm', at: 3.6, w: 1.5, only: 'emberwaste' },
   { kind: 'sporecap', at: 3.2, w: 2.3, only: 'gloommire' },
   { kind: 'stormling', at: 3.0, w: 2.4, only: 'stormcrag' },
+  { kind: 'tidecaller', at: 3.2, w: 1.8, only: 'drowned' },
 ];
 
 function pickKind(sim: Sim, I: number): EnemyKind {
@@ -272,6 +273,26 @@ export function updateEnemies(sim: Sim, dt: number) {
                   if (dist < 7.5) sim.hurtPlayer(e.dmg, e.x, e.z);
                 }
               } else if (e.c1 < 0.8) e.c1 = 0.8;
+            }
+            if (e.kind === 'tidecaller') {
+              // keep its distance and sing a whirlpool up under the bearer's feet
+              if (dist < 10) {
+                vx *= dist < 7 ? -0.45 : 0.2;
+                vz *= dist < 7 ? -0.45 : 0.2;
+              }
+              e.c1 -= dt * speedMul;
+              if (dist < 13 && e.c1 < 0.7) {
+                e.tele = 1;
+                vx *= 0.3;
+                vz *= 0.3;
+                if (e.c1 <= 0) {
+                  e.c1 = sim.rng.range(5, 6.5);
+                  sim.zones.push({
+                    id: sim.id(), kind: 'tide', x: p.x + p.vx * 0.5, z: p.z + p.vz * 0.5, r: 2.8, t: 0, dur: 1.1, dmg: e.dmg,
+                    tick: 0, hostile: true, weapon: null, evolved: false, dx: 2, dz: 0, len: 0, alive: true,
+                  });
+                }
+              } else if (e.c1 < 0.7) e.c1 = 0.7;
             }
             if (e.kind === 'mender') {
               // hang back behind the pack and pulse life into whatever is near

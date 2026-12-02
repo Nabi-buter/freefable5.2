@@ -1,8 +1,8 @@
 /** Static game data: enemies, weapons, passives, relics, characters, meta upgrades. Pure data, no logic. */
 
 // ---------------------------------------------------------------- enemies
-export type EnemyKind = 'shade' | 'skitter' | 'brute' | 'spitter' | 'wraith' | 'bomber' | 'husk' | 'rime' | 'worm' | 'sporecap' | 'thief' | 'stormling' | 'shieldbearer' | 'mender' | 'herald' | 'eclipse';
-export const ENEMY_KINDS: EnemyKind[] = ['shade', 'skitter', 'brute', 'spitter', 'wraith', 'bomber', 'husk', 'rime', 'worm', 'sporecap', 'thief', 'stormling', 'shieldbearer', 'mender', 'herald', 'eclipse'];
+export type EnemyKind = 'shade' | 'skitter' | 'brute' | 'spitter' | 'wraith' | 'bomber' | 'husk' | 'rime' | 'worm' | 'sporecap' | 'thief' | 'stormling' | 'tidecaller' | 'shieldbearer' | 'mender' | 'herald' | 'eclipse';
+export const ENEMY_KINDS: EnemyKind[] = ['shade', 'skitter', 'brute', 'spitter', 'wraith', 'bomber', 'husk', 'rime', 'worm', 'sporecap', 'thief', 'stormling', 'tidecaller', 'shieldbearer', 'mender', 'herald', 'eclipse'];
 
 export type EnemyAI = 'chase' | 'ranged' | 'charger' | 'bomber' | 'burrow' | 'thief' | 'herald' | 'eclipse';
 
@@ -37,6 +37,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   // everywhere: snatches embers off the ground and runs; catch it to get them back with interest
   thief: { kind: 'thief', hp: 30, speed: 5.4, dmg: 4, radius: 0.55, xp: 2, mass: 0.8, ai: 'thief', cost: 2.5 },
   // Stormcrag only: a crackling orb that winds up and zaps the bearer from close range
+  tidecaller: { kind: 'tidecaller', hp: 48, speed: 2.8, dmg: 7, radius: 0.7, xp: 6, mass: 1.3, ai: 'chase', cost: 5 },
   stormling: { kind: 'stormling', hp: 40, speed: 3.3, dmg: 10, radius: 0.65, xp: 5, mass: 1.2, ai: 'chase', cost: 4.8 },
   // everywhere, later on: a tower shield turns aside blows from the front
   mender: { kind: 'mender', hp: 55, speed: 2.6, dmg: 8, radius: 0.7, xp: 7, mass: 1.5, ai: 'chase', cost: 5.5 },

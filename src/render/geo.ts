@@ -181,6 +181,23 @@ export function geoMender(): THREE.BufferGeometry {
   ]);
 }
 
+export function geoTidecaller(): THREE.BufferGeometry {
+  // a drowned chorister in kelp-dark robes, lifting a conch that glows with the tide
+  const robe = 0x1e4a52, dark = 0x0e2228, glow = 0x4fe0d0, shell = 0xe8d8c0;
+  return merge([
+    part(cone(0.48, 1.45, 7), robe, { pos: [0, 0.74, 0], jitter: 0.12, sway: (x: number, y: number) => Math.max(0, 0.8 - y) * 0.8 }),
+    part(sph(0.27, 7, 5), dark, { pos: [0.03, 1.52, 0], scl: [1, 1.2, 1] }),
+    part(cone(0.3, 0.42, 6), robe, { pos: [-0.05, 1.8, 0], rot: [0, 0, 0.35] }),
+    part(box(0.04, 0.05, 0.22), glow, { pos: [0.27, 1.52, 0], glow: 3 }),
+    part(box(0.12, 0.7, 0.12), robe, { pos: [0.15, 1.35, 0.32], rot: [0.5, 0, -0.6] }),
+    part(cone(0.13, 0.42, 6), shell, { pos: [0.42, 1.72, 0.42], rot: [0, 0, -1.1] }),
+    part(sph(0.1, 5, 4), glow, { pos: [0.6, 1.82, 0.42], glow: 3.2 }),
+    part(box(0.05, 0.9, 0.05), 0x2a6a4a, { pos: [-0.3, 0.6, 0.25], rot: [0.2, 0, 0.2] }),
+    part(box(0.05, 0.8, 0.05), 0x2a6a4a, { pos: [-0.25, 0.55, -0.28], rot: [-0.2, 0, 0.15] }),
+    part(torus(0.38, 0.035, 4, 14), glow, { pos: [0, 0.1, 0], rot: [Math.PI / 2, 0, 0], glow: 1.4 }),
+  ]);
+}
+
 export function geoShieldbearer(): THREE.BufferGeometry {
   const body = 0x2a2230, dark = 0x16121c, shield = 0x5a5468, rim = 0xc8a060, eye = 0xffc04a;
   return merge([

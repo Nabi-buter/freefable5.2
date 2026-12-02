@@ -95,7 +95,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['pillar', 6], ['wall', 4], ['rock', 3], ['crystal', 2]],
     treeDensity: 0.3,
     hill: 0.9,
-    enemyHp: 1.28, enemySpeed: 1.05, weights: { wraith: 1.5, shade: 1.2, spitter: 1.3, brute: 0.8 }, hazard: 'tide',
+    enemyHp: 1.22, enemySpeed: 1.05, weights: { wraith: 1.5, shade: 1.2, spitter: 1.3, brute: 0.8 }, hazard: 'tide',
   },
   gloommire: {
     id: 'gloommire',
