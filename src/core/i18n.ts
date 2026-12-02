@@ -299,6 +299,8 @@ const S: Record<string, Pair> = {
   'a.lore.d': ['기록된 이야기 25줄을 모두 모으기', 'Collect all 25 recorded tales'],
   'a.gauntlet': ['행렬의 끝', 'End of the Procession'],
   'a.gauntlet.d': ['전령의 행렬에서 승리', 'Win the Gauntlet'],
+  'a.maelstrom': ['바다의 눈', 'Eye of the Sea'],
+  'a.maelstrom.d': ['조수 물결을 진화시키기', 'Evolve the Tidal Surge'],
   'a.harvest': ['수확의 달', 'Harvest Moon'],
   'a.harvest.d': ['등불 낫을 진화시키기', 'Evolve the Lantern Scythe'],
   'a.mantles': ['세 벌의 망토', 'Three Mantles'],
