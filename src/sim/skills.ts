@@ -194,6 +194,8 @@ export function castSkill(sim: Sim): boolean {
         else sim.freeze(e, 3.6);
       }
       for (const b of sim.eprojs) b.alive = false;
+      // when time resumes, everything that was held is struck at once
+      p.skillT = 3.6;
       break;
     }
     case 'overclock': {
@@ -297,6 +299,15 @@ export function updateSkill(sim: Sim, dt: number) {
     const id = sim.skill;
     if (id === 'crescent') {
       if (p.skillT <= 0) crescentRing(sim, p.aim + Math.PI / 12, area);
+    } else if (id === 'stasis') {
+      if (p.skillT <= 0) {
+        const list = sim.near(p.x, p.z, 22);
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
+          if (e.freezeT > 0 || e.boss) strike(sim, e, 36 + 7 * L, 0.18, 6);
+        }
+        sim.events.push({ t: 'nova', x: p.x, z: p.z, r: 12, c: 0xe0d0ff });
+      }
     } else if (id === 'pyre') {
       p.skillAcc -= dt;
       if (p.skillAcc <= 0) {
