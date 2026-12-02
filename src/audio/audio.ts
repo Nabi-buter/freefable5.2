@@ -310,6 +310,12 @@ export class AudioEngine {
                 this.noise(0.38, { freq: 2200, to: 180, vol: 0.12, rev: 0.25 });
               }
               break;
+            case 'surge':
+              if (this.ok('s.surge', 0.3)) {
+                this.noise(0.5, { type: 'lowpass', freq: 700, to: 2400, vol: 0.09, rev: 0.3 });
+                this.tone(110, 0.4, { type: 'sine', to: 70, vol: 0.06 });
+              }
+              break;
             case 'well':
               if (this.ok('s.well', 0.3)) this.tone(90, 0.8, { to: 45, vol: 0.12, type: 'sine', rev: 0.4 });
               break;

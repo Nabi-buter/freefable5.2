@@ -176,7 +176,7 @@ const AFFIX_COLOR: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#f
 
 const WCOL: Record<WeaponId, [number, number, number]> = {
   ember: [1.0, 0.5, 0.15], wisps: [0.4, 0.9, 1.0], nova: [1.0, 0.6, 0.2], arc: [0.6, 0.8, 1.0], starfall: [1.0, 0.85, 0.45], sigil: [0.78, 0.6, 1.0], sprite: [1.0, 0.9, 0.55], totem: [1.0, 0.7, 0.4], well: [0.6, 0.48, 1.0], scythe: [1.0, 0.78, 0.48],
-  lance: [1.0, 0.95, 0.7], frost: [0.55, 0.9, 1.0], darts: [0.75, 0.55, 1.0], trail: [1.0, 0.4, 0.12], aura: [1.0, 0.85, 0.5], glaive: [0.8, 0.88, 1.0],
+  lance: [1.0, 0.95, 0.7], frost: [0.55, 0.9, 1.0], darts: [0.75, 0.55, 1.0], trail: [1.0, 0.4, 0.12], aura: [1.0, 0.85, 0.5], glaive: [0.8, 0.88, 1.0], surge: [0.3, 0.9, 0.82],
 };
 
 export class GameView {
@@ -1207,6 +1207,22 @@ export class GameView {
           const s = pr.r * 2.2;
           this.iDart.add(pr.x, y + 0.3, pr.z, yaw, s, s, s, 2.0, 1.0, 3.4);
           if (Math.random() < dt * 60) this.sparks.spawn(pr.x, y + 0.3, pr.z, 0, 0, 0, 0.3, 0.42, 1.5, 0.7, 2.8, { size1: 0.05 });
+          break;
+        }
+        case 'wave': {
+          // a bowed line of foam across the direction of travel
+          const vl = Math.hypot(pr.vx, pr.vz) || 1;
+          const fx = pr.vx / vl, fz = pr.vz / vl;
+          const fade = Math.min(1, pr.life * 3);
+          for (let k = -4; k <= 4; k++) {
+            const u = k / 4;
+            const x = pr.x - fz * u * pr.r - fx * u * u * pr.r * 0.45;
+            const z = pr.z + fx * u * pr.r - fz * u * u * pr.r * 0.45;
+            dec.add(DECAL.glow, x, z, 0.9 + pr.r * 0.14, 0.1, 0.55, 0.52, 0.6 * fade);
+            // white foam on the crest, tinted gold once evolved
+            dec.add(DECAL.glow, x + fx * 0.35, z + fz * 0.35, 0.45, pr.evolved ? 0.6 : 0.45, 0.6, 0.55, 0.55 * fade);
+            if (Math.random() < dt * 12) this.sparks.spawn(x, H(x, z) + 0.2, z, fx * 3, 1.4 + Math.random() * 1.8, fz * 3, 0.5, 0.34, 0.9, 1.9, 1.8, { drag: 1.2 });
+          }
           break;
         }
         case 'glaive': {

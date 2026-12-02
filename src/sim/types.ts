@@ -151,7 +151,7 @@ export interface Enemy {
   ll: number;
 }
 
-export type ProjKind = 'ember' | 'frost' | 'dart' | 'glaive';
+export type ProjKind = 'ember' | 'frost' | 'dart' | 'glaive' | 'wave';
 
 export interface Proj {
   id: number;

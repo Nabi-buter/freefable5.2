@@ -47,8 +47,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
 };
 
 // ---------------------------------------------------------------- weapons
-export type WeaponId = 'ember' | 'wisps' | 'nova' | 'arc' | 'starfall' | 'lance' | 'frost' | 'darts' | 'trail' | 'aura' | 'glaive' | 'sigil' | 'sprite' | 'totem' | 'well' | 'scythe';
-export const WEAPON_IDS: WeaponId[] = ['ember', 'wisps', 'nova', 'arc', 'starfall', 'lance', 'frost', 'darts', 'trail', 'aura', 'glaive', 'sigil', 'sprite', 'totem', 'well', 'scythe'];
+export type WeaponId = 'ember' | 'wisps' | 'nova' | 'arc' | 'starfall' | 'lance' | 'frost' | 'darts' | 'trail' | 'aura' | 'glaive' | 'sigil' | 'sprite' | 'totem' | 'well' | 'scythe' | 'surge';
+export const WEAPON_IDS: WeaponId[] = ['ember', 'wisps', 'nova', 'arc', 'starfall', 'lance', 'frost', 'darts', 'trail', 'aura', 'glaive', 'sigil', 'sprite', 'totem', 'well', 'scythe', 'surge'];
 
 export interface WStats {
   /** base damage per hit (or per tick) */
@@ -119,6 +119,19 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
       L(50, 1.0, 2, 0, 5.5, 0, 160),
       L(60, 0.95, 2, 0, 5.9, 0, 170),
       L(90, 0.85, 1, 0, 6.8, 0, 360), // Harvest Moon: a full circle; every kill hastens the signature ability
+    ],
+  },
+  // a widening wave that rolls through the horde and shoves it back
+  surge: {
+    id: 'surge', evo: 'swift', color: 0x4fe0d0,
+    levels: [
+      L(19, 2.4, 1, 99, 1.6, 0.9, 12),
+      L(23, 2.3, 1, 99, 1.7, 0.95, 12),
+      L(27, 2.2, 2, 99, 1.8, 1.0, 12.5),
+      L(33, 2.0, 2, 99, 1.9, 1.05, 12.5),
+      L(39, 1.85, 3, 99, 2.0, 1.1, 13),
+      L(46, 1.7, 3, 99, 2.2, 1.15, 13),
+      L(60, 1.5, 3, 99, 2.6, 1.25, 13.5), // Maelstrom: waves roll both ways, and the middle one leaves a whirlpool
     ],
   },
   // periodic radial blast

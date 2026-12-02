@@ -57,6 +57,33 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
         }
         break;
       }
+      case 'surge': {
+        w.t -= dt;
+        if (w.t <= 0) {
+          const target = input.autoAim ? sim.nearest(p.x, p.z, 16) : null;
+          if (input.autoAim && !target) {
+            w.t = 0.1;
+            break;
+          }
+          w.t += cd;
+          if (w.t < 0) w.t = 0;
+          const d = sim.aimDir(input);
+          const n = s.count + st.amount;
+          const base = Math.atan2(d.z, d.x);
+          const sp = s.speed * st.projSpeed;
+          for (let dir = 0; dir < (evo ? 2 : 1); dir++) {
+            for (let i = 0; i < n; i++) {
+              const a = base + dir * Math.PI + (i - (n - 1) / 2) * 0.5;
+              const pr = spawnProj(sim, 'wave', 'surge', p.x + Math.cos(a) * 0.8, p.z + Math.sin(a) * 0.8, Math.cos(a) * sp, Math.sin(a) * sp, s.dur * st.dur, s.area * Math.sqrt(st.area), s.dmg, 99, evo);
+              // phase 1 marks the middle wave: the evolved form leaves a whirlpool where it breaks
+              pr.phase = i === (n - 1) >> 1 ? 1 : 0;
+              pr.spin = pr.r;
+            }
+          }
+          sim.events.push({ t: 'shoot', w: 'surge', x: p.x, z: p.z });
+        }
+        break;
+      }
       case 'wisps': {
         const n = s.count + st.amount;
         const R = wispRadius(s.area * st.area, sim.time);
@@ -497,7 +524,18 @@ export function updateProjs(sim: Sim, dt: number) {
     pr.life -= dt;
     if (pr.life <= 0) {
       pr.alive = false;
+      if (pr.kind === 'wave' && pr.evolved && pr.phase === 1) {
+        sim.zones.push({ id: sim.id(), kind: 'tide', x: pr.x, z: pr.z, r: 3.2, t: 0, dur: 0.2, dmg: 0, tick: 0, hostile: false, weapon: null, evolved: false, dx: 1.5, dz: 0, len: 0, alive: true });
+      }
       continue;
+    }
+    if (pr.kind === 'wave') {
+      // the wave widens and slows as it rolls out (spin holds its starting width)
+      const age = pr.maxLife - pr.life;
+      pr.r = pr.spin * (1 + age * 1.3);
+      const f = Math.exp(-0.7 * dt);
+      pr.vx *= f;
+      pr.vz *= f;
     }
     if (pr.kind === 'dart') {
       // homing: accelerate up to full speed and steer toward the target
@@ -574,6 +612,11 @@ export function updateProjs(sim: Sim, dt: number) {
       } else if (pr.kind === 'dart') {
         sim.damageEnemy(e, pr.dmg, pr.weapon, 3, sx, sz);
         pr.target = null;
+      } else if (pr.kind === 'wave') {
+        // shove along the wave's travel, not just away from its centre
+        sim.damageEnemy(e, pr.dmg, pr.weapon, 14, e.x - pr.vx, e.z - pr.vz);
+        if (e.alive) sim.chill(e, 1.2);
+        continue;
       }
       pr.pierce--;
       if (pr.pierce < 0 || (pr.kind !== 'dart' && pr.pierce <= 0)) {

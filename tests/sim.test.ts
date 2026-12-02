@@ -258,6 +258,30 @@ describe('simulation', () => {
     expect(seen).toBe(true);
     expect(foes.some((e, k) => e.hp < hp0[k])).toBe(true);
   });
+  it('the tidal surge rolls through and shoves foes, and maelstrom leaves a whirlpool', () => {
+    const make = (level: number) => {
+      const sim = new Sim({ seed: 25, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+      sim.spawnBoost = 0;
+      sim.player.weapons = [{ id: 'surge', level, t: 0, a: 0, b: 0, dealt: 0 }];
+      sim.recalc();
+      const foes = [4, 6].map((d) => sim.spawnEnemy('husk', sim.player.x + d, sim.player.z, false, 1));
+      for (const e of foes) e.speed = 0;
+      const x0 = foes.map((e) => e.x);
+      let tide = false;
+      for (let i = 0; i < 90; i++) {
+        sim.player.hp = sim.player.st.maxHp;
+        sim.step(1 / 60, { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false });
+        sim.events.length = 0;
+        if (sim.zones.some((z) => z.kind === 'tide' && !z.hostile)) tide = true;
+      }
+      return { hit: foes.every((e) => e.hp < e.maxHp), pushed: foes.some((e, k) => e.x > x0[k] + 0.5), tide };
+    };
+    const one = make(1);
+    expect(one.hit).toBe(true);
+    expect(one.pushed).toBe(true);
+    expect(one.tide).toBe(false);
+    expect(make(7).tide).toBe(true);
+  });
   it('the scythe reaps what is in front, and harvest moon reaps all around', () => {
     const make = (level: number) => {
       const sim = new Sim({ seed: 20, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
