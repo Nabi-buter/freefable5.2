@@ -457,7 +457,7 @@ export const DIFFICULTIES: DifficultyDef[] = [
 ];
 
 // ---------------------------------------------------------------- weapon synergies: two weapons at level 3+ work together
-export type SynergyId = 'superconduct' | 'wildfire' | 'vigil' | 'judgement' | 'bladeorbit' | 'shatter' | 'implosion' | 'harvest';
+export type SynergyId = 'superconduct' | 'wildfire' | 'vigil' | 'judgement' | 'bladeorbit' | 'shatter' | 'implosion' | 'harvest' | 'icefloe';
 export const SYNERGIES: Record<SynergyId, { a: WeaponId; b: WeaponId; color: number }> = {
   superconduct: { a: 'frost', b: 'arc', color: 0x9fd8ff },
   wildfire: { a: 'ember', b: 'trail', color: 0xff7a30 },
@@ -467,6 +467,7 @@ export const SYNERGIES: Record<SynergyId, { a: WeaponId; b: WeaponId; color: num
   shatter: { a: 'lance', b: 'darts', color: 0xc8ff9a },
   implosion: { a: 'well', b: 'nova', color: 0x9a7aff },
   harvest: { a: 'scythe', b: 'aura', color: 0xffc47a },
+  icefloe: { a: 'surge', b: 'frost', color: 0x8fe8e0 },
 };
 export const SYNERGY_IDS = Object.keys(SYNERGIES) as SynergyId[];
 export const SYNERGY_LEVEL = 3;

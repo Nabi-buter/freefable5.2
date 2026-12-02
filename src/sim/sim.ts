@@ -285,6 +285,7 @@ export class Sim {
     if (s.has('shatter') && (w === 'lance' || w === 'darts') && (e.elite || e.boss)) m *= 1.45;
     if (s.has('implosion') && (w === 'well' || w === 'nova')) m *= 1.3;
     if (s.has('harvest') && (w === 'scythe' || w === 'aura')) m *= 1.3;
+    if (s.has('icefloe') && (w === 'surge' || w === 'frost')) m *= 1.3;
     return m;
   }
 
