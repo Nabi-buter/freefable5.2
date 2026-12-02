@@ -234,6 +234,8 @@ export class Sim {
       b.progress = 1;
     }
     this.stats.beacons = this.beacons.length;
+    // the Gauntlet opens on a herald with a half-built kit: frail lightbearers get a sturdier start
+    if (gauntlet) this.boons.hp += Math.max(10, 110 - this.char.hp);
     this.recalc();
     p.hp = p.st.maxHp;
     p.skillCd = 0;
