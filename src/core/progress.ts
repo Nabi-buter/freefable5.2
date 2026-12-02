@@ -36,6 +36,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'storm', reward: 250 },
   { id: 'trial', reward: 200 },
   { id: 'gauntlet', reward: 250 },
+  { id: 'harvest', reward: 150 },
+  { id: 'mantles', reward: 300 },
   { id: 'lore', reward: 300 },
   { id: 'skills12', reward: 250 },
   { id: 'gloom', reward: 200 },
@@ -200,6 +202,8 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('storm', fullWin && biome === 'stormcrag');
   ach('trial', win && !!sim.cfg.trial && sim.time < 180);
   ach('gauntlet', win && !!sim.cfg.gauntlet);
+  ach('harvest', p.weapons.some((w) => w.id === 'scythe' && w.level >= EVOLVED_LEVEL));
+  ach('mantles', Object.values(st.gauntletByChar ?? {}).filter((n) => (n ?? 0) > 0).length >= 3);
   ach('lore', save.lore.length >= 25);
   ach('evolve5', evolved >= 5);
   ach('relics10', p.relics.length >= 10);
