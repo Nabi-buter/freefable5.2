@@ -17,6 +17,8 @@ export class PlayerModel {
   readonly root = new THREE.Group();
   readonly lanternLight: THREE.PointLight;
   private tilt = new THREE.Group();
+  private swingT = 0;
+  private swingDir = 1;
   private body: THREE.Mesh;
   private head: THREE.Mesh;
   private armL: THREE.Mesh;
@@ -105,6 +107,16 @@ export class PlayerModel {
     this.armR.rotation.z = 0.95 + Math.sin(time * 1.7) * 0.04;
     this.armR.rotation.x = -0.25;
     this.head.rotation.y = Math.sin(time * 0.7) * 0.06;
+    // scythe stroke: a quick wind-back, a hard twist through, then settle
+    let twist = 0;
+    if (this.swingT > 0) {
+      this.swingT += dt;
+      const u = this.swingT / 0.34;
+      if (u >= 1) this.swingT = 0;
+      else twist = this.swingDir * (u < 0.3 ? -0.45 + (u / 0.3) * 1.25 : 0.8 * (1 - (u - 0.3) / 0.7) ** 2);
+      this.armL.rotation.x = 0.12 - Math.abs(twist) * 0.9;
+    }
+    this.tilt.rotation.y = twist;
     this.head.position.y = 1.36 + Math.sin(time * 2 + 1) * 0.008;
     // lantern hangs in front of the right hand with a lazy swing
     const lx = 0.5, lz = -0.52;
@@ -120,6 +132,12 @@ export class PlayerModel {
     const e = p.hurtT > 0 ? p.hurtT / 0.35 : 0;
     this.mat.emissive.setRGB(e * 0.9, e * 0.15, e * 0.1);
     this.lantern.getWorldPosition(this.lanternPos);
+  }
+
+  /** the body twists through a scythe stroke */
+  swing(dir: number) {
+    this.swingT = 0.001;
+    this.swingDir = dir;
   }
 
   /** idle pose for menus */

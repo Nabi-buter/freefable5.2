@@ -600,3 +600,131 @@ export class Overlay {
     this.clear();
   }
 }
+
+/**
+ * Lantern Scythe swings: a giant spectral scythe sweeps through the reaped arc while a crescent of light
+ * trails behind its blade, then both fade. A small pool, reused.
+ */
+interface Swing {
+  g: THREE.Group;
+  trail: THREE.Mesh;
+  blade: THREE.Mesh;
+  u: { uSpan: { value: number }; uProg: { value: number }; uFade: { value: number }; uDir: { value: number }; uCol: { value: THREE.Color } };
+  bmat: THREE.MeshBasicMaterial;
+  t: number;
+  dur: number;
+  a0: number;
+  span: number;
+  dir: number;
+  on: boolean;
+}
+
+export class ScytheSwings {
+  readonly group = new THREE.Group();
+  private pool: Swing[] = [];
+  private flip = 1;
+
+  constructor(n = 5) {
+    const ring = new THREE.RingGeometry(0.28, 1, 64, 1).rotateX(Math.PI / 2);
+    // handle along +x, crescent blade at its tip curling toward the direction of the sweep (+z)
+    const s = new THREE.Shape();
+    s.moveTo(0.12, -0.012);
+    s.lineTo(0.99, -0.06);
+    s.quadraticCurveTo(1.13, 0.42, 0.5, 0.74);
+    s.quadraticCurveTo(0.93, 0.38, 0.87, 0.016);
+    s.lineTo(0.12, 0.012);
+    s.closePath();
+    const bladeGeo = new THREE.ShapeGeometry(s, 10).rotateX(Math.PI / 2);
+    for (let i = 0; i < n; i++) {
+      const u = { uSpan: { value: 1 }, uProg: { value: 0 }, uFade: { value: 0 }, uDir: { value: 1 }, uCol: { value: new THREE.Color(1, 0.8, 0.5) } };
+      const tmat = new THREE.ShaderMaterial({
+        uniforms: u,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        vertexShader: /* glsl */ `
+          varying vec3 vP;
+          void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          uniform float uSpan, uProg, uFade, uDir; uniform vec3 uCol;
+          varying vec3 vP;
+          void main() {
+            float r = length(vP.xz);
+            float ph = atan(vP.z, vP.x);
+            if (ph < 0.0) ph += 6.2831853;
+            if (uDir < 0.0) ph = uSpan - ph;
+            float head = uProg * uSpan;
+            if (ph > head || ph > uSpan) discard;
+            float behind = (head - ph) / max(uSpan, 0.001);
+            float trail = exp(-behind * 6.0);
+            float body = smoothstep(0.45, 0.97, r);
+            body *= body * (1.0 - smoothstep(0.975, 1.0, r));
+            float edge = smoothstep(0.86, 0.975, r) * (1.0 - smoothstep(0.975, 1.0, r));
+            float a = (body * 0.2 + edge * 1.3) * (0.03 + trail * 1.3) * uFade;
+            gl_FragColor = vec4(uCol * a, 1.0);
+          }`,
+      });
+      const trail = new THREE.Mesh(ring, tmat);
+      trail.renderOrder = 7;
+      trail.frustumCulled = false;
+      const bmat = new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const blade = new THREE.Mesh(bladeGeo, bmat);
+      blade.renderOrder = 8;
+      blade.frustumCulled = false;
+      blade.position.y = 0.12;
+      const g = new THREE.Group();
+      g.add(trail, blade);
+      g.visible = false;
+      this.group.add(g);
+      this.pool.push({ g, trail, blade, u, bmat, t: 0, dur: 0.17, a0: 0, span: 1, dir: 1, on: false });
+    }
+  }
+
+  /** a swing centred on angle `a` (sim angle: atan2(z, x)) spanning `arcDeg`, reaching `r` */
+  spawn(x: number, y: number, z: number, a: number, r: number, arcDeg: number, evolved: boolean, col: [number, number, number]) {
+    let sw = this.pool.find((q) => !q.on);
+    if (!sw) sw = this.pool.reduce((m, q) => (q.t > m.t ? q : m), this.pool[0]);
+    const span = Math.min(Math.PI * 2, (arcDeg * Math.PI) / 180);
+    // alternate the direction of the stroke: forehand, backhand
+    this.flip = -this.flip;
+    sw.dir = this.flip;
+    sw.span = span;
+    sw.a0 = a - span / 2;
+    sw.t = 0;
+    sw.dur = span > 5 ? 0.24 : 0.17;
+    sw.on = true;
+    sw.g.visible = true;
+    sw.g.position.set(x, y, z);
+    sw.g.scale.set(r, 1, r);
+    sw.g.rotation.y = -sw.a0;
+    sw.u.uSpan.value = span;
+    sw.u.uDir.value = sw.dir;
+    const k = evolved ? 1.1 : 1;
+    sw.u.uCol.value.setRGB(col[0] * k, col[1] * k, col[2] * k);
+    sw.bmat.color.setRGB(Math.min(1, col[0] * 1.1 * k), Math.min(1, col[1] * 1.15 * k), Math.min(1, col[2] * 1.3 * k));
+    sw.blade.scale.z = sw.dir;
+  }
+
+  update(dt: number) {
+    for (const sw of this.pool) {
+      if (!sw.on) continue;
+      sw.t += dt;
+      const fadeT = 0.2;
+      if (sw.t >= sw.dur + fadeT) {
+        sw.on = false;
+        sw.g.visible = false;
+        continue;
+      }
+      // fast out of the wind-up, easing into the follow-through
+      const f = Math.min(1, sw.t / sw.dur);
+      const prog = 1 - (1 - f) * (1 - f);
+      const fade = sw.t < sw.dur ? 1 : 1 - (sw.t - sw.dur) / fadeT;
+      sw.u.uProg.value = prog;
+      sw.u.uFade.value = fade;
+      const head = sw.dir > 0 ? prog * sw.span : sw.span - prog * sw.span;
+      sw.blade.rotation.y = -head;
+      sw.bmat.opacity = 0.95 * fade * fade;
+    }
+  }
+}

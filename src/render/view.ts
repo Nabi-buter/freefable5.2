@@ -15,7 +15,7 @@ import { wispRadius, wstats } from '../sim/weapons';
 import { Environment, PALETTES, buildTerrain, type Palette } from './env';
 import { buildProps, type PropsResult } from './props';
 import { EnemyRenderer, KIND_COLOR, PlayerModel } from './actors';
-import { DECAL, Decals, Overlay, Particles, Ribbons } from './fx';
+import { DECAL, Decals, Overlay, Particles, Ribbons, ScytheSwings } from './fx';
 import { glowMat, makeWorldMat, shared } from './materials';
 import * as G from './geo';
 
@@ -212,6 +212,9 @@ export class GameView {
   private smoke: Particles;
   private decals: Decals;
   private ribbons: Ribbons;
+  private swings: ScytheSwings;
+  private swingDir = 1;
+  private lastSweepShake = 0;
   private rings: RingFx[] = [];
   private flashes: FlashLight[] = [];
   private siteLights: THREE.PointLight[] = [];
@@ -303,8 +306,9 @@ export class GameView {
     this.smoke = new Particles(1500, false);
     this.decals = new Decals(360);
     this.ribbons = new Ribbons(1400);
+    this.swings = new ScytheSwings();
     this.scene.add(this.worldGroup, this.fxGroup);
-    this.fxGroup.add(this.decals.mesh, this.smoke.points, this.sparks.points, this.ribbons.mesh);
+    this.fxGroup.add(this.decals.mesh, this.smoke.points, this.sparks.points, this.ribbons.mesh, this.swings.group);
 
     // projectile / pickup instancers (shared across runs)
     const oct = (sx: number, sy: number, sz: number) => new THREE.OctahedronGeometry(0.5, 0).scale(sx, sy, sz);
@@ -684,6 +688,12 @@ export class GameView {
         case 'sweep': {
           // a crescent of light along the reaped arc
           const y = H(ev.x, ev.z) + 0.9;
+          this.swings.spawn(ev.x, H(ev.x, ev.z) + 0.75, ev.z, ev.a, ev.r, ev.arc, ev.evolved, WCOL.scythe);
+          this.player?.swing(this.swingDir = -this.swingDir);
+          if (this.time - this.lastSweepShake > 0.25) {
+            this.lastSweepShake = this.time;
+            this.addShake(ev.evolved ? 0.09 : 0.06);
+          }
           const full = ev.arc >= 360;
           const span = (ev.arc * Math.PI) / 180;
           const n = Math.max(8, Math.round((full ? 26 : 14) / (1 + this.blastLoad / 14)));
@@ -695,7 +705,6 @@ export class GameView {
             const tx = -Math.sin(ang), tz = Math.cos(ang);
             this.sparks.spawn(ev.x + Math.cos(ang) * rr, y, ev.z + Math.sin(ang) * rr, tx * 5 + Math.cos(ang) * 2, 0.6, tz * 5 + Math.sin(ang) * 2, 0.24, 0.5, 1.0 * br, 0.72 * br, 0.38 * br, { drag: 3 });
           }
-          if (full) this.ring(ev.x, ev.z, ev.r * 0.4, ev.r, 0.28, 0.9, 0.65, 0.35);
           break;
         }
         case 'nova': {
@@ -1075,6 +1084,7 @@ export class GameView {
     this.sparks.update(dt);
     this.smoke.update(dt);
     this.ribbons.update(dt, this.camera.position);
+    this.swings.update(dt);
     for (const f of this.flashes) {
       if (f.t < f.dur) {
         f.t += dt;
