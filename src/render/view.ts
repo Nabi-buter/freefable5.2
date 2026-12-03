@@ -864,6 +864,8 @@ export class GameView {
               this.ring(ev.x, ev.z, 0.3, ev.r, 0.3, 0.9, 1.8, 2);
               break;
             case 'reap': {
+              this.swings.spawn(ev.x, H(ev.x, ev.z) + 0.75, ev.z, p.aim, ev.r, 360, true, WCOL.scythe);
+              this.player?.swing(this.swingDir = -this.swingDir);
               this.ring(ev.x, ev.z, 0.6, ev.r, 0.35, 1.6, 1.1, 0.5);
               for (let k = 0; k < 40; k++) {
                 const a = (k / 40) * TAU;
