@@ -435,6 +435,7 @@ export class UI {
           sv.last.offerings = paid.slice();
         }
         this.host.paidOfferings = paid;
+        if (paid.length) sv.stats.offerings = (sv.stats.offerings ?? 0) + paid.length;
         au.ui('select');
         this.host.save.save();
         this.host.startRun();

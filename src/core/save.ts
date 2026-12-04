@@ -59,6 +59,8 @@ export interface LifetimeStats {
   winsBySkill?: Partial<Record<SkillId, number>>;
   /** Gauntlet wins per lightbearer (unlocks the herald's mantle) */
   gauntletByChar?: Partial<Record<CharId, number>>;
+  /** offerings made before vigils, all time */
+  offerings?: number;
   bestEndlessTime: number;
   /** fastest Trial of the Eclipse, seconds (0 = none) */
   bestTrial?: number;

@@ -407,6 +407,17 @@ describe('simulation', () => {
     finishRun(save, real);
     expect(save.biomes).toContain('frostmere');
   });
+  it('offerings count toward the votary and blessed-vigil achievements', () => {
+    const save = defaultSave();
+    save.stats.offerings = 10;
+    const sim = new Sim({ seed: 15, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'insight'] });
+    (sim as unknown as { state: string }).state = 'victory';
+    sim.time = 900;
+    sim.stats.bossKilled = true;
+    finishRun(save, sim);
+    expect(save.achievements.offerer).toBeTruthy();
+    expect(save.achievements.blessed).toBeTruthy();
+  });
   it('the merchant appears once and sells for this run\'s cinders', () => {
     const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
