@@ -1832,8 +1832,8 @@ export class GameView {
     if (this.enemies) {
       for (const e of this.enemies.marked) {
         if (e.kind === 'eclipse') continue;
-        if (!ov.project(cam, e.x, this.height(e.x, e.z) + (e.kind === 'herald' ? 5.4 : 2.4 * e.scale + 0.4), e.z, o)) continue;
-        const w = e.kind === 'herald' ? 90 : 46, h = 5;
+        if (!ov.project(cam, e.x, this.height(e.x, e.z) + (e.kind === 'herald' ? 5.4 * e.scale : 2.4 * e.scale + 0.4), e.z, o)) continue;
+        const w = e.kind === 'herald' && !e.clone ? 90 : 46, h = 5;
         const f = clamp(e.hp / e.maxHp, 0, 1);
         ctx.fillStyle = 'rgba(8,6,16,0.75)';
         ctx.fillRect(o.x - w / 2 - 1, o.y - 1, w + 2, h + 2);
@@ -1904,7 +1904,7 @@ export class GameView {
       };
       for (const b of sim.beacons) if (!b.lit) arrow(b.x, b.z, b.progress > 0 ? '#ffc56b' : '#7fd4ff', '', false);
       if (sim.boss) arrow(sim.boss.x, sim.boss.z, '#ff5a3c', '', false);
-      for (const g of sim.bigs) if (g.alive && g.kind === 'herald') arrow(g.x, g.z, '#b86bff', '', false);
+      for (const g of sim.bigs) if (g.alive && g.kind === 'herald' && !g.clone) arrow(g.x, g.z, '#b86bff', '', false);
       for (const k of sim.pickups) if (k.alive && k.kind === 'chest') arrow(k.x, k.z, '#ffd24a', '', false);
       if (sim.bounty) {
         const be = sim.enemies.find((x) => x.id === sim.bounty!.id);

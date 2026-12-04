@@ -179,7 +179,7 @@ interface KindRender {
   cap: number;
 }
 
-const CAPS: Record<EnemyKind, number> = { shade: 460, skitter: 460, brute: 200, spitter: 200, wraith: 220, bomber: 220, husk: 200, rime: 160, worm: 160, sporecap: 180, thief: 40, stormling: 160, tidecaller: 140, shieldbearer: 120, mender: 60, herald: 4, eclipse: 2 };
+const CAPS: Record<EnemyKind, number> = { shade: 460, skitter: 460, brute: 200, spitter: 200, wraith: 220, bomber: 220, husk: 200, rime: 160, worm: 160, sporecap: 180, thief: 40, stormling: 160, tidecaller: 140, shieldbearer: 120, mender: 60, herald: 10, eclipse: 2 };
 /** colour of each kind's glow, used for death sparks */
 export const KIND_COLOR: Record<EnemyKind, [number, number, number]> = {
   shade: [1.0, 0.25, 0.5], skitter: [0.6, 1.0, 0.35], brute: [1.0, 0.55, 0.15], spitter: [0.65, 1.0, 0.25], wraith: [0.4, 0.95, 1.0],
@@ -194,6 +194,8 @@ const BOSS_TINT: Record<string, [number, number, number]> = {
   drowned: [0.45, 1.25, 1.2],
 };
 
+const GHOST = new THREE.Color(1.15, 0.6, 1.7);
+
 export class EnemyRenderer {
   readonly group = new THREE.Group();
   private kinds = {} as Record<EnemyKind, KindRender>;
@@ -204,6 +206,7 @@ export class EnemyRenderer {
   /** burrowed enemies near the camera: drawn as moving dust by the view */
   readonly buried: Enemy[] = [];
   /** enemies that just died: they sink and burn away over a fraction of a second */
+  private heraldTint = new THREE.Color(1, 1, 1);
   private corpses: { kind: EnemyKind; x: number; z: number; face: number; scale: number; t0: number }[] = [];
   private now = 0;
 
@@ -243,9 +246,10 @@ export class EnemyRenderer {
       this.group.add(mesh);
       this.kinds[kind] = { mesh, fx, phase, n: 0, cap };
       // the herald and the Eclipse take on the colour of the island they rule
-      const tint = BOSS_TINT[biome];
+      const tint = BOSS_TINT[biome] ?? (kind === 'herald' ? [1, 1, 1] : null);
       if (tint && (kind === 'herald' || kind === 'eclipse')) {
         const col = new THREE.Color(tint[0], tint[1], tint[2]);
+        if (kind === 'herald') this.heraldTint.copy(col);
         for (let i = 0; i < cap; i++) mesh.setColorAt(i, col);
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
@@ -396,10 +400,15 @@ export class EnemyRenderer {
         m[o + 12] = e.x; m[o + 13] = y; m[o + 14] = e.z; m[o + 15] = 1;
         const f = kr.fx.array as Float32Array;
         f[idx * 4] = e.boss ? e.flash * 0.22 : e.flash * 0.75;
-        f[idx * 4 + 1] = e.tele ? (e.kind === 'eclipse' ? 0.22 : e.kind === 'sporecap' ? 0.28 + 0.12 * Math.sin(time * 30) : 0.6 + 0.4 * Math.sin(time * 30)) : 0;
+        f[idx * 4 + 1] = e.clone && !e.tele ? 0.3 + 0.08 * Math.sin(time * 6 + e.seed * 9) : e.tele ? (e.kind === 'eclipse' ? 0.22 : e.kind === 'sporecap' ? 0.28 + 0.12 * Math.sin(time * 30) : 0.6 + 0.4 * Math.sin(time * 30)) : 0;
         f[idx * 4 + 2] = frozen ? 1 : e.chillT > 0 ? 0.45 : 0;
         f[idx * 4 + 3] = e.elite ? 1 : 0;
         (kr.phase.array as Float32Array)[idx] = tp;
+        if (e.kind === 'herald') {
+          // shadow copies are paler and violet next to the real herald
+          kr.mesh.setColorAt(idx, e.clone ? GHOST : this.heraldTint);
+          if (kr.mesh.instanceColor) kr.mesh.instanceColor.needsUpdate = true;
+        }
       }
     }
     // --- dissolving bodies

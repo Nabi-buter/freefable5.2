@@ -137,6 +137,8 @@ export interface Enemy {
   /** spawn-in animation timer (counts up to 1) */
   spawn: number;
   scale: number;
+  /** a herald's shadow copy: the id of the herald that cast it */
+  clone?: number;
   /** visual hint: 0 none, 1 winding up attack */
   tele: number;
   /** underground and untouchable (burrowing enemies) */

@@ -489,6 +489,30 @@ export function updateEnemies(sim: Sim, dt: number) {
             vx = nx * e.speed;
             vz = nz * e.speed;
             e.stT += dt;
+            if (e.clone) {
+              // a shadow copy: quicker, strikes where the bearer stands, and fades with its caster
+              const m = sim.bigs.find((b) => b.id === e.clone);
+              if (!m || !m.alive || e.t > 14) {
+                e.alive = false;
+                sim.events.push({ t: 'nova', x: e.x, z: e.z, r: 2.2, c: 0xb04aff });
+                break;
+              }
+              vx *= 1.3;
+              vz *= 1.3;
+              if (e.st > 0) {
+                vx = vz = 0;
+                e.tele = 1;
+                if (e.stT >= 0.6) {
+                  e.st = 0;
+                  e.stT = 0;
+                }
+              } else if (e.stT >= 2.3) {
+                e.st = 1;
+                e.stT = 0;
+                slam(sim, p.x, p.z, 3.0, 0.95, e.dmg * 0.8);
+              }
+              break;
+            }
             const hpf = e.hp / e.maxHp;
             if (e.st === 2) {
               // charge wind-up: the lane is already marked
@@ -530,6 +554,20 @@ export function updateEnemies(sim: Sim, dt: number) {
                   slam(sim, p.x + Math.cos(a) * 5, p.z + Math.sin(a) * 5, 1.6, 1.3, e.dmg * 1.1);
                 }
                 slam(sim, p.x, p.z, 3.2, 1.3, e.dmg * 1.2);
+              } else if (e.n % 6 === 3 && hpf < 0.5 && !sim.bigs.some((b) => b.alive && b.clone === e.id)) {
+                // shadow split: two copies step out of the herald and hunt the bearer on their own
+                const a0 = Math.atan2(p.z - e.z, p.x - e.x);
+                for (const s of [-1, 1]) {
+                  const a = a0 + s * 1.7;
+                  const c = sim.spawnEnemy('herald', e.x + Math.cos(a) * 4, e.z + Math.sin(a) * 4, false, 0.4);
+                  c.clone = e.id;
+                  c.scale = 0.72;
+                  c.r *= 0.72;
+                  c.hp = c.maxHp = e.maxHp * 0.06;
+                  c.dmg = e.dmg * 0.8;
+                  c.stT = s > 0 ? 1.1 : 0;
+                }
+                sim.events.push({ t: 'nova', x: e.x, z: e.z, r: 5, c: 0xb04aff });
               } else if (e.n % 5 === 0) {
                 // shadow lances: a rolling line of strikes from the herald toward the bearer (a fan of three when wounded)
                 const base = Math.atan2(p.z - e.z, p.x - e.x);

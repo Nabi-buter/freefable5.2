@@ -676,7 +676,7 @@ export class Sim {
     if (this.hasRelic('bloodember') && this.rng.next() < 0.07) this.heal(1, true);
     // Rite Ember: every kill feeds the signature ability
     if (p.skillCd > 0 && this.hasRelic('riteember')) p.skillCd = Math.max(0.01, p.skillCd - (e.elite || e.boss ? 1.5 : 0.05));
-    if (e.kind === 'herald') {
+    if (e.kind === 'herald' && !e.clone) {
       this.events.push({ t: 'bossDie', x: e.x, z: e.z, kind: e.kind });
       this.spawnPickup('chest', e.x, e.z, 1);
       for (let i = 0; i < 6; i++) this.spawnPickup('cinder', e.x + this.rng.range(-2, 2), e.z + this.rng.range(-2, 2), 3);
@@ -724,7 +724,7 @@ export class Sim {
       this.events.push({ t: 'announce', key: 'ann.herald', tone: 'warn' });
       return;
     }
-    for (const b of this.bigs) if (b.alive && b.kind === 'herald') return;
+    for (const b of this.bigs) if (b.alive && b.kind === 'herald' && !b.clone) return;
     // wave cleared
     g.wave++;
     this.heal(p.st.maxHp * 0.5);

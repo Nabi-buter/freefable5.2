@@ -1113,7 +1113,7 @@ export class UI {
     });
     let obj: string;
     let herald = false;
-    for (const g of sim.bigs) if (g.alive && g.kind === 'herald') herald = true;
+    for (const g of sim.bigs) if (g.alive && g.kind === 'herald' && !g.clone) herald = true;
     if (sim.stats.bossKilled) obj = t('obj.dawn');
     else if (sim.boss) obj = t('obj.boss');
     else if (sim.bossT >= 0) obj = t('obj.bosswait');
@@ -1129,7 +1129,7 @@ export class UI {
     this.set('obj', obj, (el, v) => (el.textContent = String(v)));
     // boss bar (final boss, or the herald while it lives)
     let bossE = sim.boss;
-    if (!bossE) for (const g of sim.bigs) if (g.alive && g.kind === 'herald') bossE = g;
+    if (!bossE) for (const g of sim.bigs) if (g.alive && g.kind === 'herald' && !g.clone) bossE = g;
     this.set('bossOn', bossE ? bossE.kind : '', (_, v) => {
       this.h.boss.classList.toggle('hidden', v === '');
       if (v) this.h.bossname.textContent = t('boss.' + v);

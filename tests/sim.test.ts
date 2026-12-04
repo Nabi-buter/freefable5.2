@@ -238,6 +238,32 @@ describe('simulation', () => {
     }
     expect(x0 - h.x).toBeGreaterThan(6);
   });
+  it('a badly hurt herald splits off two shadow copies that fade when it falls', () => {
+    const sim = new Sim({ seed: 23, char: 'warden', difficulty: 0, biome: 'ashwood', meta: {} });
+    const p = sim.player;
+    const h = sim.spawnEnemy('herald', p.x + 10, p.z, false, 1);
+    h.hp = h.maxHp * 0.4;
+    h.n = 2;
+    h.stT = 10;
+    const still = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    sim.step(1 / 60, still);
+    const clones = sim.bigs.filter((b) => b.alive && b.clone === h.id);
+    expect(clones.length).toBe(2);
+    expect(clones[0].maxHp).toBeLessThan(h.maxHp * 0.1);
+    // the copies strike on their own
+    sim.zones.length = 0;
+    for (let i = 0; i < 60 * 3; i++) {
+      p.hp = p.st.maxHp;
+      sim.step(1 / 60, still);
+    }
+    expect(sim.zones.some((z) => z.kind === 'slam' && z.hostile)).toBe(true);
+    // the caster falls: its shadows go with it, and it alone pays out the herald's chest
+    h.hp = 1;
+    sim.damageEnemy(h, 10, null, 0, p.x, p.z);
+    for (let i = 0; i < 3; i++) sim.step(1 / 60, still);
+    expect(sim.bigs.filter((b) => b.alive && b.clone === h.id).length).toBe(0);
+    expect(sim.pickups.filter((k) => k.kind === 'chest').length).toBe(1);
+  });
   it('offerings bought before the vigil take hold, but not in the Gauntlet', () => {
     const base = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const sim = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'tribute', 'ward', 'insight'] });
