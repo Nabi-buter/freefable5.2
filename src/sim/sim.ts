@@ -1,7 +1,7 @@
 import { RNG, clamp } from '../core/rng';
 import {
   CHARS, DIFFICULTIES, ENEMIES, META, PASSIVES, PASSIVE_IDS, RELIC_IDS, SKILLS, WEAPONS, WEAPON_IDS,
-  PACTS, PACT_IDS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type SynergyId, type PactId, type OfferingId, type SkillId, type CharDef, type CharId, type DifficultyDef, type EnemyKind, type MetaId, type PassiveId, type RelicId, type WeaponId,
+  CLOSE_WEAPONS, PACTS, PACT_IDS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type SynergyId, type PactId, type OfferingId, type SkillId, type CharDef, type CharId, type DifficultyDef, type EnemyKind, type MetaId, type PassiveId, type RelicId, type WeaponId,
 } from './defs';
 import { World, type BiomeId } from './worldgen';
 import type {
@@ -529,6 +529,8 @@ export class Sim {
     if (p.glowT > 0) d *= 1.3;
     // Ashen Heart: the lower the flame burns, the fiercer it bites
     if (this.hasRelic('ashenheart') && p.hp < p.st.maxHp * 0.4) d *= 1.4;
+    // Grave Edge: what fights up close cuts deeper
+    if (w && this.hasRelic('graveedge') && CLOSE_WEAPONS.includes(w)) d *= 1.35;
     if (e.markT > 0) d *= 1.6;
     // a shieldbearer turns aside what hits it from the front
     if (e.kind === 'shieldbearer' && (sx !== 0 || sz !== 0)) {
@@ -548,6 +550,9 @@ export class Sim {
   }
 
   /** apply final damage (no multipliers) */
+  /** the weapon behind the latest killing blow (read while the kill resolves) */
+  private lastHitW: WeaponId | null = null;
+
   applyDamage(e: Enemy, d: number, w: WeaponId | null, crit: boolean, kb = 0, sx = 0, sz = 0, silent = false): number {
     if (!e.alive) return 0;
     if (e.spawn < 0.35) d *= 0.5;
@@ -573,7 +578,11 @@ export class Sim {
     const kill = e.hp <= 0;
     if (!silent) this.events.push({ t: 'hit', x: e.x, z: e.z, dmg: d, crit, w, kill, big: e.boss || e.elite, blk: this.blockNext || undefined });
     this.blockNext = false;
-    if (kill) this.kill(e);
+    if (kill) {
+      this.lastHitW = w;
+      this.kill(e);
+      this.lastHitW = null;
+    }
     else if (w && this.hasRelic('stormheart')) {
       if (++this.hitCounter >= 14) {
         this.hitCounter = 0;
@@ -674,6 +683,7 @@ export class Sim {
       this.blasts.push({ x: e.x, z: e.z, r: 2.8, dmg: 14 + e.maxHp * 0.18, w: null, kb: 3, burn: 0, c: 0xff8a3c });
     }
     if (this.hasRelic('bloodember') && this.rng.next() < 0.07) this.heal(1, true);
+    if (this.hasRelic('graveedge') && this.lastHitW && CLOSE_WEAPONS.includes(this.lastHitW) && this.rng.next() < 0.25) this.heal(0.5, true);
     // Rite Ember: every kill feeds the signature ability
     if (p.skillCd > 0 && this.hasRelic('riteember')) p.skillCd = Math.max(0.01, p.skillCd - (e.elite || e.boss ? 1.5 : 0.05));
     if (e.kind === 'herald' && !e.clone) {

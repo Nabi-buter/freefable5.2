@@ -264,6 +264,23 @@ describe('simulation', () => {
     expect(sim.bigs.filter((b) => b.alive && b.clone === h.id).length).toBe(0);
     expect(sim.pickups.filter((k) => k.kind === 'chest').length).toBe(1);
   });
+  it('grave edge sharpens only the close weapons', () => {
+    const mk = (relic: boolean) => {
+      const sim = new Sim({ seed: 31, char: 'reaper', difficulty: 0, biome: 'ashwood', meta: {} });
+      if (relic) sim.player.relics.push('graveedge');
+      sim.recalc();
+      sim.player.st.crit = 0;
+      const e = sim.spawnEnemy('brute', sim.player.x + 2, sim.player.z, false, 1);
+      e.hp = e.maxHp = 1e6;
+      const a = sim.damageEnemy(e, 100, 'scythe', 0, 0, 0, true);
+      const b = sim.damageEnemy(e, 100, 'ember', 0, 0, 0, true);
+      return [a, b];
+    };
+    const [s0, e0] = mk(false);
+    const [s1, e1] = mk(true);
+    expect(s1 / s0).toBeCloseTo(1.35, 2);
+    expect(e1).toBeCloseTo(e0, 5);
+  });
   it('offerings bought before the vigil take hold, but not in the Gauntlet', () => {
     const base = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const sim = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'tribute', 'ward', 'insight'] });

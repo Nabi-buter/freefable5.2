@@ -56,6 +56,7 @@ const I: Record<string, string> = {
   afterimage: `<circle ${F} cx="15.500" cy="12" r="6" /><circle ${N} cx="10" cy="12" r="6" opacity=".7"/><circle ${N} cx="5.500" cy="12" r="4.500" opacity=".4"/>`,
   omenbell: `<path ${F} d="M12 3a6 6 0 0 1 6 6v4l2 3H4l2-3V9a6 6 0 0 1 6-6z"/><circle ${F} cx="12" cy="19" r="1.800"/>`,
   ashenheart: `<path ${F} d="M12 21 4 13a4.600 4.600 0 0 1 8-5 4.600 4.600 0 0 1 8 5z" opacity=".85"/><path ${N} d="M12 9l-1.500 3.500h3L12 17"/>`,
+  graveedge: `<path ${N} d="M5 21 13 7"/><path ${F} d="M13 7c-1-3 2-5 6-4-2 1-3 3-3 6-1-1-2-2-3-2z"/><path ${N} d="M8 15l3 2"/>`,
   tidecharm: `<path ${N} d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path ${N} d="M12 15a2 2 0 1 1 2-2"/>`,
   stormglass: `<path ${N} d="M8 3h8l-1 4v10l1 4H8l1-4V7z"/><path ${F} d="M12.800 8 10.500 12.500h2.400L11 17"/>`,
   snare: `<circle ${N} cx="12" cy="12" r="8.500"/><path ${N} d="M12 3.500v17M3.500 12h17M6 6l12 12M18 6 6 18" opacity=".7"/>`,

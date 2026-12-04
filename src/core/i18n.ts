@@ -619,6 +619,8 @@ const S: Record<string, Pair> = {
   'r.omenbell.d': ['징조가 더 자주 찾아오고 더 오래 머뭅니다.', 'Omens come more often and last longer.'],
   'r.ashenheart': ['잿빛 심장', 'Ashen Heart'],
   'r.ashenheart.d': ['체력이 40% 미만이면 모든 피해 +40%', 'All damage +40% while below 40% health.'],
+  'r.graveedge': ['묘지기의 날', 'Grave Edge'],
+  'r.graveedge.d': ['근접 무기(낫·오라·노바·도깨비불) 피해 +35%. 근접 무기로 처치하면 가끔 체력을 조금 회복합니다', 'Close weapons (scythe, aura, nova, wisps) deal +35% damage, and their kills sometimes mend you a little.'],
   'r.tidecharm': ['조류의 부적', 'Tidecharm'],
   'r.tidecharm.d': ['7초마다 근처에서 적이 가장 많이 모인 곳에 소용돌이를 열어 적을 끌어모으고 피해를 줍니다', 'Every 7 seconds, opens a whirlpool on the thickest knot of nearby foes, dragging them together and wearing them down.'],
   'r.stormglass': ['폭풍 유리병', 'Stormglass'],
