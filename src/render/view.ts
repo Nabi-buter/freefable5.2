@@ -707,6 +707,18 @@ export class GameView {
           }
           break;
         }
+        case 'auraTick': {
+          // a soft throb at the rim and a flick of heat on what it bit
+          const c = WCOL.aura;
+          const k = ev.evolved ? 1.2 : 0.9;
+          this.ring(ev.x, ev.z, ev.r * 0.82, ev.r * 1.04, 0.22, c[0] * k, c[1] * k, c[2] * k);
+          for (let i = 0; i < ev.hits.length; i += 2) {
+            const hx = ev.hits[i], hz = ev.hits[i + 1];
+            const hy = H(hx, hz) + 0.7;
+            for (let j = 0; j < 3; j++) this.sparks.spawn(hx, hy, hz, (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.22, 0.4, c[0] * 2, c[1] * 2, c[2] * 2, { drag: 3 });
+          }
+          break;
+        }
         case 'nova': {
           const col = new THREE.Color(ev.c);
           this.ring(ev.x, ev.z, 0.5, ev.r, 0.34, col.r * 1.8, col.g * 1.8, col.b * 1.8);

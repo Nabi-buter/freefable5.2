@@ -292,6 +292,8 @@ export type SimEvent =
   | { t: 'lightning'; pts: number[] }
   | { t: 'beam'; x: number; z: number; dx: number; dz: number; len: number; w: number }
   | { t: 'nova'; x: number; z: number; r: number; c: number }
+  /** the Ember Aura bit: where, how wide, and up to six of the foes it touched */
+  | { t: 'auraTick'; x: number; z: number; r: number; evolved: boolean; hits: number[] }
   | { t: 'sweep'; x: number; z: number; a: number; r: number; arc: number; evolved: boolean }
   | { t: 'pickup'; kind: PickupKind; v: number; x: number; z: number }
   | { t: 'levelup'; level: number }

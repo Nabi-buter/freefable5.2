@@ -455,6 +455,11 @@ export function updateWeapons(sim: Sim, dt: number, input: InputState) {
             if (evo) sim.chill(e, 0.8);
           }
           if (evo && list.length > 0) sim.heal(Math.min(1.2, list.length * 0.12), true);
+          if (list.length > 0) {
+            const hits: number[] = [];
+            for (let k = 0; k < list.length && k < 6; k++) hits.push(list[k].x, list[k].z);
+            sim.events.push({ t: 'auraTick', x: p.x, z: p.z, r: R, evolved: evo, hits });
+          }
         }
         break;
       }
