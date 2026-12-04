@@ -301,9 +301,6 @@ export class AudioEngine {
                 this.noise(0.3, { type: 'bandpass', freq: 800, to: 5200, vol: 0.07 });
               }
               break;
-            case 'scythe':
-              if (this.ok('s.scythe', 0.12)) this.noise(0.16, { type: 'bandpass', freq: 2600, to: 700, vol: 0.07 });
-              break;
             case 'nova':
               if (this.ok('s.nova', 0.1)) {
                 this.tone(130, 0.36, { to: 44, vol: 0.2 });
@@ -363,6 +360,15 @@ export class AudioEngine {
             const d = 0.8 + Math.random() * 0.5;
             this.noise(0.11, { freq: 1400 * d, to: 200, vol: 0.075 });
             this.tone(210 * d, 0.1, { to: 70, vol: 0.06 });
+          }
+          break;
+        case 'sweep':
+          // a scythe stroke: air rising then tearing past, with a little weight under it
+          if (this.ok('s.scythe', 0.1)) {
+            const d = 1 + (Math.random() - 0.5) * 0.1;
+            this.noise(0.09, { type: 'bandpass', freq: 800 * d, to: 3000 * d, vol: 0.05 });
+            this.noise(0.16, { type: 'bandpass', freq: 3000 * d, to: 650, vol: ev.evolved ? 0.09 : 0.075, delay: 0.07 });
+            this.tone(150 * d, 0.16, { type: 'triangle', to: 70, vol: 0.06, delay: 0.05 });
           }
           break;
         case 'explode':
