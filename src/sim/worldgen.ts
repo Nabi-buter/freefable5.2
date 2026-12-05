@@ -47,6 +47,8 @@ export interface BiomeDef {
   /** multipliers applied to every enemy spawned in this region */
   enemyHp: number;
   enemySpeed: number;
+  /** contact and projectile damage of ordinary foes (later regions bite harder) */
+  enemyDmg: number;
   /** spawn weight multipliers by enemy kind (missing = 1) */
   weights: Record<string, number>;
   /** environmental hazard that erupts near the player */
@@ -60,7 +62,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['rock', 5], ['stump', 2], ['shroom', 2], ['crystal', 1]],
     treeDensity: 0.68,
     hill: 1,
-    enemyHp: 1, enemySpeed: 1, weights: {}, hazard: 'none',
+    enemyHp: 1, enemySpeed: 1, enemyDmg: 1, weights: {}, hazard: 'none',
   },
   frostmere: {
     id: 'frostmere',
@@ -68,7 +70,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['rock', 4], ['ice', 4], ['crystal', 2]],
     treeDensity: 0.5,
     hill: 1.25,
-    enemyHp: 1.12, enemySpeed: 0.95, weights: { wraith: 1.6, brute: 1.4, bomber: 0.6 }, hazard: 'frost',
+    enemyHp: 1.12, enemySpeed: 0.95, enemyDmg: 1, weights: { wraith: 1.6, brute: 1.4, bomber: 0.6 }, hazard: 'frost',
   },
   emberwaste: {
     id: 'emberwaste',
@@ -76,7 +78,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['rock', 6], ['bone', 3], ['crystal', 2]],
     treeDensity: 0.4,
     hill: 0.8,
-    enemyHp: 0.95, enemySpeed: 1.06, weights: { bomber: 1.5, spitter: 1.2, husk: 1.2, skitter: 0.8 }, hazard: 'vent',
+    enemyHp: 1.08, enemySpeed: 1.06, enemyDmg: 1.08, weights: { bomber: 1.5, spitter: 1.2, husk: 1.2, skitter: 0.8 }, hazard: 'vent',
   },
   // a low, glowing fungal marsh: swarms and spitters, and spore blooms that linger
   // a wind-scoured highland under a permanent thunderhead
@@ -86,7 +88,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['rock', 7], ['pillar', 2], ['crystal', 2]],
     treeDensity: 0.32,
     hill: 1.55,
-    enemyHp: 1.2, enemySpeed: 1.04, weights: { wraith: 1.6, spitter: 1.4, bomber: 1.2, skitter: 0.8 }, hazard: 'storm',
+    enemyHp: 1.6, enemySpeed: 1.04, enemyDmg: 1.45, weights: { wraith: 1.6, spitter: 1.4, bomber: 1.2, skitter: 0.8 }, hazard: 'storm',
   },
   // flooded marble ruins: whirlpools well up and drag the horde together
   drowned: {
@@ -95,7 +97,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['pillar', 6], ['wall', 4], ['rock', 3], ['crystal', 2]],
     treeDensity: 0.3,
     hill: 0.9,
-    enemyHp: 1.22, enemySpeed: 1.05, weights: { wraith: 1.5, shade: 1.2, spitter: 1.3, brute: 0.8 }, hazard: 'tide',
+    enemyHp: 1.55, enemySpeed: 1.05, enemyDmg: 1.4, weights: { wraith: 1.5, shade: 1.2, spitter: 1.3, brute: 0.8 }, hazard: 'tide',
   },
   gloommire: {
     id: 'gloommire',
@@ -103,7 +105,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['shroom', 7], ['crystal', 2], ['stump', 2], ['rock', 2]],
     treeDensity: 0.46,
     hill: 0.7,
-    enemyHp: 1.35, enemySpeed: 1.07, weights: { skitter: 1.7, spitter: 1.5, husk: 1.3, wraith: 1.2, brute: 0.7 }, hazard: 'spore',
+    enemyHp: 1.45, enemySpeed: 1.07, enemyDmg: 1.15, weights: { skitter: 1.7, spitter: 1.5, husk: 1.3, wraith: 1.2, brute: 0.7 }, hazard: 'spore',
   },
 };
 
