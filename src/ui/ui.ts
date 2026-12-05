@@ -897,7 +897,7 @@ export class UI {
     const d = BIOME_DEFS[b];
     const k = d.enemyHp * d.enemyDmg * d.enemySpeed;
     const n = k <= 1.02 ? 1 : k <= 1.15 ? 2 : k <= 1.5 ? 3 : k <= 2 ? 4 : 5;
-    return `<div class="danger">${t('setup.danger')} <span>${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span></div>`;
+    return `<div class="danger">${t('setup.danger')} <span>${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>${d.cinder > 1 ? `<em>${icon('cinder', 12)}×${d.cinder.toFixed(2)}</em>` : ''}</div>`;
   }
 
   private buildHud() {

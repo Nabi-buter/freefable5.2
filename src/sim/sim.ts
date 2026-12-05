@@ -1337,6 +1337,6 @@ export class Sim {
   /** cinders earned so far (shown on results; banked into the save) */
   cinderTotal(): number {
     const base = this.stats.cinders + this.stats.kills / 50 + (this.stats.bossKilled ? 60 : 0) + this.stats.loops * 50;
-    return Math.round(base * this.diff.cinder * this.player.st.cinder * (this.cfg.trial ? 0.5 : this.cfg.gauntlet ? 0.7 : 1));
+    return Math.round(base * this.diff.cinder * this.world.biome.cinder * this.player.st.cinder * (this.cfg.trial ? 0.5 : this.cfg.gauntlet ? 0.7 : 1));
   }
 }

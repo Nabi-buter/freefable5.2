@@ -167,6 +167,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .detail.slim p { font-size: 0.93em; }
 .danger { margin-top: 0.45em; display: flex; align-items: center; gap: 0.5em; font-size: 0.78em; letter-spacing: 0.12em; color: var(--mute); }
 .danger span { display: inline-flex; gap: 0.25em; }
+.danger em { font-style: normal; display: inline-flex; align-items: center; gap: 0.2em; margin-left: 0.4em; color: var(--amber-hot); letter-spacing: 0.04em; }
 .danger i { width: 0.62em; height: 0.62em; border-radius: 50%; border: 1px solid rgba(255, 120, 90, 0.55); }
 .danger i.on { background: #ff6a4a; border-color: #ff6a4a; box-shadow: 0 0 0.4em rgba(255, 106, 74, 0.6); }
 .detail h2 { margin: 0; font-size: 1.5em; display: flex; align-items: center; gap: 0.5em; }
