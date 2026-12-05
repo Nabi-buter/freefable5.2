@@ -1881,10 +1881,13 @@ export class GameView {
       if ((this.kitT -= dt) <= 0) {
         this.kitT = 0.5;
         this.hudBoxes.length = 0;
-        for (const sel of ['#hud .tl', '#hud .minimap']) {
-          const r = document.querySelector(sel)?.getBoundingClientRect();
-          if (r && r.width > 0) this.hudBoxes.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+        // the top-centre column is mostly empty space, so only its visible pieces count
+        for (const el of document.querySelectorAll('#hud .tl, #hud .minimap, #hud .tc .timer, #hud .tc .beacons, #hud .tc .objective, #hud .tc .omen.on, #hud .tc .bossbar:not(.hidden)')) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0) this.hudBoxes.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
         }
+        // top to bottom, so an arrow pushed below one block can be pushed past the next
+        this.hudBoxes.sort((a, b) => a.t - b.t);
       }
       const placed: number[] = [];
       const arrow = (x: number, z: number, color: string, label: string, always: boolean, size = 1) => {
