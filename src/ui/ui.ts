@@ -1536,6 +1536,7 @@ export class UI {
           <div><div class="group-label">${t('result.weapons')}</div><div class="wbars">${bars}</div>
             <div class="statline" style="margin-top:0.9em"><span class="k">${t('result.dmg')}</span><span class="v">${fmtNum(sum.dmgDealt)}</span><span class="k">${t('result.combo')}</span><span class="v">×${fmtNum(sum.maxCombo)}</span>
               <span class="k">${t('setup.skill')}</span><span class="v">${icon(sum.skill, 15)} ${t('sk.' + sum.skill)}${sum.awakening ? ` · ${t('aw.' + sum.awakening)}` : ''}</span>
+              ${sum.killedBy ? `<span class="k">${t('result.killer')}</span><span class="v killer">${t(sum.killedBy.startsWith('hz.') ? sum.killedBy : 'e.' + sum.killedBy)}</span>` : ''}
               ${sum.synergies.length ? `<span class="k">${t('syn.title')}</span><span class="v">${sum.synergies.map((id) => t('syn.' + id)).join(', ')}</span>` : ''}</div></div>
           <div class="rewards"><div class="reward-big"><span>${t('result.cinders')}</span><b>${icon('cinder', 22)}<span data-count="${sum.cinders + sum.bonus + sum.dailyBonus}">0</span></b></div>${this.cinderPartsHtml(sum)}${unlocks.join('')}</div>
         </div>

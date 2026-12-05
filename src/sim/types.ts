@@ -188,6 +188,8 @@ export interface EProj {
   dmg: number;
   kind: number; // 0 spit, 1 boss orb, 2 fireball
   alive: boolean;
+  /** enemy kind that fired it */
+  src?: string;
 }
 
 export type ZoneKind = 'fire' | 'meteor' | 'slam' | 'crater' | 'charge' | 'vent' | 'frost' | 'sigil' | 'spore' | 'totem' | 'storm' | 'well' | 'tide';
@@ -220,6 +222,8 @@ export interface Zone {
   dmg: number;
   tick: number;
   hostile: boolean;
+  /** enemy kind that made a hostile zone (unset: island hazard) */
+  src?: string;
   weapon: WeaponId | null;
   evolved: boolean;
   /** charge telegraph: direction + length */

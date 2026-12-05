@@ -99,7 +99,7 @@ export function updateDirector(sim: Sim, dt: number) {
         const x = p.x + p.vx * 0.9 + Math.cos(a) * dd, z = p.z + p.vz * 0.9 + Math.sin(a) * dd;
         sim.zones.push({
           id: sim.id(), kind: hz, x, z, r: hz === 'vent' ? 3.6 : hz === 'spore' ? 4.0 : hz === 'storm' ? 3.2 : hz === 'tide' ? 4.2 : 4.4, t: 0, dur: (hz === 'storm' ? 1.2 : hz === 'tide' ? 1.6 : 1.5) + i * 0.25, dmg: hz === 'vent' ? 16 : hz === 'spore' ? 8 : hz === 'storm' ? 18 : hz === 'tide' ? 10 : 7,
-          tick: 0, hostile: true, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true,
+          tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true,
         });
       }
     }
@@ -193,13 +193,13 @@ function spawnElite(sim: Sim, I: number, near = 24): Enemy {
 function fireRing(sim: Sim, e: Enemy, n: number, speed: number, dmg: number, off: number, kind = 1) {
   for (let i = 0; i < n; i++) {
     const a = off + (i / n) * Math.PI * 2;
-    sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * speed, vz: Math.sin(a) * speed, life: 6, r: 0.42, dmg, kind, alive: true });
+    sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * speed, vz: Math.sin(a) * speed, life: 6, r: 0.42, dmg, kind, alive: true, src: sim.actor });
   }
   sim.events.push({ t: 'spit', x: e.x, z: e.z });
 }
 
 function slam(sim: Sim, x: number, z: number, r: number, delay: number, dmg: number) {
-  sim.zones.push({ id: sim.id(), kind: 'slam', x, z, r, t: 0, dur: delay, dmg, tick: 0, hostile: true, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
+  sim.zones.push({ id: sim.id(), kind: 'slam', x, z, r, t: 0, dur: delay, dmg, tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
 }
 
 export function updateEnemies(sim: Sim, dt: number) {
@@ -217,6 +217,7 @@ export function updateEnemies(sim: Sim, dt: number) {
     for (let i = 0; i < count; i++) {
       const e = list[i];
       if (!e.alive) continue;
+      sim.actor = e.kind;
       e.t += dt;
       if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 6);
       if (e.cdA > 0) e.cdA -= dt;
@@ -302,7 +303,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                 if (e.c1 <= 0) {
                   e.c1 = sim.rng.range(3.5, 4.5);
                   sim.events.push({ t: 'lightning', pts: [e.x, e.z, p.x, p.z] });
-                  if (dist < 7.5) sim.hurtPlayer(e.dmg, e.x, e.z);
+                  if (dist < 7.5) sim.hurtPlayer(e.dmg, e.x, e.z, e.kind);
                 }
               } else if (e.c1 < 0.8) e.c1 = 0.8;
             }
@@ -321,7 +322,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                   e.c1 = sim.rng.range(5, 6.5);
                   sim.zones.push({
                     id: sim.id(), kind: 'tide', x: p.x + p.vx * 0.5, z: p.z + p.vz * 0.5, r: 2.8, t: 0, dur: 1.1, dmg: e.dmg,
-                    tick: 0, hostile: true, weapon: null, evolved: false, dx: 2, dz: 0, len: 0, alive: true,
+                    tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: 2, dz: 0, len: 0, alive: true,
                   });
                 }
               } else if (e.c1 < 0.7) e.c1 = 0.7;
@@ -353,7 +354,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                 vz *= 0.35;
                 if (e.c1 <= 0) {
                   e.c1 = sim.rng.range(6, 8);
-                  sim.zones.push({ id: sim.id(), kind: 'spore', x: e.x, z: e.z, r: 2.9, t: 0, dur: 0.7, dmg: 7, tick: 0, hostile: true, weapon: null, evolved: false, dx: 3.2, dz: 0, len: 0, alive: true });
+                  sim.zones.push({ id: sim.id(), kind: 'spore', x: e.x, z: e.z, r: 2.9, t: 0, dur: 0.7, dmg: 7, tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: 3.2, dz: 0, len: 0, alive: true });
                   sim.events.push({ t: 'spit', x: e.x, z: e.z });
                 }
               } else if (e.c1 < 0.7) e.c1 = 0.7;
@@ -373,7 +374,7 @@ export function updateEnemies(sim: Sim, dt: number) {
             if (e.stT >= 2.7 && dist < 17) {
               e.stT = sim.rng.range(-0.3, 0.3);
               const sp = 9.5;
-              sim.eprojs.push({ id: sim.id(), x: e.x + nx * 0.6, z: e.z + nz * 0.6, vx: nx * sp, vz: nz * sp, life: 3.2, r: 0.38, dmg: e.dmg, kind: 0, alive: true });
+              sim.eprojs.push({ id: sim.id(), x: e.x + nx * 0.6, z: e.z + nz * 0.6, vx: nx * sp, vz: nz * sp, life: 3.2, r: 0.38, dmg: e.dmg, kind: 0, alive: true, src: sim.actor });
               sim.events.push({ t: 'spit', x: e.x, z: e.z });
             }
             break;
@@ -462,7 +463,7 @@ export function updateEnemies(sim: Sim, dt: number) {
               if (e.stT >= 0.6) {
                 const R = 3.4;
                 sim.events.push({ t: 'explode', x: e.x, z: e.z, r: R, c: 0xff4a6a, hostile: true });
-                if (dist < R + 0.4) sim.hurtPlayer(e.dmg, e.x, e.z);
+                if (dist < R + 0.4) sim.hurtPlayer(e.dmg, e.x, e.z, e.kind);
                 e.alive = false;
                 sim.events.push({ t: 'kill', x: e.x, z: e.z, kind: e.kind, elite: false, r: e.r, face: e.face, scale: 0 });
                 continue;
@@ -497,7 +498,7 @@ export function updateEnemies(sim: Sim, dt: number) {
               const shot = Math.floor(e.stT / 0.95);
               if (shot > e.c1 && shot <= 2 && dist < 18) {
                 e.c1 = shot;
-                sim.eprojs.push({ id: sim.id(), x: e.x + nx * 0.6, z: e.z + nz * 0.6, vx: nx * 9.2, vz: nz * 9.2, life: 2.6, r: 0.36, dmg: e.dmg * 0.7, kind: 2, alive: true });
+                sim.eprojs.push({ id: sim.id(), x: e.x + nx * 0.6, z: e.z + nz * 0.6, vx: nx * 9.2, vz: nz * 9.2, life: 2.6, r: 0.36, dmg: e.dmg * 0.7, kind: 2, alive: true, src: sim.actor });
                 sim.events.push({ t: 'spit', x: e.x, z: e.z });
               }
               if (e.stT >= 4.0) {
@@ -630,7 +631,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                   sim.zones.push({
                     id: sim.id(), kind: hz, x: p.x + Math.cos(a) * dd, z: p.z + Math.sin(a) * dd, r: hz === 'vent' ? 3.6 : hz === 'spore' ? 4.0 : hz === 'storm' ? 3.2 : hz === 'tide' ? 4.2 : 4.4,
                     t: 0, dur: 1.2 + k * 0.3, dmg: hz === 'vent' ? 16 : hz === 'spore' ? 8 : hz === 'storm' ? 18 : hz === 'tide' ? 10 : 7,
-                    tick: 0, hostile: true, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true,
+                    tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true,
                   });
                 }
               }
@@ -696,7 +697,7 @@ export function updateEnemies(sim: Sim, dt: number) {
       // contact damage
       const pd = tgt === p ? dist : Math.hypot(p.x - e.x, p.z - e.z);
       if (active && !e.buried && pd < e.r + 0.5 && !(e.def.ai === 'bomber')) {
-        if (sim.hurtPlayer(e.dmg, e.x, e.z) && !e.boss) {
+        if (sim.hurtPlayer(e.dmg, e.x, e.z, e.kind) && !e.boss) {
           e.kx -= nx * 5;
           e.kz -= nz * 5;
         }
@@ -777,7 +778,7 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
           e.kx = 0;
           e.kz = 0;
           const len = Math.min(34, dist + 12);
-          sim.zones.push({ id: sim.id(), kind: 'charge', x: e.x, z: e.z, r: e.r + 0.6, t: 0, dur: 0.9, dmg: 0, tick: 0, hostile: true, weapon: null, evolved: false, dx: nx, dz: nz, len, alive: true });
+          sim.zones.push({ id: sim.id(), kind: 'charge', x: e.x, z: e.z, r: e.r + 0.6, t: 0, dur: 0.9, dmg: 0, tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: nx, dz: nz, len, alive: true });
           e.face = Math.atan2(nz, nx);
           e.lx = nx;
           e.lz = nz;
@@ -834,7 +835,7 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
         const arms = phase === 2 ? 2 : 3;
         for (let k = 0; k < arms; k++) {
           const a = e.stT * 2.6 + (k / arms) * Math.PI * 2;
-          sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * 9, vz: Math.sin(a) * 9, life: 5, r: 0.4, dmg: e.dmg * 0.55, kind: 1, alive: true });
+          sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * 9, vz: Math.sin(a) * 9, life: 5, r: 0.4, dmg: e.dmg * 0.55, kind: 1, alive: true, src: sim.actor });
         }
       }
       if (e.stT > 3.4) {
@@ -876,7 +877,7 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
           const n = phase === 3 ? 9 : 7;
           for (let k = 0; k < n; k++) {
             const a = base + (k - (n - 1) / 2) * 0.16;
-            sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * 12, vz: Math.sin(a) * 12, life: 4, r: 0.42, dmg: e.dmg * 0.55, kind: 1, alive: true });
+            sim.eprojs.push({ id: sim.id(), x: e.x + Math.cos(a) * e.r, z: e.z + Math.sin(a) * e.r, vx: Math.cos(a) * 12, vz: Math.sin(a) * 12, life: 4, r: 0.42, dmg: e.dmg * 0.55, kind: 1, alive: true, src: sim.actor });
           }
         } else if (hz === 'storm') {
           // a ring of lightning closing on the bearer, then a strike on the spot
@@ -925,6 +926,6 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
 function bossHazard(sim: Sim, kind: 'vent' | 'frost' | 'spore' | 'storm' | 'tide', x: number, z: number, delay: number, dmg: number) {
   sim.zones.push({
     id: sim.id(), kind, x, z, r: kind === 'vent' || kind === 'storm' ? 3.2 : kind === 'spore' ? 3.4 : kind === 'tide' ? 3.6 : 3.8, t: 0, dur: delay, dmg,
-    tick: 0, hostile: true, weapon: null, evolved: false, dx: kind === 'spore' ? 3 : 0, dz: 0, len: 0, alive: true,
+    tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: kind === 'spore' ? 3 : 0, dz: 0, len: 0, alive: true,
   });
 }

@@ -176,6 +176,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .statline { display: grid; grid-template-columns: auto 1fr; gap: 0.35em 1em; align-items: center; margin-top: 0.3em; }
 .statline .k { color: var(--mute); font-size: 0.86em; }
 .statline .v { display: flex; align-items: center; gap: 0.5em; font-weight: 600; }
+.statline .v.killer { color: #ff8f80; }
 .meter { height: 0.5em; flex: 1; max-width: 12em; border-radius: 1em; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 1em; background: linear-gradient(90deg, var(--ember), var(--amber-hot)); }
 .foot { width: 100%; max-width: 72em; display: flex; gap: 0.8em; justify-content: space-between; padding: 1.1em 1.6em 1.6em; }

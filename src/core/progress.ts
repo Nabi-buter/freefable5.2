@@ -79,6 +79,8 @@ export interface RunSummary {
   dailyBonus: number;
   /** the parts `cinders` is made of */
   cinderParts: { picked: number; kills: number; boss: number; loops: number; mul: number };
+  /** what landed the final blow on a defeat: an enemy kind or `hz.<zone>` ('' on a win) */
+  killedBy: string;
 }
 
 /** Bank a finished (or abandoned) run into the save and report what changed. */
@@ -260,6 +262,6 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
     win, time: sim.time, level: p.level, kills: sim.stats.kills, beacons: sim.stats.beacons, maxCombo: sim.stats.maxCombo,
     dmgDealt: sim.stats.dmgDealt, cinders, bonus,
     weapons: p.weapons.map((w) => ({ id: w.id, level: w.level, dealt: w.dealt })).sort((a, b) => b.dealt - a.dealt),
-    unlockedChars, unlockedBiomes, unlockedDiff, achievements: got, newBest, endless, loops: sim.stats.loops, daily, dailyBonus, biome, seed: sim.cfg.seed, skill: sim.skill, awakening: sim.awakening, synergies: [...sim.synergies], cinderParts: sim.cinderParts(),
+    unlockedChars, unlockedBiomes, unlockedDiff, achievements: got, newBest, endless, loops: sim.stats.loops, daily, dailyBonus, biome, seed: sim.cfg.seed, skill: sim.skill, awakening: sim.awakening, synergies: [...sim.synergies], cinderParts: sim.cinderParts(), killedBy: win ? '' : sim.lastHurtBy,
   };
 }

@@ -560,6 +560,19 @@ describe('simulation', () => {
     // the usual elite chest plus two for the bounty
     expect(sim.pickups.filter((k) => k.kind === 'chest').length).toBe(chests + 3);
   });
+  it('remembers what hurt the player last, for the defeat screen', () => {
+    const sim = new Sim({ seed: 21, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
+    sim.dir.graceT = 99;
+    const p = sim.player;
+    sim.eprojs.push({ id: sim.id(), x: p.x, z: p.z, vx: 0, vz: 0, life: 1, r: 0.4, dmg: 5, kind: 0, alive: true, src: 'spitter' });
+    sim.step(1 / 60, input);
+    expect(sim.lastHurtBy).toBe('spitter');
+    p.iframe = 0;
+    const e = sim.spawnEnemy('brute', p.x + 0.3, p.z, false, 1);
+    for (let i = 0; i < 120 && sim.lastHurtBy !== 'brute'; i++) { p.iframe = 0; e.x = p.x + 0.3; e.z = p.z; sim.step(1 / 60, input); }
+    expect(sim.lastHurtBy).toBe('brute');
+  });
   it('runs every character', () => {
     for (const c of ['stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer'] as const) {
       const r = runBot(77, 1, c, 0.6, 90);

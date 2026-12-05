@@ -556,6 +556,10 @@ export class Sim {
   warders: Enemy[] = [];
   /** the weapon behind the latest killing blow (read while the kill resolves) */
   private lastHitW: WeaponId | null = null;
+  /** the enemy kind acting right now, so the shots and zones it creates remember who made them */
+  actor: string | undefined;
+  /** enemy kind or `hz.<zone>` that last hurt the player — shown on the defeat screen */
+  lastHurtBy = '';
 
   applyDamage(e: Enemy, d: number, w: WeaponId | null, crit: boolean, kb = 0, sx = 0, sz = 0, silent = false): number {
     if (!e.alive) return 0;
@@ -664,7 +668,7 @@ export class Sim {
     }
     if (e.affix === 3) {
       // volatile: leaves a delayed blast where it fell
-      this.zones.push({ id: this.id(), kind: 'slam', x: e.x, z: e.z, r: 5.2, t: 0, dur: 1.0, dmg: e.dmg * 1.2, tick: 0, hostile: true, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
+      this.zones.push({ id: this.id(), kind: 'slam', x: e.x, z: e.z, r: 5.2, t: 0, dur: 1.0, dmg: e.dmg * 1.2, tick: 0, hostile: true, src: e.kind, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
     } else if (e.affix === 4) {
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
@@ -672,7 +676,7 @@ export class Sim {
       }
     }
     if (e.kind === 'rime') {
-      this.zones.push({ id: this.id(), kind: 'frost', x: e.x, z: e.z, r: 3.8, t: 0, dur: 0.75, dmg: 5, tick: 0, hostile: true, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
+      this.zones.push({ id: this.id(), kind: 'frost', x: e.x, z: e.z, r: 3.8, t: 0, dur: 0.75, dmg: 5, tick: 0, hostile: true, src: e.kind, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
     }
     if (this.bounty && e.id === this.bounty.id) {
       this.bounty = null;
@@ -805,7 +809,7 @@ export class Sim {
     if (!quiet && got > 0.5) this.events.push({ t: 'heal', v: got });
   }
 
-  hurtPlayer(dmg: number, sx: number, sz: number): boolean {
+  hurtPlayer(dmg: number, sx: number, sz: number, src?: string): boolean {
     const p = this.player;
     if (!p.alive || p.iframe > 0 || this.state !== 'playing' || this.endT >= 0) return false;
     // past the 18 minute mark the night turns lethal, so no vigil can stall forever
@@ -818,6 +822,7 @@ export class Sim {
     p.iframe = 0.55;
     p.hurtT = 0.35;
     this.stats.dmgTaken += d;
+    if (src) this.lastHurtBy = src;
     this.events.push({ t: 'hurt', dmg: d, x: sx, z: sz });
     if (p.hp <= 0) {
       if (p.revives > 0) {
@@ -903,6 +908,7 @@ export class Sim {
     this.updatePlayer(dt, input);
     updateDirector(this, dt);
     updateEnemies(this, dt);
+    this.actor = undefined;
     if (this.endT < 0) updateWeapons(this, dt, input);
     updateProjs(this, dt);
     updateEProjs(this, dt);
