@@ -700,7 +700,7 @@ export class UI {
               <button class="pick row f ${trial ? 'sel' : ''} ${endlessOk ? '' : 'locked'}" style="--c:#ff7a3c" data-act="pick-mode" data-arg="trial"><span class="pic">${icon(endlessOk ? 'crown' : 'lock', 22)}</span><span class="nm">${t('mode.trial')}</span></button>
               <button class="pick row f ${gauntlet ? 'sel' : ''} ${endlessOk ? '' : 'locked'}" style="--c:#ff5e7a" data-act="pick-mode" data-arg="gauntlet"><span class="pic">${icon(endlessOk ? 'oathbrand' : 'lock', 22)}</span><span class="nm">${t('mode.gauntlet')}</span></button>
             </div></div>
-            <div class="panel detail slim"><p>${t(trial ? 'mode.trial.d' : gauntlet ? 'mode.gauntlet.d' : endless ? 'mode.endless.d' : 'mode.dawn.d')}</p>${(endless || trial || gauntlet) && !endlessOk ? lock('mode.endless.u') : ''}${trial && sv.stats.bestTrial ? `<p>${icon('clock', 16)} ${t('mode.trial.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestTrial)}</b></p>` : ''}${gauntlet && sv.stats.bestGauntlet ? `<p>${icon('clock', 16)} ${t('mode.gauntlet.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestGauntlet)}</b></p>` : ''}${endless && endlessOk && sv.stats.bestLoops > 0 ? `<p>${icon('trophy', 16)} ${t('rec.loops')}: <b style="color:var(--amber-hot)">${sv.stats.bestLoops}</b></p>` : ''}</div>
+            <div class="panel detail slim"><p>${t(trial ? 'mode.trial.d' : gauntlet ? 'mode.gauntlet.d' : endless ? 'mode.endless.d' : 'mode.dawn.d')}</p>${(endless || trial || gauntlet) && !endlessOk ? lock('mode.endless.u') : ''}${trial && sv.stats.bestTrial ? `<p>${icon('clock', 16)} ${t('mode.trial.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestTrial)}</b></p>` : ''}${gauntlet && sv.stats.bestGauntlet ? `<p>${icon('clock', 16)} ${t('mode.gauntlet.best')}: <b style="color:var(--amber-hot)">${fmtTime(sv.stats.bestGauntlet)}</b></p>` : ''}${endless && endlessOk && sv.stats.bestLoops > 0 ? `<p>${icon('trophy', 16)} ${t('rec.loops')}: <b style="color:var(--amber-hot)">${sv.stats.bestLoops}</b>${this.endlessHere(sv.last.biome)}</p>` : ''}</div>
             ${trial || gauntlet ? '' : `<div><div class="group-label">${t('setup.offer')} <span class="pact-mul">${sv.last.offerings.length}/${MAX_OFFERINGS}${sv.last.offerings.length ? ` · ${icon('cinder', 12)} −${fmtNum(sv.last.offerings.reduce((a, o) => a + OFFERINGS[o].cost, 0))}` : ''}</span></div>
               <div class="pacts offers">${OFFERING_IDS.map((id) => `<button class="pact offer f ${sv.last.offerings.includes(id) ? 'on' : ''}" style="--c:${hex(OFFERINGS[id].color)}" data-act="toggle-offer" data-arg="${id}" title="${t(`offer.${id}.d`)}"><b>${icon(OFFERINGS[id].icon, 14)}${t('offer.' + id)}<span class="oc">${icon('cinder', 11)}${OFFERINGS[id].cost}</span></b><small>${t(`offer.${id}.d`)}</small></button>`).join('')}</div>
             </div>`}
@@ -781,7 +781,7 @@ export class UI {
       <div class="set-sec">${t('rec.bychar')}</div>
       <div class="statlist">${CHAR_IDS.map((c) => row(`${icon(c, 14)} ${t('c.' + c)}`, sv.chars.includes(c) ? fmtNum(st.winsByChar[c] ?? 0) : '🔒')).join('')}</div>
       <div class="set-sec">${t('rec.bybiome')}</div>
-      <div class="statlist">${BIOMES.map((b) => row(`${icon(BIOME_ICON[b], 14)} ${t('b.' + b)}`, sv.biomes.includes(b) ? fmtNum(st.winsByBiome[b] ?? 0) : '🔒')).join('')}</div>`;
+      <div class="statlist">${BIOMES.map((b) => row(`${icon(BIOME_ICON[b], 14)} ${t('b.' + b)}`, sv.biomes.includes(b) ? fmtNum(st.winsByBiome[b] ?? 0) + (Array.isArray(st.endlessByBiome?.[b]) ? ` <small style="color:var(--violet)">· ${icon('reroll', 11)}${st.endlessByBiome![b]![0]}</small>` : '') : '🔒')).join('')}</div>`;
     } else {
       const item = (ic: string, color: string, name: string, desc: string, extra = '') => `<div class="mcard" style="--c:${color}"><span class="pic">${icon(ic, 22)}</span><div class="body"><div class="nm">${name}</div><div class="ds">${desc}</div>${extra}</div></div>`;
       const sec = (label: string) => `<div class="set-sec" style="grid-column:1/-1">${label}</div>`;
@@ -893,6 +893,13 @@ export class UI {
   }
 
   // ================================================================== HUD
+  /** this region's own endless record, shown beside the overall best */
+  private endlessHere(b: BiomeId): string {
+    const r = this.save.stats.endlessByBiome?.[b];
+    if (!Array.isArray(r) || r.length !== 2) return '';
+    return ` · ${t('b.' + b)} <b style="color:var(--amber-hot)">${r[0]}</b> <small>(${fmtTime(r[1])})</small>`;
+  }
+
   /** five pips of how hard a region's foes hit, from its hp × damage × speed */
   private dangerHtml(b: BiomeId): string {
     const d = BIOME_DEFS[b];

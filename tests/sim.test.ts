@@ -466,6 +466,22 @@ describe('simulation', () => {
     finishRun(save, real);
     expect(save.biomes).toContain('frostmere');
   });
+  it('endless records are kept per region as well as overall', () => {
+    const save = defaultSave();
+    const run = (biome: 'ashwood' | 'stormcrag', loops: number, time: number) => {
+      const sim = new Sim({ seed: 19, char: 'kindler', difficulty: 0, biome, meta: {}, endless: true });
+      sim.stats.loops = loops;
+      sim.time = time;
+      (sim as unknown as { state: string }).state = 'defeat';
+      finishRun(save, sim);
+    };
+    run('ashwood', 3, 2000);
+    run('stormcrag', 1, 900);
+    run('stormcrag', 0, 1500);
+    expect(save.stats.bestLoops).toBe(3);
+    expect(save.stats.endlessByBiome?.ashwood).toEqual([3, 2000]);
+    expect(save.stats.endlessByBiome?.stormcrag).toEqual([1, 900]);
+  });
   it('offerings count toward the votary and blessed-vigil achievements', () => {
     const save = defaultSave();
     save.stats.offerings = 10;

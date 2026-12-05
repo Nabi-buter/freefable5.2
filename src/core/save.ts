@@ -67,6 +67,8 @@ export interface LifetimeStats {
   /** fastest Trial of the Eclipse, seconds (0 = none) */
   bestTrial?: number;
   bestGauntlet?: number;
+  /** best endless run per region: [loops, seconds] — late regions bite harder, so each keeps its own record */
+  endlessByBiome?: Partial<Record<BiomeId, [number, number]>>;
 }
 
 export interface RunRecord {

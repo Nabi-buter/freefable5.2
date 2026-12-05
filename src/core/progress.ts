@@ -107,6 +107,11 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
       st.bestLoops = sim.stats.loops;
       st.bestEndlessTime = sim.time;
     }
+    const b = sim.cfg.biome;
+    const rec = (st.endlessByBiome ??= {});
+    const cur = rec[b];
+    const ok = Array.isArray(cur) && cur.length === 2;
+    if (!ok || sim.stats.loops > cur[0] || (sim.stats.loops === cur[0] && sim.time > cur[1])) rec[b] = [sim.stats.loops, Math.round(sim.time)];
   }
   let newBest = false;
   let unlockedDiff = -1;
