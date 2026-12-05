@@ -487,6 +487,8 @@ const S: Record<string, Pair> = {
   'how.10.d': ['출발 전에 재를 바쳐 이번 원정에만 쓰이는 혜택을 2개까지 고를 수 있습니다: 레벨 3 시작, 시작 유물, 부활 1회, 다시 뽑기. 시련·행렬·일일 도전에서는 쓸 수 없습니다.', 'Before setting out you may offer cinders for up to two boons that last this vigil only: a level 3 start, a starting relic, one revive, or extra rerolls. Not available in the Trial, the Gauntlet or the daily.'],
   'how.11.t': ['징조', 'Omens'],
   'how.11.d': ['몇 분마다 20초짜리 징조가 찾아옵니다. 불씨가 두 배가 되거나, 하늘이 적을 내리치거나, 적이 몰려오거나, 정예가 사냥하러 옵니다. 화면 위 칩에 남은 시간이 보이고, 모두 도감에서 볼 수 있습니다.', 'Every few minutes a 20-second omen falls on the night: embers double, the sky strikes your foes, a rush of shadows comes, or elites come hunting. A chip at the top shows the time left; all of them are listed in the codex.'],
+  'how.12.t': ['정예', 'Elites'],
+  'how.12.d': ['정예는 머리 위 체력바와 접두사로 특성을 드러냅니다(재빠른·폭발·수호 등). 쓰러뜨리면 상자와 재를 남기고, 화면 밖 가까운 정예는 접두사 색의 작은 화살표로 표시됩니다.', 'Elites carry a health bar with their trait written above it (swift, volatile, warding...). They drop a chest and cinders, and nearby elites off-screen get a small arrow in their trait colour.'],
   'how.4.t': ['일식', 'The Eclipse'],
   'how.4.d': ['다섯 봉화가 모두 타오르면 밤의 주인 일식이 나타납니다. 쓰러뜨리면 새벽이 옵니다. 봉화를 서두를수록 밤은 깊어지니, 준비된 만큼만 나아가세요.', 'When all five burn, the Eclipse arrives. Defeat it and dawn returns. Every beacon deepens the night, so advance only as fast as you are ready.'],
   'how.controls': ['조작', 'Controls'],
