@@ -169,7 +169,7 @@ class App implements UIHost {
     setTimeout(() => {
       const d = dailyInfo();
       const cfg = daily
-        ? { seed: d.seed, char: d.char, difficulty: 0, biome: d.biome, meta: this.save.data.meta, skill: d.skill, pacts: [d.pact] }
+        ? { seed: d.seed, char: d.char, difficulty: 0, biome: d.biome, meta: this.save.data.meta, skill: d.skill, pacts: [d.pact], daily: true }
         : { seed: last.seed ? Number(last.seed) >>> 0 : (Math.random() * 0xffffffff) >>> 0, char: last.char, difficulty: last.difficulty, biome: last.biome, meta: this.save.data.meta, endless: last.endless && this.save.data.stats.wins > 0, trial: last.trial && !last.endless && this.save.data.stats.wins > 0, gauntlet: last.gauntlet && !last.trial && !last.endless && this.save.data.stats.wins > 0, skill: last.skills[last.char], pacts: this.save.data.stats.wins > 0 ? last.pacts : [], offerings: this.paidOfferings, mastery: masteryOf(this.save.data.stats.winsByChar[last.char] ?? 0) };
       this.paidOfferings = [];
       this.sim = new Sim(cfg);

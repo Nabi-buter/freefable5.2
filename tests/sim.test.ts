@@ -477,6 +477,16 @@ describe('simulation', () => {
     expect(save.achievements.offerer).toBeTruthy();
     expect(save.achievements.blessed).toBeTruthy();
   });
+  it('the daily island softens late regions but keeps early ones as they are', () => {
+    const foe = (biome: 'stormcrag' | 'ashwood', daily: boolean) => {
+      const sim = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome, meta: {}, daily });
+      return sim.spawnEnemy('brute', sim.player.x + 10, sim.player.z, false, 1);
+    };
+    const full = foe('stormcrag', false), soft = foe('stormcrag', true);
+    expect(soft.maxHp).toBeLessThan(full.maxHp);
+    expect(soft.dmg).toBeLessThan(full.dmg);
+    expect(foe('ashwood', true).maxHp).toBeCloseTo(foe('ashwood', false).maxHp, 5);
+  });
   it('Lodestar draws every far ember in', () => {
     const sim = new Sim({ seed: 17, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const p = sim.player;

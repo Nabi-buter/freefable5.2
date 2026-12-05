@@ -31,6 +31,8 @@ export interface RunConfig {
   mastery?: number;
   /** Trial of the Eclipse: start built up with every beacon lit and race the boss */
   trial?: boolean;
+  /** the shared daily island: late regions keep their look and hazards but not their full bite */
+  daily?: boolean;
   /** Gauntlet: a modest build, three waves of heralds back to back, then the Eclipse */
   gauntlet?: boolean;
   /** one-run boons bought with banked cinders (ignored in Trial and Gauntlet) */
@@ -847,13 +849,13 @@ export class Sim {
     if (boss) hpMul = (1 + 0.08 * Math.max(10, this.time / 60)) * (kind === 'herald' ? 1 + 0.35 * (this.gauntlet ? 1.5 + this.gauntlet.wave : this.stats.beacons) : 1 + loops + 0.25 * loops * loops) * this.diff.hp;
     const biome = this.world.biome;
     // endless night: every cycle the horde gets tougher and faster, so no build can coast forever
-    if (!boss) hpMul *= biome.enemyHp * (1 + 0.1 * loops);
+    if (!boss) hpMul *= (this.cfg.daily ? Math.min(biome.enemyHp, 1.2) : biome.enemyHp) * (1 + 0.1 * loops);
     const loopSpeed = boss ? 1 : 1 + Math.min(0.3, 0.04 * loops);
     const scale = elite ? 1.45 : 1;
     const e: Enemy = {
       id: this.id(), kind, def, x, z, kx: 0, kz: 0,
       hp: def.hp * hpMul * (elite ? 9 : 1), maxHp: 0,
-      r: def.radius * scale, speed: def.speed * (elite ? 1.08 : 1) * (boss ? 1 : biome.enemySpeed) * loopSpeed * (this.pacts.has('haste') ? 1.15 : 1) * this.rng.range(0.94, 1.06), dmg: def.dmg * (elite ? 1.4 : 1) * (boss ? 1 : biome.enemyDmg),
+      r: def.radius * scale, speed: def.speed * (elite ? 1.08 : 1) * (boss ? 1 : biome.enemySpeed) * loopSpeed * (this.pacts.has('haste') ? 1.15 : 1) * this.rng.range(0.94, 1.06), dmg: def.dmg * (elite ? 1.4 : 1) * (boss ? 1 : this.cfg.daily ? Math.min(biome.enemyDmg, 1.1) : biome.enemyDmg),
       alive: true, elite, boss, flash: 0, burnT: 0, burnDps: 0, burnAcc: 0, chillT: 0, freezeT: 0, markT: 0,
       t: 0, st: 0, stT: 0, ax: 0, az: 0, n: 0, face: 0, cdA: 0, cdB: 0, cdC: 0, seed: this.rng.next(), spawn, scale, tele: 0, buried: false, affix: 0, phase: 1, c1: 0, lx: 0, lz: 0, ll: 0,
     };
