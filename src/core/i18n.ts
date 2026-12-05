@@ -288,7 +288,7 @@ const S: Record<string, Pair> = {
   'hud.bounty': ['현상수배', 'Bounty'],
   'ann.merchant': ['떠돌이 상인이 근처에 나타났다 — 미니맵의 금빛 표시', 'A wandering merchant is nearby — look for the gold mark on the minimap'],
   'merchant.title': ['떠돌이 상인', 'Wandering Merchant'],
-  'merchant.sub': ['이번 원정의 재로 하나를 살 수 있습니다 (보유 {0}). 쓴 재는 저장되지 않습니다.', 'Buy one thing with this vigil\'s cinders (you have {0}). Spent cinders are not banked.'],
+  'merchant.sub': ['이번 원정에서 주운 재로 하나를 살 수 있습니다 (주운 재 {0}). 쓴 만큼 정산될 재가 줄어듭니다.', 'Buy one thing with the cinders picked up this vigil ({0} picked up). What you spend is not banked.'],
   'merchant.poor': ['재가 부족합니다', 'Not enough cinders'],
   'ware.salve': ['등불 고약', 'Lantern Salve'],
   'ware.salve.d': ['체력을 모두 회복합니다.', 'Restore all health.'],
