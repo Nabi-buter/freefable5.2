@@ -59,6 +59,8 @@ const META_COLOR: Record<MetaId, string> = {
   m_hp: '#ff5d6c', m_might: '#ff9a4a', m_haste: '#ffe36b', m_speed: '#8affea', m_regen: '#7dff9b', m_armor: '#b9c4d6', m_magnet: '#6bd1ff', m_xp: '#c7a2ff',
   m_cinder: '#ffb347', m_luck: '#ffd24a', m_skill: '#ffa040', m_dash: '#7fd4ff', m_shrine: '#c6a2ff', m_kit: '#ffd24a', m_slayer: '#ff6b6b', m_beacon: '#ffb347', m_relic: '#e6c3ff', m_reroll: '#7fd4ff', m_banish: '#ff8a80', m_revive: '#ff7a3c',
 };
+/** elite trait colours (match the health-bar tags drawn by the view) */
+const AFFIX_HEX: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#ff6a5a', 4: '#ffe36b', 5: '#c8d2e6', 6: '#c6a2ff', 7: '#9fe8ff' };
 const ENEMY_COLOR: Record<string, string> = {
   shade: '#ff4d86', skitter: '#9dff5a', brute: '#ff8a2a', spitter: '#a6ff3a', wraith: '#6cf2ff', bomber: '#ff3a6a', husk: '#ffd24a', rime: '#8fe0ff', worm: '#ff7a2a', sporecap: '#9cff8a', thief: '#ffc04a', mender: '#7dff9a', tidecaller: '#4fe0d0', stormling: '#bfe0ff', shieldbearer: '#c8a060', herald: '#b04aff', eclipse: '#ff5a3c',
 };
@@ -791,6 +793,8 @@ export class UI {
         ${sec(t('shrine.title'))}${Object.keys(BOON_LOOK).map((id) => item(BOON_LOOK[id][0], BOON_LOOK[id][1], t('boon.' + id), t(`boon.${id}.d`))).join('')}
         ${sec(t('codex.lore') + ` · ${sv.lore.length}/${BIOMES.length * 5}`)}${BIOMES.map((b) => `<div class="mcard lore-card" style="--c:${BIOME_COLOR[b]};grid-column:1/-1"><span class="pic">${icon(BIOME_ICON[b], 22)}</span><div class="body"><div class="nm">${t('b.' + b)}</div>${[1, 2, 3, 4, 5].map((n) => `<div class="ds">${sv.lore.includes(`${b}.${n}`) ? t(`lore.${b}.${n}`) : '· · ·'}</div>`).join('')}</div></div>`).join('')}
         ${sec(t('codex.omens'))}${(['golden', 'deepdark', 'starfall', 'tailwind', 'stillness', 'hunt'] as const).map((id) => item({ golden: 'cinder', deepdark: 'skull', starfall: 'starfall', tailwind: 'swift', stillness: 'frost', hunt: 'huntersmark' }[id], { golden: '#ffd24a', deepdark: '#ff8aa0', starfall: '#ffe08a', tailwind: '#9dffcf', stillness: '#a8c8ff', hunt: '#ff9a5a' }[id], t(`omen.${id}.short`), t('omen.' + id))).join('')}
+        ${sec(t('codex.affix'))}${[1, 2, 3, 4, 5, 6, 7].map((n) => item('skull', AFFIX_HEX[n], t('affix.' + n), t(`affix.${n}.d`))).join('')}
+        ${sec(t('codex.offer'))}${OFFERING_IDS.map((id) => item(OFFERINGS[id].icon, hex(OFFERINGS[id].color), t('offer.' + id), t(`offer.${id}.d`), `<div class="reward">${icon('cinder', 12)}${OFFERINGS[id].cost}</div>`)).join('')}
         ${sec(t('syn.title'))}${SYNERGY_IDS.map((id) => item(SYNERGIES[id].a, hex(SYNERGIES[id].color), t('syn.' + id), t(`syn.${id}.d`))).join('')}
         ${sec(t('setup.skill'))}${CHAR_IDS.flatMap((id) => [CHARS[id].skill, CHARS[id].alt].map((sid) => { const sk = SKILLS[sid]; return item(sk.id, hex(sk.color), t('sk.' + sk.id), t(`sk.${sk.id}.d`), `<div class="reward" style="color:var(--mute)">${icon(id, 12)}${t('c.' + id)} · ${t('sk.cd', sk.cd)}</div>`); })).join('')}
         ${sec(t('hud.kills'))}${ENEMY_KINDS.map((id) => item('skull', ENEMY_COLOR[id], t('e.' + id), t(`e.${id}.d`), `<div class="reward" style="color:var(--mute)">${icon('heart', 12)}${ENEMIES[id].hp}</div>`)).join('')}
