@@ -1874,7 +1874,7 @@ export class GameView {
         }
       }
     }
-    if (this.mode === 'follow' && sim.pending.length === 0) {
+    if (this.mode === 'follow' && sim.pending.length === 0 && document.getElementById('modal')?.classList.contains('hidden') !== false) {
       // arrows toward unlit beacons / the boss / chests that are off-screen
       const p = sim.player;
       const m = 46;
