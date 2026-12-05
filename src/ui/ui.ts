@@ -14,7 +14,7 @@ import {
 } from '../sim/defs';
 import type { Sim } from '../sim/sim';
 import type { Choice, Pending } from '../sim/types';
-import { BEACON_COUNT, type BiomeId } from '../sim/worldgen';
+import { BEACON_COUNT, BIOMES as BIOME_DEFS, type BiomeId } from '../sim/worldgen';
 import { icon } from './icons';
 
 export interface UIHost {
@@ -691,7 +691,7 @@ export class UI {
           </div>
           <div class="setup-col">
             <div><div class="group-label">${t('setup.stage')}</div><div class="pick-grid six">${biomes}</div></div>
-            <div class="panel detail slim"><p>${t(`b.${sv.last.biome}.d`)}</p>${biomeOk ? '' : lock(`b.${sv.last.biome}.u`)}</div>
+            <div class="panel detail slim"><p>${t(`b.${sv.last.biome}.d`)}</p>${this.dangerHtml(sv.last.biome)}${biomeOk ? '' : lock(`b.${sv.last.biome}.u`)}</div>
             <div><div class="group-label">${t('setup.diff')}</div><div class="pick-grid three">${diffs}</div></div>
             <div class="panel detail slim"><p>${t(`d.${sv.last.difficulty}.d`)}</p>${diffOk ? (best ? `<p>${icon('clock', 16)} ${t('rec.best', t('d.' + sv.last.difficulty))}: <b style="color:var(--amber-hot)">${fmtTime(best)}</b></p>` : '') : lock(`d.${sv.last.difficulty}.u`)}</div>
             <div><div class="group-label">${t('setup.mode')}</div><div class="pick-grid two">
@@ -892,6 +892,14 @@ export class UI {
   }
 
   // ================================================================== HUD
+  /** five pips of how hard a region's foes hit, from its hp × damage × speed */
+  private dangerHtml(b: BiomeId): string {
+    const d = BIOME_DEFS[b];
+    const k = d.enemyHp * d.enemyDmg * d.enemySpeed;
+    const n = k <= 1.02 ? 1 : k <= 1.15 ? 2 : k <= 1.5 ? 3 : k <= 2 ? 4 : 5;
+    return `<div class="danger">${t('setup.danger')} <span>${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span></div>`;
+  }
+
   private buildHud() {
     this.hud.innerHTML = `
       <div class="xp"><i></i></div>

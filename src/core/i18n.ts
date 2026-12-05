@@ -466,6 +466,7 @@ const S: Record<string, Pair> = {
   'rec.loops': ['무한 밤 최고 순환', 'Most endless loops'],
   'rec.reward': ['보상', 'Reward'],
   // ------------------------------------------------------------ how to play
+  'setup.danger': ['위험도', 'Danger'],
   'how.title': ['플레이 방법', 'How to Play'],
   'how.1.t': ['밤의 섬', 'The Isle of Night'],
   'how.1.d': ['섬은 끝나지 않는 밤에 잠겼습니다. 당신은 마지막 등불지기. 그림자들은 등불의 빛을 노리고 끝없이 몰려옵니다.', 'The isle is drowned in endless night. You are the last lightbearer, and the shadows come for your lantern without end.'],
