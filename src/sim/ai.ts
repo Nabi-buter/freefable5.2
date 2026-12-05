@@ -581,6 +581,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                   c.stT = s > 0 ? 1.1 : 0;
                 }
                 sim.events.push({ t: 'nova', x: e.x, z: e.z, r: 5, c: 0xb04aff });
+                sim.events.push({ t: 'announce', key: 'ann.split', tone: 'warn' });
               } else if (e.n % 5 === 0) {
                 // shadow lances: a rolling line of strikes from the herald toward the bearer (a fan of three when wounded)
                 const base = Math.atan2(p.z - e.z, p.x - e.x);

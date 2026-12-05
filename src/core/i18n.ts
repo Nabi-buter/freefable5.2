@@ -58,6 +58,7 @@ const S: Record<string, Pair> = {
   'obj.dawn': ['새벽이 밝아온다', 'Dawn is breaking'],
   'ann.channel': ['점화 시작 — 원 안을 지켜라!', 'Kindling begun — hold the ring!'],
   'ann.herald': ['밤의 전령이 깨어났다!', 'A Herald of Night awakens!'],
+  'ann.split': ['전령이 그림자 분신을 내보냈다', 'The herald casts off two shadows'],
   'ann.gauntlet': ['한 무리를 물리쳤다 — 다음 전령이 다가온다', 'A wave falls — the next herald draws near'],
   'ann.eclipse': ['모든 봉화가 타오른다… 일식이 온다', 'All beacons burn… the Eclipse comes'],
   'ann.lit': ['봉화가 타오른다!', 'The beacon burns!'],
