@@ -518,6 +518,10 @@ body.aim canvas#game { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.
 @media (max-width: 560px) {
   .pick-grid { grid-template-columns: repeat(3, 1fr); }
   .pick-grid.two { grid-template-columns: repeat(2, 1fr); }
+  /* ten lightbearers / six regions: two rows so the names fit */
+  .pick-grid.ten { grid-template-columns: repeat(5, 1fr); gap: 0.4em; }
+  .pick-grid.ten .pick .nm { font-size: 0.82em; }
+  .pick-grid.six { grid-template-columns: repeat(3, 1fr); }
   .res-grid { grid-template-columns: repeat(2, 1fr); }
   .tl { width: 58vw; }
   /* portrait: the clock and objective move under the build icons so nothing overlaps */
