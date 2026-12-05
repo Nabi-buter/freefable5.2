@@ -573,6 +573,25 @@ describe('simulation', () => {
     for (let i = 0; i < 120 && sim.lastHurtBy !== 'brute'; i++) { p.iframe = 0; e.x = p.x + 0.3; e.z = p.z; sim.step(1 / 60, input); }
     expect(sim.lastHurtBy).toBe('brute');
   });
+  it('Ember Veil swallows one blow, then reforms', () => {
+    const sim = new Sim({ seed: 23, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
+    const p = sim.player;
+    p.relics.push('veil');
+    const hp = p.hp;
+    expect(sim.hurtPlayer(20, p.x, p.z, 'shade')).toBe(true);
+    expect(p.hp).toBe(hp);
+    expect(sim.events.some((e) => e.t === 'veil')).toBe(true);
+    p.iframe = 0;
+    sim.hurtPlayer(20, p.x, p.z, 'shade');
+    expect(p.hp).toBeLessThan(hp);
+    p.veilT = 0.01;
+    sim.step(1 / 30, input);
+    p.iframe = 0;
+    const hp2 = p.hp;
+    sim.hurtPlayer(20, p.x, p.z, 'shade');
+    expect(p.hp).toBe(hp2);
+  });
   it('runs every character', () => {
     for (const c of ['stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer'] as const) {
       const r = runBot(77, 1, c, 0.6, 90);

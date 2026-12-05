@@ -466,6 +466,10 @@ export class AudioEngine {
         case 'charge':
           if (this.ok('charge', 0.15)) this.noise(0.4, { type: 'bandpass', freq: 300, to: 1800, q: 2, vol: 0.09 });
           break;
+        case 'veil':
+          this.tone(1320, 0.4, { to: 660, type: 'triangle', vol: 0.06 });
+          this.noise(0.25, { freq: 3000, to: 900, vol: 0.06 });
+          break;
         case 'revive':
           this.chord([57, 62, 66, 69, 74, 78], 1.6, { type: 'triangle', vol: 0.12, strum: 0.05, rev: 0.8 });
           this.noise(0.9, { freq: 600, to: 4000, vol: 0.14 });

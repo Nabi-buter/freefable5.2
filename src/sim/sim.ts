@@ -191,7 +191,7 @@ export class Sim {
       x: 0, z: 2.5, vx: 0, vz: 0, facing: Math.PI / 2, aim: Math.PI / 2,
       hp: 1, level: 1, xp: 0, xpNext: this.xpNeed(1),
       iframe: 0, dashT: 0, dashCdT: 0, dashCharges: 1, slowT: 0, dashX: 0, dashZ: 1,
-      moving: false, hurtT: 0, revives: m('m_revive'), skillCd: 4, skillT: 0, skillAcc: 0, glowT: 0, skillX: 0, skillZ: 0,
+      moving: false, hurtT: 0, revives: m('m_revive'), skillCd: 4, skillT: 0, skillAcc: 0, glowT: 0, veilT: 0, skillX: 0, skillZ: 0,
       weapons: [], passives: [], relics: [],
       st: {} as Stats,
       rerolls: 1 + m('m_reroll') + ((cfg.mastery ?? 0) >= 3 ? 1 : 0), banishes: m('m_banish'), alive: true,
@@ -814,6 +814,14 @@ export class Sim {
     if (!p.alive || p.iframe > 0 || this.state !== 'playing' || this.endT >= 0) return false;
     // past the 18 minute mark the night turns lethal, so no vigil can stall forever
     // in Endless Night the enrage clock restarts with each cycle
+    if (p.veilT <= 0 && this.hasRelic('veil')) {
+      // Ember Veil: the blow breaks on the veil instead
+      p.veilT = 9;
+      p.iframe = 0.55;
+      this.events.push({ t: 'veil', x: p.x, z: p.z });
+      this.events.push({ t: 'nova', x: p.x, z: p.z, r: 2.4, c: 0xffe6a8 });
+      return true;
+    }
     const late = Math.max(0, (this.time - this.cycleStart) / 60 - 18);
     const I = this.intensity();
     const mult = (1 + 0.04 * I) * this.curve(0.6, 0.24) * (1 + late * 0.15) * this.diff.dmg * (this.skill === 'reflect' && p.skillT > 0 ? 0.5 : 1);

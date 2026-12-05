@@ -80,6 +80,8 @@ export interface Player {
   skillAcc: number;
   /** seconds of Afterglow (relic) left: bonus damage and speed after using the ability */
   glowT: number;
+  /** Ember Veil relic: seconds until the veil is back (0 = ready) */
+  veilT: number;
   /** anchor point of a placed ability (sanctuary, vortex, effigy) */
   skillX: number;
   skillZ: number;
@@ -316,6 +318,7 @@ export type SimEvent =
   | { t: 'mend'; x: number; z: number; r: number }
   | { t: 'charge'; x: number; z: number }
   | { t: 'revive'; x: number; z: number }
+  | { t: 'veil'; x: number; z: number }
   | { t: 'death'; x: number; z: number }
   | { t: 'victory' }
   | { t: 'loop'; n: number }

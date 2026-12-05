@@ -669,6 +669,8 @@ const S: Record<string, Pair> = {
   'r.riteember.d': ['적을 쓰러뜨릴 때마다 고유 능력 재사용 시간이 줄어듭니다. 정예는 크게 줄입니다.', 'Every kill shaves time off your signature ability. Elites shave much more.'],
   'r.afterglow': ['잔광', 'Afterglow'],
   'r.afterglow.d': ['고유 능력을 쓴 뒤 6초간 피해 +30%, 이동 속도 +18%', 'For 6s after using your signature ability: damage +30%, move speed +18%.'],
+  'r.veil': ['재의 장막', 'Ember Veil'],
+  'r.veil.d': ['받는 공격 하나를 막아 냅니다. 막은 뒤 9초가 지나면 다시 생깁니다.', 'Blocks one blow, then reforms 9 seconds later.'],
   'r.starmoss': ['별이끼', 'Starmoss'],
   'r.starmoss.d': ['체력 재생 +1.2, 회복 구슬 효과 증가', 'Health regen +1.2/s and stronger healing orbs.'],
   // ------------------------------------------------------------ characters

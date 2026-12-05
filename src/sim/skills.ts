@@ -293,6 +293,7 @@ export function updateSkill(sim: Sim, dt: number) {
     }
   }
   if (p.glowT > 0) p.glowT -= dt;
+  if (p.veilT > 0) p.veilT -= dt;
   if (p.skillT > 0) {
     p.skillT -= dt;
     const L = p.level, area = p.st.area * sim.awArea();
