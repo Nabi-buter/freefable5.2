@@ -1886,6 +1886,7 @@ export class GameView {
           if (r && r.width > 0) this.hudBoxes.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
         }
       }
+      const placed: number[] = [];
       const arrow = (x: number, z: number, color: string, label: string, always: boolean, size = 1) => {
         const vis = ov.project(cam, x, this.height(x, z) + 3, z, o);
         const on = vis && o.x > m && o.x < ov.w - m && o.y > m && o.y < ov.h - m;
@@ -1929,6 +1930,9 @@ export class GameView {
         ctx.restore();
         const dist = Math.round(Math.hypot(x - p.x, z - p.z));
         if (size < 1) return;
+        // bunched arrows share one label (the first drawn) instead of stacking unreadable text
+        for (let i = 0; i < placed.length; i += 2) if (Math.abs(placed[i] - ax) < 44 && Math.abs(placed[i + 1] - ay) < 22) return;
+        placed.push(ax, ay);
         ctx.font = '700 12px "Trebuchet MS", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
