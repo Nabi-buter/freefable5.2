@@ -281,6 +281,26 @@ describe('simulation', () => {
     expect(s1 / s0).toBeCloseTo(1.35, 2);
     expect(e1).toBeCloseTo(e0, 5);
   });
+  it('a warding elite halves the damage its pack takes until it falls', () => {
+    const sim = new Sim({ seed: 32, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    sim.player.st.crit = 0;
+    const p = sim.player;
+    const w = sim.spawnEnemy('brute', p.x + 10, p.z, true, 1);
+    w.affix = 7;
+    const near = sim.spawnEnemy('brute', p.x + 12, p.z, false, 1);
+    const far = sim.spawnEnemy('brute', p.x - 12, p.z, false, 1);
+    near.hp = near.maxHp = far.hp = far.maxHp = 1e6;
+    const still = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    sim.player.weapons.length = 0;
+    sim.step(1 / 60, still);
+    const a = sim.damageEnemy(near, 100, null, 0, 0, 0, true);
+    const b = sim.damageEnemy(far, 100, null, 0, 0, 0, true);
+    expect(a / b).toBeCloseTo(0.5, 2);
+    expect(sim.damageEnemy(w, 100, null, 0, 0, 0, true)).toBeCloseTo(b, 2);
+    w.alive = false;
+    sim.step(1 / 60, still);
+    expect(sim.damageEnemy(near, 100, null, 0, 0, 0, true)).toBeCloseTo(b, 2);
+  });
   it('offerings bought before the vigil take hold, but not in the Gauntlet', () => {
     const base = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const sim = new Sim({ seed: 30, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {}, offerings: ['kindle', 'tribute', 'ward', 'insight'] });

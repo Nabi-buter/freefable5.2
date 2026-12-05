@@ -143,7 +143,7 @@ export interface Enemy {
   tele: number;
   /** underground and untouchable (burrowing enemies) */
   buried: boolean;
-  /** elite affix: 0 none, 1 swift, 2 regenerating, 3 volatile, 4 splitting, 5 armoured */
+  /** elite affix: 0 none, 1 swift, 2 regenerating, 3 volatile, 4 splitting, 5 armoured, 6 phasing, 7 warding */
   affix: number;
   /** boss scratch: phase, move counter, locked charge direction + length */
   phase: number;
@@ -292,6 +292,7 @@ export type SimEvent =
   | { t: 'lightning'; pts: number[] }
   | { t: 'beam'; x: number; z: number; dx: number; dz: number; len: number; w: number }
   | { t: 'nova'; x: number; z: number; r: number; c: number }
+  | { t: 'ward'; x: number; z: number; r: number }
   /** the Ember Aura bit: where, how wide, and up to six of the foes it touched */
   | { t: 'auraTick'; x: number; z: number; r: number; evolved: boolean; hits: number[] }
   | { t: 'sweep'; x: number; z: number; a: number; r: number; arc: number; evolved: boolean }

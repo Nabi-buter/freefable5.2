@@ -172,7 +172,7 @@ const FinalShader = {
     }`,
 };
 
-const AFFIX_COLOR: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#ff6a5a', 4: '#ffe36b', 5: '#c8d2e6', 6: '#c6a2ff' };
+const AFFIX_COLOR: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#ff6a5a', 4: '#ffe36b', 5: '#c8d2e6', 6: '#c6a2ff', 7: '#9fe8ff' };
 
 const WCOL: Record<WeaponId, [number, number, number]> = {
   ember: [1.0, 0.5, 0.15], wisps: [0.4, 0.9, 1.0], nova: [1.0, 0.6, 0.2], arc: [0.6, 0.8, 1.0], starfall: [1.0, 0.85, 0.45], sigil: [0.78, 0.6, 1.0], sprite: [1.0, 0.9, 0.55], totem: [1.0, 0.7, 0.4], well: [0.6, 0.48, 1.0], scythe: [1.0, 0.78, 0.48],
@@ -705,6 +705,11 @@ export class GameView {
             const tx = -Math.sin(ang), tz = Math.cos(ang);
             this.sparks.spawn(ev.x + Math.cos(ang) * rr, y, ev.z + Math.sin(ang) * rr, tx * 5 + Math.cos(ang) * 2, 0.6, tz * 5 + Math.sin(ang) * 2, 0.24, 0.5, 1.0 * br, 0.72 * br, 0.38 * br, { drag: 3 });
           }
+          break;
+        }
+        case 'ward': {
+          // the warding shell: a slow, pale ring that keeps redrawing while the elite lives
+          this.ring(ev.x, ev.z, ev.r * 0.94, ev.r, 0.75, 0.35, 0.75, 0.95);
           break;
         }
         case 'auraTick': {

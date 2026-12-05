@@ -7,7 +7,7 @@ import { World, type BiomeId } from './worldgen';
 import type {
   AwakenId, Beacon, EProj, Enemy, InputState, Pending, Pickup, PickupKind, Player, Proj, RunStats, SimEvent, Sprite, Stats, WeaponInst, Zone,
 } from './types';
-import { updateEnemies, updateDirector, initDirector, type DirectorState } from './ai';
+import { updateEnemies, updateDirector, initDirector, WARD_R, type DirectorState } from './ai';
 import { updateWeapons, updateProjs, updateZones, updateEProjs } from './weapons';
 import { makeChestPending, makeLevelPending, makeMerchantPending, makeRelicPending, makeShrinePending } from './choices';
 import { castSkill, updateSkill } from './skills';
@@ -550,6 +550,8 @@ export class Sim {
   }
 
   /** apply final damage (no multipliers) */
+  /** warding elites alive this step (rebuilt by updateEnemies) */
+  warders: Enemy[] = [];
   /** the weapon behind the latest killing blow (read while the kill resolves) */
   private lastHitW: WeaponId | null = null;
 
@@ -557,6 +559,15 @@ export class Sim {
     if (!e.alive) return 0;
     if (e.spawn < 0.35) d *= 0.5;
     if (e.affix === 5) d *= 0.55;
+    // a warding elite shields the pack around it
+    if (!e.elite && !e.boss && this.warders.length) {
+      for (const w of this.warders) {
+        if (w.alive && (w.x - e.x) ** 2 + (w.z - e.z) ** 2 < WARD_R * WARD_R) {
+          d *= 0.5;
+          break;
+        }
+      }
+    }
     const eff = Math.min(d, Math.max(0, e.hp));
     e.hp -= d;
     e.flash = 1;

@@ -158,6 +158,9 @@ export function updateDirector(sim: Sim, dt: number) {
   }
 }
 
+/** reach of a warding elite's shell */
+export const WARD_R = 5;
+
 function spawnElite(sim: Sim, I: number, near = 24): Enemy {
   let kind = pickKind(sim, I);
   if (kind === 'skitter' || kind === 'bomber') kind = 'shade';
@@ -165,7 +168,7 @@ function spawnElite(sim: Sim, I: number, near = 24): Enemy {
   const el = sim.spawnEnemy(kind, pos.x, pos.z, true);
   // from the third minute on, elites arrive with a random affix
   if (I >= 3) {
-    el.affix = sim.rng.int(1, 6);
+    el.affix = sim.rng.int(1, 7);
     if (el.affix === 6) el.ll = 4;
     if (el.affix === 1) {
       el.speed *= 1.45;
@@ -190,6 +193,7 @@ function slam(sim: Sim, x: number, z: number, r: number, delay: number, dmg: num
 }
 
 export function updateEnemies(sim: Sim, dt: number) {
+  sim.warders.length = 0;
   const p = sim.player;
   const world = sim.world;
   const I = sim.intensity();
@@ -210,6 +214,15 @@ export function updateEnemies(sim: Sim, dt: number) {
       if (e.cdB > 0) e.cdB -= dt;
       if (e.spawn < 1) e.spawn = Math.min(1, e.spawn + dt * 1.9);
       if (e.affix === 2 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.022 * dt);
+      if (e.affix === 7) {
+        // warding: a shell of light over the pack around it (see Sim.damageEnemy)
+        sim.warders.push(e);
+        e.ll -= dt;
+        if (e.ll <= 0) {
+          e.ll = 0.7;
+          sim.events.push({ t: 'ward', x: e.x, z: e.z, r: WARD_R });
+        }
+      }
       // phasing elites step through the dark to cut you off (ll = timer)
       if (e.affix === 6 && e.spawn >= 1 && e.freezeT <= 0) {
         e.ll -= dt;
