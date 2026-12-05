@@ -802,7 +802,7 @@ const S: Record<string, Pair> = {
   'a.midnight.d': ['한밤 난이도 클리어', 'Reach dawn on Midnight'],
   'a.eclipse': ['일식을 삼킨 자', 'Eclipse Breaker'],
   'a.eclipse.d': ['일식 난이도 클리어', 'Reach dawn on Eclipse'],
-  'a.kills1': ['그림자 사냥꾼', 'Shadow Hunter'],
+  'a.kills1': ['천 개의 그림자', 'A Thousand Shadows'],
   'a.kills1.d': ['누적 1,000마리 처치', 'Slay 1,000 enemies in total'],
   'a.kills2': ['밤의 재앙', 'Bane of Night'],
   'a.kills2.d': ['누적 10,000마리 처치', 'Slay 10,000 enemies in total'],
