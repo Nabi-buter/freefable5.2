@@ -256,7 +256,7 @@ export class EnemyRenderer {
     }
   }
 
-  update(lists: Enemy[][], height: HeightFn, cx: number, cz: number, time: number) {
+  update(lists: Enemy[][], height: HeightFn, cx: number, cz: number, time: number, warders: Enemy[] = []) {
     for (const k of ENEMY_KINDS) this.kinds[k].n = 0;
     this.marked.length = 0;
     this.buried.length = 0;
@@ -401,7 +401,11 @@ export class EnemyRenderer {
         const f = kr.fx.array as Float32Array;
         f[idx * 4] = e.boss ? e.flash * 0.22 : e.flash * 0.75;
         f[idx * 4 + 1] = e.clone && !e.tele ? 0.3 + 0.08 * Math.sin(time * 6 + e.seed * 9) : e.tele ? (e.kind === 'eclipse' ? 0.22 : e.kind === 'sporecap' ? 0.28 + 0.12 * Math.sin(time * 30) : 0.6 + 0.4 * Math.sin(time * 30)) : 0;
-        f[idx * 4 + 2] = frozen ? 1 : e.chillT > 0 ? 0.45 : 0;
+        let shell = 0;
+        if (warders.length && !e.elite && !e.boss) {
+          for (const w of warders) if (w.alive && (w.x - e.x) ** 2 + (w.z - e.z) ** 2 < 25) shell = 0.22;
+        }
+        f[idx * 4 + 2] = frozen ? 1 : e.chillT > 0 ? 0.45 : shell;
         f[idx * 4 + 3] = e.elite ? 1 : 0;
         (kr.phase.array as Float32Array)[idx] = tp;
         if (e.kind === 'herald') {

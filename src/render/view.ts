@@ -1054,7 +1054,7 @@ export class GameView {
     if (sim && this.player && this.enemies) {
       const p = sim.player;
       this.player.update(p, dt, time, H(p.x, p.z));
-      this.enemies.update([sim.enemies, sim.bigs], H, p.x, p.z, time);
+      this.enemies.update([sim.enemies, sim.bigs], H, p.x, p.z, time, sim.warders);
       // lantern embers + dash trail
       if (p.alive && Math.random() < dt * 30) {
         const lp = this.player.lanternPos, a = this.player.accent;
