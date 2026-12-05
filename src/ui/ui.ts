@@ -1110,8 +1110,11 @@ export class UI {
       el.innerHTML = html;
     });
     this.set('relics', p.relics.join(','), (el) => {
-      el.innerHTML = p.relics.map((r) => `<span class="slot small relic" style="--c:${hex(RELIC_COLORS[r])}">${icon(r, 16)}</span>`).join('');
+      el.innerHTML = p.relics.map((r) => `<span class="slot small relic" data-r="${r}" style="--c:${hex(RELIC_COLORS[r])}">${icon(r, 16)}</span>`).join('');
+      delete this.cache.veil;
     });
+    // Ember Veil: the relic slot dims while the veil is reforming
+    if (p.relics.includes('veil')) this.set('veil', p.veilT > 0 ? 0 : 1, (el, v) => el.querySelector('[data-r="veil"]')?.classList.toggle('cool', v === 0));
     const pKey = p.passives.map((w) => w.id + w.level).join(',');
     this.set('passives', pKey, (el) => {
       let html = '';
