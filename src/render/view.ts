@@ -1103,6 +1103,7 @@ export class GameView {
     this.sparks.update(dt);
     this.smoke.update(dt);
     this.ribbons.update(dt, this.camera.position);
+    this.swings.dim = 0.55 + 0.45 * this.flashMul;
     this.swings.update(dt);
     for (const f of this.flashes) {
       if (f.t < f.dur) {

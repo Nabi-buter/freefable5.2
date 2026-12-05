@@ -623,6 +623,8 @@ export class ScytheSwings {
   readonly group = new THREE.Group();
   private pool: Swing[] = [];
   private flip = 1;
+  /** 1 = full glow; lower with the reduce-flash setting */
+  dim = 1;
 
   constructor(n = 5) {
     const ring = new THREE.RingGeometry(0.28, 1, 64, 1).rotateX(Math.PI / 2);
@@ -721,10 +723,10 @@ export class ScytheSwings {
       const prog = 1 - (1 - f) * (1 - f);
       const fade = sw.t < sw.dur ? 1 : 1 - (sw.t - sw.dur) / fadeT;
       sw.u.uProg.value = prog;
-      sw.u.uFade.value = fade;
+      sw.u.uFade.value = fade * this.dim;
       const head = sw.dir > 0 ? prog * sw.span : sw.span - prog * sw.span;
       sw.blade.rotation.y = -head;
-      sw.bmat.opacity = 0.95 * fade * fade;
+      sw.bmat.opacity = 0.95 * fade * fade * this.dim;
     }
   }
 }
