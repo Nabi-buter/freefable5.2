@@ -712,7 +712,7 @@ export class UI {
         </div>
         <div class="foot">
           <button class="btn ghost f" data-act="title">${t('common.back')}</button>
-          <button class="btn primary f" data-act="start" ${charOk && biomeOk && diffOk && (!endless || endlessOk) ? '' : 'disabled'}>${icon('ember', 22)}${t('common.start')}</button>
+          <button class="btn primary f" data-act="start" ${charOk && biomeOk && diffOk && (!endless || endlessOk) ? '' : 'disabled'}>${icon('ember', 22)}${t('common.start')}${!trial && !gauntlet && sv.last.offerings.length ? ` <span class="start-cost">${icon('cinder', 13)}−${fmtNum(sv.last.offerings.reduce((a, o) => a + OFFERINGS[o].cost, 0))}</span>` : ''}</button>
         </div>
       </div>`);
   }
