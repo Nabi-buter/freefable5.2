@@ -10,6 +10,7 @@ import type { BiomeId } from '../src/sim/worldgen';
 
 export interface BotResult {
   win: boolean;
+  wildKills: number;
   time: number;
   level: number;
   kills: number;
@@ -164,7 +165,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
   return {
     win: sim.state === 'victory',
     cinders: sim.cinderTotal(),
-    cinderParts: { picked: Math.round(sim.stats.cinders), kills: Math.round(sim.stats.kills / 30), mul: Math.round(sim.diff.cinder * sim.player.st.cinder * 100) / 100, elites: sim.stats.eliteKills },
+    cinderParts: { picked: Math.round(sim.stats.cinders), kills: Math.round(sim.stats.kills / 50), mul: Math.round(sim.diff.cinder * sim.player.st.cinder * 100) / 100, elites: sim.stats.eliteKills },
     time: sim.time,
     level: p.level,
     kills: sim.stats.kills,
@@ -176,6 +177,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     stepMs: (performance.now() - t0) / steps,
     maxEnemies,
     loops: sim.stats.loops,
+    wildKills: sim.stats.wildKills,
     wstats: p.weapons.map((w) => ({ id: w.id, dealt: w.dealt, owned: sim.time - (got[w.id] ?? 0), level: w.level })),
   };
 }
