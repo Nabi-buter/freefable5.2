@@ -410,7 +410,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 
 export const CHARS: Record<CharId, CharDef> = {
   kindler: { id: 'kindler', weapon: 'ember', hp: 108, speed: 7.2, armor: 0, might: 1, haste: 1, area: 1, xp: 1.1, dashCharges: 1, skill: 'flare', alt: 'pyre', cloak: 0x7a3524, accent: 0xffa040 },
-  stormcaller: { id: 'stormcaller', weapon: 'arc', hp: 94, speed: 7.9, armor: 1, might: 1, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'tempest', alt: 'blink', cloak: 0x2a3f7a, accent: 0x9fc4ff },
+  stormcaller: { id: 'stormcaller', weapon: 'arc', hp: 100, speed: 7.9, armor: 1, might: 1, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'tempest', alt: 'blink', cloak: 0x2a3f7a, accent: 0x9fc4ff },
   warden: { id: 'warden', weapon: 'wisps', hp: 150, speed: 6.8, armor: 3, might: 1, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'bulwark', alt: 'sanctuary', cloak: 0x2f5a44, accent: 0x7de8ff },
   frostweaver: { id: 'frostweaver', weapon: 'frost', hp: 90, speed: 7.2, armor: 0, might: 1, haste: 1, area: 1.18, xp: 1, dashCharges: 1, skill: 'deepfreeze', alt: 'vortex', cloak: 0x3b5d7c, accent: 0xbdf0ff },
   ashwalker: { id: 'ashwalker', weapon: 'trail', hp: 95, speed: 7.7, armor: 0, might: 1.1, haste: 1, area: 1, xp: 1, dashCharges: 2, skill: 'cinderstep', alt: 'effigy', cloak: 0x3a2d33, accent: 0xff5a2a },
@@ -418,7 +418,7 @@ export const CHARS: Record<CharId, CharDef> = {
   tinker: { id: 'tinker', weapon: 'totem', hp: 105, speed: 7.3, armor: 1, might: 1.05, haste: 1.12, area: 1, xp: 1, dashCharges: 1, skill: 'overclock', alt: 'barrage', cloak: 0x5a4030, accent: 0xffd070 },
   moonknight: { id: 'moonknight', weapon: 'glaive', hp: 125, speed: 7.2, armor: 2, might: 1.12, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reflect', alt: 'whirl', cloak: 0x34405e, accent: 0xd8e8ff },
   huntress: { id: 'huntress', weapon: 'darts', hp: 85, speed: 7.8, armor: 0, might: 1.05, haste: 1.05, area: 1, xp: 1, dashCharges: 2, skill: 'decoy', alt: 'mark', cloak: 0x2a1a3a, accent: 0xff6bd0 },
-  reaper: { id: 'reaper', weapon: 'scythe', hp: 125, speed: 7.4, armor: 2, might: 1.1, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reap', alt: 'crescent', cloak: 0x2a2a24, accent: 0xffc47a },
+  reaper: { id: 'reaper', weapon: 'scythe', hp: 125, speed: 7.4, armor: 2, might: 1.15, haste: 1, area: 1, xp: 1, dashCharges: 1, skill: 'reap', alt: 'crescent', cloak: 0x2a2a24, accent: 0xffc47a },
 };
 
 /** lightbearer mastery: wins needed for each star (1, 2, 3) */

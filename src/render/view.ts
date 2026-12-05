@@ -9,7 +9,7 @@ import { clamp, damp, lerp, TAU } from '../core/rng';
 import type { CharDef, WeaponId } from '../sim/defs';
 import { EVOLVED_LEVEL, WEAPONS } from '../sim/defs';
 import type { Sim } from '../sim/sim';
-import type { SimEvent } from '../sim/types';
+import type { Enemy, SimEvent } from '../sim/types';
 import { SEA_LEVEL, type World } from '../sim/worldgen';
 import { wispRadius, wstats } from '../sim/weapons';
 import { Environment, PALETTES, buildTerrain, type Palette } from './env';
@@ -1875,7 +1875,7 @@ export class GameView {
       // arrows toward unlit beacons / the boss / chests that are off-screen
       const p = sim.player;
       const m = 46;
-      const arrow = (x: number, z: number, color: string, label: string, always: boolean) => {
+      const arrow = (x: number, z: number, color: string, label: string, always: boolean, size = 1) => {
         const vis = ov.project(cam, x, this.height(x, z) + 3, z, o);
         const on = vis && o.x > m && o.x < ov.w - m && o.y > m && o.y < ov.h - m;
         if (on && !always) return;
@@ -1899,7 +1899,7 @@ export class GameView {
         ctx.save();
         ctx.translate(ax, ay);
         ctx.rotate(Math.atan2(dy, dx));
-        ctx.scale(pulse, pulse);
+        ctx.scale(pulse * size, pulse * size);
         ctx.beginPath();
         ctx.moveTo(15, 0);
         ctx.lineTo(-7, -10);
@@ -1912,6 +1912,7 @@ export class GameView {
         ctx.fill();
         ctx.restore();
         const dist = Math.round(Math.hypot(x - p.x, z - p.z));
+        if (size < 1) return;
         ctx.font = '700 12px "Trebuchet MS", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1927,6 +1928,18 @@ export class GameView {
       if (sim.bounty) {
         const be = sim.enemies.find((x) => x.id === sim.bounty!.id);
         if (be) arrow(be.x, be.z, '#ff4d3a', '☠', false);
+      }
+      // the two nearest elites within reach get small, unlabelled pointers in their affix colour
+      if (this.enemies) {
+        let a: Enemy | null = null, b: Enemy | null = null, da = 4900, db = 4900;
+        for (const e of this.enemies.marked) {
+          if (!e.alive || e.affix <= 0 || e.boss || sim.bounty?.id === e.id) continue;
+          const d = (e.x - p.x) ** 2 + (e.z - p.z) ** 2;
+          if (d < da) { b = a; db = da; a = e; da = d; }
+          else if (d < db) { b = e; db = d; }
+        }
+        if (a) arrow(a.x, a.z, AFFIX_COLOR[a.affix] ?? '#ffc23a', '', false, 0.62);
+        if (b) arrow(b.x, b.z, AFFIX_COLOR[b.affix] ?? '#ffc23a', '', false, 0.62);
       }
       if (sim.merchant && !sim.merchant.visited) arrow(sim.merchant.x, sim.merchant.z, '#ffd24a', '$', false);
     }
