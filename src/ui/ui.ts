@@ -1460,6 +1460,11 @@ export class UI {
       rows.push(`<h4>${t('pause.relics')}</h4>`);
       for (const r of p.relics) rows.push(`<div class="row"><span class="slot relic" style="--c:${hex(RELIC_COLORS[r])}">${icon(r, 22)}</span><div style="min-width:0"><div class="nm">${t('r.' + r)}</div><div class="ds">${t(`r.${r}.d`)}</div></div></div>`);
     }
+    const offers = sim.challenge ? [] : (sim.cfg.offerings ?? []);
+    if (offers.length) {
+      rows.push(`<h4>${t('codex.offer')}</h4>`);
+      for (const o of offers) rows.push(`<div class="row"><span class="slot relic" style="--c:${hex(OFFERINGS[o].color)}">${icon(OFFERINGS[o].icon, 22)}</span><div style="min-width:0"><div class="nm">${t('offer.' + o)}</div><div class="ds">${t(`offer.${o}.d`)}</div></div></div>`);
+    }
     return rows.join('');
   }
 
