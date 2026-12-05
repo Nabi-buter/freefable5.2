@@ -759,7 +759,7 @@ export class UI {
       body = hs.length === 0 ? `<p class="hist-empty">${t('rec.history.none')}</p>` : `<div class="history">${hs.map((r) => {
         const c = CHARS[r.char];
         const when = new Date(r.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + new Date(r.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-        const tags = [t('d.' + r.difficulty), r.endless ? `∞ ${r.loops}` : '', r.daily ? t('menu.daily') : '', r.pacts ? `${t('setup.pacts')} ${r.pacts}` : ''].filter(Boolean).join(' · ');
+        const tags = [t('d.' + r.difficulty), r.endless ? `∞ ${r.loops}` : '', r.daily ? t('menu.daily') : '', r.pacts ? `${t('setup.pacts')} ${r.pacts}` : '', !r.win && typeof r.by === 'string' && r.by ? `† ${this.killerName(r.by)}` : ''].filter(Boolean).join(' · ');
         const ws = r.weapons.map((w) => `<span class="slot small ${w.endsWith('*') ? 'evo' : ''}" style="--c:${hex(WEAPONS[w.replace('*', '') as keyof typeof WEAPONS].color)}">${icon(w.replace('*', ''), 16)}</span>`).join('');
         return `<div class="hrow ${r.win ? 'win' : 'loss'}">
           <span class="hres">${r.win ? icon('crown', 18) : icon('skull', 18)}</span>
@@ -1499,6 +1499,10 @@ export class UI {
   }
 
   /** one quiet line under the cinder total: what it was made of */
+  private killerName(by: string): string {
+    return t(by.startsWith('hz.') ? by : 'e.' + by);
+  }
+
   private cinderPartsHtml(sum: RunSummary): string {
     const c = sum.cinderParts;
     if (!c) return '';
@@ -1536,7 +1540,7 @@ export class UI {
           <div><div class="group-label">${t('result.weapons')}</div><div class="wbars">${bars}</div>
             <div class="statline" style="margin-top:0.9em"><span class="k">${t('result.dmg')}</span><span class="v">${fmtNum(sum.dmgDealt)}</span><span class="k">${t('result.combo')}</span><span class="v">×${fmtNum(sum.maxCombo)}</span>
               <span class="k">${t('setup.skill')}</span><span class="v">${icon(sum.skill, 15)} ${t('sk.' + sum.skill)}${sum.awakening ? ` · ${t('aw.' + sum.awakening)}` : ''}</span>
-              ${sum.killedBy ? `<span class="k">${t('result.killer')}</span><span class="v killer">${t(sum.killedBy.startsWith('hz.') ? sum.killedBy : 'e.' + sum.killedBy)}</span>` : ''}
+              ${sum.killedBy ? `<span class="k">${t('result.killer')}</span><span class="v killer">${this.killerName(sum.killedBy)}</span>` : ''}
               ${sum.synergies.length ? `<span class="k">${t('syn.title')}</span><span class="v">${sum.synergies.map((id) => t('syn.' + id)).join(', ')}</span>` : ''}</div></div>
           <div class="rewards"><div class="reward-big"><span>${t('result.cinders')}</span><b>${icon('cinder', 22)}<span data-count="${sum.cinders + sum.bonus + sum.dailyBonus}">0</span></b></div>${this.cinderPartsHtml(sum)}${unlocks.join('')}</div>
         </div>

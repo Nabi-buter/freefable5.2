@@ -88,6 +88,8 @@ export interface RunRecord {
   pacts: number;
   /** top weapons by damage */
   weapons: string[];
+  /** what landed the final blow on a loss (enemy kind or `hz.<zone>`) */
+  by?: string;
 }
 
 export interface SaveData {
