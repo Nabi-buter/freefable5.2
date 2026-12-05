@@ -848,6 +848,8 @@ const S: Record<string, Pair> = {
   'a.relics10.d': ['한 판에서 유물 10개 모으기', 'Hold ten relics in one run'],
   'a.offerer': ['봉헌자', 'Votary'],
   'a.offerer.d': ['봉헌 10번 하기', 'Make ten offerings'],
+  'a.wildfire': ['번지는 불길', 'Spreading Flame'],
+  'a.wildfire.d': ['한 원정에서 들불 징조 동안 적 300마리 쓰러뜨리기', 'Fell 300 foes under Wildfire omens in one run'],
   'a.blessed': ['축복받은 원정', 'Blessed Vigil'],
   'a.blessed.d': ['봉헌 2개를 바치고 새벽을 부르기', 'Bring the dawn with two offerings made'],
   'a.endless2': ['끝없는 밤의 등불', 'Lantern of the Endless Night'],

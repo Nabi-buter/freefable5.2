@@ -144,7 +144,7 @@ export class Sim {
   events: SimEvent[] = [];
   pending: Pending[] = [];
   blasts: Blast[] = [];
-  stats: RunStats = { kills: 0, eliteKills: 0, dmgDealt: 0, dmgTaken: 0, cinders: 0, beacons: 0, bossKilled: false, loops: 0, maxCombo: 0, healed: 0 };
+  stats: RunStats = { kills: 0, wildKills: 0, eliteKills: 0, dmgDealt: 0, dmgTaken: 0, cinders: 0, beacons: 0, bossKilled: false, loops: 0, maxCombo: 0, healed: 0 };
   boss: Enemy | null = null;
   dir: DirectorState;
   banished = new Set<string>();
@@ -640,6 +640,7 @@ export class Sim {
     if (!e.alive) return;
     e.alive = false;
     this.stats.kills++;
+    if (this.omen?.id === 'wildfire') this.stats.wildKills++;
     this.combo++;
     this.comboT = 2;
     if (this.combo > this.stats.maxCombo) this.stats.maxCombo = this.combo;

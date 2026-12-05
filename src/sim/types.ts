@@ -324,6 +324,8 @@ export type SimEvent =
 
 export interface RunStats {
   kills: number;
+  /** kills made while the Wildfire omen burns */
+  wildKills: number;
   eliteKills: number;
   dmgDealt: number;
   dmgTaken: number;

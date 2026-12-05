@@ -47,6 +47,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'relics10', reward: 150 },
   { id: 'offerer', reward: 100 },
   { id: 'blessed', reward: 80 },
+  { id: 'wildfire', reward: 60 },
 ];
 
 export interface RunSummary {
@@ -215,6 +216,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('evolve5', evolved >= 5);
   ach('relics10', p.relics.length >= 10);
   ach('offerer', (st.offerings ?? 0) >= 10);
+  ach('wildfire', sim.stats.wildKills >= 300);
   ach('blessed', fullWin && (sim.cfg.offerings?.length ?? 0) >= 2);
   ach('allbiomes', (['ashwood', 'frostmere', 'emberwaste', 'gloommire', 'stormcrag', 'drowned'] as BiomeId[]).every((b) => (st.winsByBiome[b] ?? 0) > 0));
   save.cinders += bonus;

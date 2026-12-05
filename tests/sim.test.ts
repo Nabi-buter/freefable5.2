@@ -477,6 +477,20 @@ describe('simulation', () => {
     expect(save.achievements.offerer).toBeTruthy();
     expect(save.achievements.blessed).toBeTruthy();
   });
+  it('kills under Wildfire are counted for the spreading-flame achievement', () => {
+    const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const e = sim.spawnEnemy('skitter', sim.player.x + 10, sim.player.z, false, 1);
+    sim.applyDamage(e, 1e6, null, false);
+    expect(sim.stats.wildKills).toBe(0);
+    sim.omen = { id: 'wildfire', t: 20, acc: 0 };
+    const f = sim.spawnEnemy('skitter', sim.player.x + 10, sim.player.z, false, 1);
+    sim.applyDamage(f, 1e6, null, false);
+    expect(sim.stats.wildKills).toBe(1);
+    const save = defaultSave();
+    sim.stats.wildKills = 300;
+    finishRun(save, sim);
+    expect(save.achievements.wildfire).toBeTruthy();
+  });
   it('the merchant appears once and sells for this run\'s cinders', () => {
     const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
