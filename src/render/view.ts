@@ -277,6 +277,9 @@ export class GameView {
   private ambientT = 0;
   /** main loop reads and clears this to apply hit-stop */
   hitStop = 0;
+  /** screen boxes of edge HUD blocks (refreshed twice a second) so arrows avoid them */
+  private hudBoxes: { l: number; r: number; t: number; b: number }[] = [];
+  private kitT = 0;
   private ray = new THREE.Raycaster();
   private v2 = new THREE.Vector2();
   private v3 = new THREE.Vector3();
@@ -1875,6 +1878,14 @@ export class GameView {
       // arrows toward unlit beacons / the boss / chests that are off-screen
       const p = sim.player;
       const m = 46;
+      if ((this.kitT -= dt) <= 0) {
+        this.kitT = 0.5;
+        this.hudBoxes.length = 0;
+        for (const sel of ['#hud .tl', '#hud .minimap']) {
+          const r = document.querySelector(sel)?.getBoundingClientRect();
+          if (r && r.width > 0) this.hudBoxes.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+        }
+      }
       const arrow = (x: number, z: number, color: string, label: string, always: boolean, size = 1) => {
         const vis = ov.project(cam, x, this.height(x, z) + 3, z, o);
         const on = vis && o.x > m && o.x < ov.w - m && o.y > m && o.y < ov.h - m;
@@ -1894,7 +1905,12 @@ export class GameView {
         const sx = (ov.w / 2 - m) / Math.max(0.001, Math.abs(dx));
         const sy = (dy < 0 ? ov.h / 2 - mt : ov.h / 2 - m) / Math.max(0.001, Math.abs(dy));
         const s = Math.min(sx, sy);
-        const ax = ov.w / 2 + dx * s, ay = ov.h / 2 + dy * s;
+        const ax = ov.w / 2 + dx * s;
+        let ay = ov.h / 2 + dy * s;
+        // slide past HUD blocks hugging the edges (build icons, minimap), away from the corner they sit in
+        for (const k of this.hudBoxes) {
+          if (ax > k.l - 18 && ax < k.r + 18 && ay > k.t - 16 && ay < k.b + 16) ay = (k.t + k.b) / 2 < ov.h / 2 ? k.b + 16 : k.t - 16;
+        }
         const pulse = 1 + Math.sin(this.time * 4) * 0.08;
         ctx.save();
         ctx.translate(ax, ay);
