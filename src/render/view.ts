@@ -249,6 +249,8 @@ export class GameView {
   private glowMul = 1;
   /** high-contrast colours for enemy attacks */
   assist = false;
+  /** settings: small pointers to the nearest off-screen elites */
+  eliteArrows = true;
   showDamage = true;
   /** supplied by the app so the renderer stays free of i18n */
   affixLabel: ((affix: number) => string) | null = null;
@@ -1953,7 +1955,7 @@ export class GameView {
         if (be) arrow(be.x, be.z, '#ff4d3a', '☠', false);
       }
       // the two nearest elites within reach get small, unlabelled pointers in their affix colour
-      if (this.enemies) {
+      if (this.enemies && this.eliteArrows) {
         let a: Enemy | null = null, b: Enemy | null = null, da = 4900, db = 4900;
         for (const e of this.enemies.marked) {
           if (!e.alive || e.affix <= 0 || e.boss || sim.bounty?.id === e.id) continue;

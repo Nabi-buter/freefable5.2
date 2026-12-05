@@ -22,6 +22,8 @@ export interface Settings {
   reduceFlash: boolean;
   /** high-contrast colours for enemy attacks */
   colorAssist: boolean;
+  /** small off-screen pointers to nearby elites */
+  eliteArrows: boolean;
   /** controller rumble and touch haptics */
   rumble: boolean;
   /** keyboard bindings (KeyboardEvent.code) */
@@ -127,7 +129,7 @@ export function defaultSave(): SaveData {
       runs: 0, wins: 0, kills: 0, eliteKills: 0, beacons: 0, time: 0, maxLevel: 0, maxCombo: 0, cindersEarned: 0, evolutions: 0,
       bestTime: [0, 0, 0], winsByChar: {}, winsByBiome: {}, cleared: 0, bestLoops: 0, bestEndlessTime: 0,
     },
-    settings: { lang: defaultLang(), quality: defaultQuality(), master: 0.8, music: 0.6, sfx: 0.8, shake: 1, damageNumbers: true, autoAim: false, zoom: 1, showFps: false, autoQuality: true, reduceFlash: false, colorAssist: false, rumble: true, keys: { ...DEFAULT_BINDS }, pad: { ...DEFAULT_PAD }, uiScale: 1, brightness: 1, glow: 1 },
+    settings: { lang: defaultLang(), quality: defaultQuality(), master: 0.8, music: 0.6, sfx: 0.8, shake: 1, damageNumbers: true, autoAim: false, zoom: 1, showFps: false, autoQuality: true, reduceFlash: false, colorAssist: false, eliteArrows: true, rumble: true, keys: { ...DEFAULT_BINDS }, pad: { ...DEFAULT_PAD }, uiScale: 1, brightness: 1, glow: 1 },
     last: { char: 'kindler', biome: 'ashwood', difficulty: 0, endless: false, skills: {}, pacts: [], skins: {}, seed: '', trial: false, gauntlet: false, offerings: [] },
     tutorial: false,
     daily: { date: '', done: false, best: 0, streak: 0 },
@@ -226,6 +228,7 @@ export class SaveStore {
     s.reduceFlash = !!s.reduceFlash;
     s.colorAssist = !!s.colorAssist;
     s.rumble = s.rumble !== false;
+    s.eliteArrows = s.eliteArrows !== false;
     const keys = { ...DEFAULT_BINDS };
     if (s.keys && typeof s.keys === 'object') {
       for (const a of BIND_ACTIONS) {

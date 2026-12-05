@@ -94,6 +94,7 @@ class App implements UIHost {
     this.view.showDamage = s.damageNumbers;
     this.view.flashMul = s.reduceFlash ? 0.25 : 1;
     this.view.assist = s.colorAssist;
+    this.view.eliteArrows = s.eliteArrows;
     this.input.binds = s.keys;
     this.input.pad = s.pad;
     this.input.rumbleOn = s.rumble;

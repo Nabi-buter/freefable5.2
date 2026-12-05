@@ -390,6 +390,7 @@ const S: Record<string, Pair> = {
   'set.sfx': ['효과음', 'Sound effects'],
   'set.shake': ['화면 흔들림', 'Screen shake'],
   'set.dmg': ['피해 수치 표시', 'Damage numbers'],
+  'set.elitearrows': ['화면 밖 정예 화살표', 'Off-screen elite arrows'],
   'set.aim': ['조준 방식', 'Aiming'],
   'set.aim.manual': ['수동 (마우스/스틱)', 'Manual (mouse/stick)'],
   'set.aim.auto': ['자동', 'Automatic'],

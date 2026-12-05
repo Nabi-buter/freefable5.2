@@ -828,6 +828,7 @@ export class UI {
           ${row(t('set.lang'), seg('lang', [['ko', '한국어'], ['en', 'English']], s.lang))}
           ${row(t('set.aim'), seg('autoAim', [['false', t('set.aim.manual')], ['true', t('set.aim.auto')]], String(s.autoAim)))}
           ${row(t('set.dmg'), seg('damageNumbers', onoff, String(s.damageNumbers)))}
+          ${row(t('set.elitearrows'), seg('eliteArrows', onoff, String(s.eliteArrows)))}
           ${row(t('set.shake'), range('shake', s.shake, 0, 1.5))}
           ${row(t('set.zoom'), range('zoom', s.zoom, 0.75, 1.3))}
           <div class="set-sec">${t('set.sec.access')}</div>
