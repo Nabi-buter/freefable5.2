@@ -485,6 +485,8 @@ const S: Record<string, Pair> = {
   'how.9.d': ['정예·상자·봉화·일식에서 재를 얻고, 원정이 끝나면 남은 재가 쌓입니다. 원정 중 떠돌이 상인에게 쓴 재는 쌓이지 않습니다. 쌓인 재로 등불을 영구히 강화하거나 잠긴 등불지기를 바로 해금하세요.', 'Elites, chests, beacons and the Eclipse give cinders; what is left when the vigil ends is banked. Cinders spent at the wandering merchant are not. Banked cinders buy permanent upgrades or unlock a lightbearer outright.'],
   'how.10.t': ['봉헌', 'Offerings'],
   'how.10.d': ['출발 전에 재를 바쳐 이번 원정에만 쓰이는 혜택을 2개까지 고를 수 있습니다: 레벨 3 시작, 시작 유물, 부활 1회, 다시 뽑기. 시련·행렬·일일 도전에서는 쓸 수 없습니다.', 'Before setting out you may offer cinders for up to two boons that last this vigil only: a level 3 start, a starting relic, one revive, or extra rerolls. Not available in the Trial, the Gauntlet or the daily.'],
+  'how.11.t': ['징조', 'Omens'],
+  'how.11.d': ['몇 분마다 20초짜리 징조가 찾아옵니다. 불씨가 두 배가 되거나, 하늘이 적을 내리치거나, 적이 몰려오거나, 정예가 사냥하러 옵니다. 화면 위 칩에 남은 시간이 보이고, 모두 도감에서 볼 수 있습니다.', 'Every few minutes a 20-second omen falls on the night: embers double, the sky strikes your foes, a rush of shadows comes, or elites come hunting. A chip at the top shows the time left; all of them are listed in the codex.'],
   'how.4.t': ['일식', 'The Eclipse'],
   'how.4.d': ['다섯 봉화가 모두 타오르면 밤의 주인 일식이 나타납니다. 쓰러뜨리면 새벽이 옵니다. 봉화를 서두를수록 밤은 깊어지니, 준비된 만큼만 나아가세요.', 'When all five burn, the Eclipse arrives. Defeat it and dawn returns. Every beacon deepens the night, so advance only as fast as you are ready.'],
   'how.controls': ['조작', 'Controls'],
