@@ -546,4 +546,6 @@ body.aim canvas#game { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.
 @media (max-height: 520px) and (min-width: 640px) and (orientation: landscape) {
   .res-cols { grid-template-columns: 1.2fr 1fr; }
   .build { grid-template-columns: 1fr 1fr; }
+  .pick-grid.ten { grid-template-columns: repeat(5, 1fr); gap: 0.4em; }
+  .pick-grid.ten .pick .nm { font-size: 0.8em; }
 }
