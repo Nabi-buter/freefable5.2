@@ -1498,6 +1498,21 @@ export class UI {
       </div>`);
   }
 
+  /** one quiet line under the cinder total: what it was made of */
+  private cinderPartsHtml(sum: RunSummary): string {
+    const c = sum.cinderParts;
+    if (!c) return '';
+    const bits: string[] = [];
+    if (c.picked > 0) bits.push(`${t('result.cp.picked')} ${fmtNum(Math.round(c.picked))}`);
+    if (c.kills >= 1) bits.push(`${t('result.cp.kills')} ${fmtNum(Math.round(c.kills))}`);
+    if (c.boss > 0) bits.push(`${t('result.cp.boss')} ${c.boss}`);
+    if (c.loops > 0) bits.push(`${t('result.cp.loops')} ${c.loops}`);
+    let s = bits.join(' + ');
+    if (Math.abs(c.mul - 1) > 0.005) s += ` × ${c.mul.toFixed(2)}`;
+    if (sum.bonus > 0) s += ` · ${t('result.cp.ach')} +${fmtNum(sum.bonus)}`;
+    return s ? `<div class="cparts">${s}</div>` : '';
+  }
+
   showResult(sum: RunSummary) {
     this.lastSummary = sum;
     const maxD = Math.max(1, ...sum.weapons.map((w) => w.dealt));
@@ -1522,7 +1537,7 @@ export class UI {
             <div class="statline" style="margin-top:0.9em"><span class="k">${t('result.dmg')}</span><span class="v">${fmtNum(sum.dmgDealt)}</span><span class="k">${t('result.combo')}</span><span class="v">×${fmtNum(sum.maxCombo)}</span>
               <span class="k">${t('setup.skill')}</span><span class="v">${icon(sum.skill, 15)} ${t('sk.' + sum.skill)}${sum.awakening ? ` · ${t('aw.' + sum.awakening)}` : ''}</span>
               ${sum.synergies.length ? `<span class="k">${t('syn.title')}</span><span class="v">${sum.synergies.map((id) => t('syn.' + id)).join(', ')}</span>` : ''}</div></div>
-          <div class="rewards"><div class="reward-big"><span>${t('result.cinders')}</span><b>${icon('cinder', 22)}<span data-count="${sum.cinders + sum.bonus + sum.dailyBonus}">0</span></b></div>${unlocks.join('')}</div>
+          <div class="rewards"><div class="reward-big"><span>${t('result.cinders')}</span><b>${icon('cinder', 22)}<span data-count="${sum.cinders + sum.bonus + sum.dailyBonus}">0</span></b></div>${this.cinderPartsHtml(sum)}${unlocks.join('')}</div>
         </div>
         <div class="pause-actions"><button class="btn primary f" data-act="retry">${icon('reroll', 18)}${t('result.retry')}</button><button class="btn f" data-act="menu">${t('result.menu')}</button></div>
       </div>`, sum.win ? 'clear' : '');
