@@ -149,6 +149,7 @@ export function updateDirector(sim: Sim, dt: number) {
       const ids: OmenId[] = sim.time > 360 ? ['golden', 'deepdark', 'starfall', 'tailwind', 'stillness'] : ['golden', 'starfall', 'tailwind'];
       // the Hunter's Moon only once the build can answer it
       if (sim.time > 540 && sim.stats.beacons >= 2) ids.push('hunt');
+      if (sim.time > 240) ids.push('wildfire');
       const id = ids[Math.floor(sim.rng.next() * ids.length)];
       sim.omen = { id, t: sim.hasRelic('omenbell') ? 32 : 20, acc: 0 };
       sim.events.push({ t: 'announce', key: 'omen.' + id, tone: id === 'deepdark' || id === 'hunt' ? 'warn' : 'good' });

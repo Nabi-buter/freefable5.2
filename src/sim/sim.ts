@@ -13,7 +13,7 @@ import { makeChestPending, makeLevelPending, makeMerchantPending, makeRelicPendi
 import { castSkill, updateSkill } from './skills';
 
 /** timed events during a run */
-export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness' | 'hunt';
+export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness' | 'hunt' | 'wildfire';
 
 export interface RunConfig {
   seed: number;
@@ -692,6 +692,9 @@ export class Sim {
     }
     if (e.burnT > 0 && this.hasRelic('emberbloom')) {
       this.blasts.push({ x: e.x, z: e.z, r: 2.8, dmg: 14 + e.maxHp * 0.18, w: null, kb: 3, burn: 0, c: 0xff8a3c });
+    } else if (this.omen?.id === 'wildfire' && !e.boss && this.rng.next() < 0.35) {
+      // Wildfire: the fallen catch and burst, and the burst can catch the next
+      this.blasts.push({ x: e.x, z: e.z, r: 2.6, dmg: 10 + e.maxHp * 0.25, w: null, kb: 2, burn: 0, c: 0xff6a2a });
     }
     if (this.hasRelic('bloodember') && this.rng.next() < 0.07) this.heal(1, true);
     if (this.hasRelic('graveedge') && this.lastHitW && CLOSE_WEAPONS.includes(this.lastHitW) && this.rng.next() < 0.25) this.heal(0.5, true);

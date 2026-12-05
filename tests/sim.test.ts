@@ -281,6 +281,28 @@ describe('simulation', () => {
     expect(s1 / s0).toBeCloseTo(1.35, 2);
     expect(e1).toBeCloseTo(e0, 5);
   });
+  it('wildfire turns kills into chaining bursts', () => {
+    const run = (wild: boolean) => {
+      const sim = new Sim({ seed: 33, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+      if (wild) sim.omen = { id: 'wildfire', t: 20, acc: 0 };
+      const p = sim.player;
+      const pack = [];
+      for (let i = 0; i < 40; i++) pack.push(sim.spawnEnemy('skitter', p.x + 12 + (i % 8) * 0.9, p.z + Math.floor(i / 8) * 0.9, false, 1));
+      for (const e of pack) e.spawn = 1;
+      (sim as unknown as { grid: { rebuild(l: unknown[]): void } }).grid.rebuild(sim.enemies);
+      sim.events.length = 0;
+      for (let i = 0; i < 8; i++) {
+        sim.applyDamage(pack[i * 5], 1e6, null, false);
+        sim.flushBlasts();
+      }
+      return { dead: pack.filter((e) => !e.alive).length, booms: sim.events.filter((e) => e.t === 'explode').length };
+    };
+    const calm = run(false), wild = run(true);
+    expect(calm.booms).toBe(0);
+    expect(calm.dead).toBe(8);
+    expect(wild.booms).toBeGreaterThan(0);
+    expect(wild.dead).toBeGreaterThan(8);
+  });
   it('a warding elite halves the damage its pack takes until it falls', () => {
     const sim = new Sim({ seed: 32, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     sim.player.st.crit = 0;
