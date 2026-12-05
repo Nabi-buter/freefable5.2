@@ -477,6 +477,17 @@ describe('simulation', () => {
     expect(save.achievements.offerer).toBeTruthy();
     expect(save.achievements.blessed).toBeTruthy();
   });
+  it('Lodestar draws every far ember in', () => {
+    const sim = new Sim({ seed: 17, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const p = sim.player;
+    sim.dropXp(p.x + 30, p.z, 5);
+    const far = sim.pickups.filter((k) => k.alive && k.kind === 'xp');
+    expect(far.length).toBeGreaterThan(0);
+    sim.omen = { id: 'lodestar', t: 20, acc: 0 };
+    sim.dir.graceT = 0;
+    sim.step(0.05, { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false });
+    expect(far.every((k) => k.pull || !k.alive)).toBe(true);
+  });
   it('kills under Wildfire are counted for the spreading-flame achievement', () => {
     const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const e = sim.spawnEnemy('skitter', sim.player.x + 10, sim.player.z, false, 1);

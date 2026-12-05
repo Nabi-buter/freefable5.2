@@ -252,6 +252,8 @@ const S: Record<string, Pair> = {
   'omen.hunt.short': ['사냥의 달', "Hunter's Moon"],
   'omen.hunt': ['징조 — 사냥의 달: 정예 셋이 한꺼번에 다가옵니다. 20초 안에 쓰러뜨린 정예는 상자를 하나 더 남깁니다', "Omen — Hunter's Moon: three elites close in at once. Each one felled within 20s leaves an extra chest"],
   'omen.stillness.short': ['고요한 밤', 'Stillness'],
+  'omen.lodestar.short': ['자력의 밤', 'Lodestar'],
+  'omen.lodestar': ['징조 — 자력의 밤: 20초간 섬의 모든 불씨가 당신에게 흘러오고 불씨 1.25배', 'Omen — Lodestar: for 20s every ember on the island flows to you, embers x1.25'],
   'omen.wildfire.short': ['들불', 'Wildfire'],
   'omen.wildfire': ['징조 — 들불: 20초간 쓰러진 적이 터지며 주변 적에게 불길이 번집니다', 'Omen — Wildfire: for 20s the fallen burst, and the flames leap to their neighbours'],
   'omen.tailwind': ['징조 — 순풍: 20초간 이동 속도 +20%, 공격 속도 +25%', 'Omen — Tailwind: +20% move speed and +25% attack speed for 20s'],

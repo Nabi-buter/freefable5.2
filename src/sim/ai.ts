@@ -140,6 +140,14 @@ export function updateDirector(sim: Sim, dt: number) {
         sim.zones.push({ id: sim.id(), kind: 'meteor', x, z, r: 3, t: 0, dur: 0.7, dmg: 40 + I * 9, tick: 0, hostile: false, weapon: null, evolved: false, dx: 0, dz: 0, len: 0, alive: true });
       }
     }
+    if (sim.omen.id === 'lodestar') {
+      // Lodestar: every ember and cinder on the island keeps flowing to you
+      sim.omen.acc -= dt;
+      if (sim.omen.acc <= 0) {
+        sim.omen.acc = 1;
+        for (const o of sim.pickups) if (o.alive && (o.kind === 'xp' || o.kind === 'cinder')) o.pull = true;
+      }
+    }
     if (sim.omen.t <= 0) sim.omen = null;
   } else if (!sim.boss && sim.stats.loops === 0) {
     d.omenT -= dt;
@@ -150,6 +158,7 @@ export function updateDirector(sim: Sim, dt: number) {
       // the Hunter's Moon only once the build can answer it
       if (sim.time > 540 && sim.stats.beacons >= 2) ids.push('hunt');
       if (sim.time > 240) ids.push('wildfire');
+      ids.push('lodestar');
       const id = ids[Math.floor(sim.rng.next() * ids.length)];
       sim.omen = { id, t: sim.hasRelic('omenbell') ? 32 : 20, acc: 0 };
       sim.events.push({ t: 'announce', key: 'omen.' + id, tone: id === 'deepdark' || id === 'hunt' ? 'warn' : 'good' });

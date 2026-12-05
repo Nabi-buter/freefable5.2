@@ -13,7 +13,7 @@ import { makeChestPending, makeLevelPending, makeMerchantPending, makeRelicPendi
 import { castSkill, updateSkill } from './skills';
 
 /** timed events during a run */
-export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness' | 'hunt' | 'wildfire';
+export type OmenId = 'golden' | 'deepdark' | 'starfall' | 'tailwind' | 'stillness' | 'hunt' | 'wildfire' | 'lodestar';
 
 export interface RunConfig {
   seed: number;
@@ -772,7 +772,7 @@ export class Sim {
   }
 
   dropXp(x: number, z: number, v: number) {
-    if (this.omen) v *= this.omen.id === 'golden' ? 2 : this.omen.id === 'deepdark' ? 1.5 : this.omen.id === 'stillness' ? 0.8 : 1;
+    if (this.omen) v *= this.omen.id === 'golden' ? 2 : this.omen.id === 'lodestar' ? 1.25 : this.omen.id === 'deepdark' ? 1.5 : this.omen.id === 'stillness' ? 0.8 : 1;
     if (this.xpCount > 420) {
       // merge into an existing gem to bound entity count
       for (let tries = 0; tries < 6; tries++) {

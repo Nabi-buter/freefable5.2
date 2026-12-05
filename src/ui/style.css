@@ -279,6 +279,7 @@ input[type='range']::-moz-range-thumb { width: 1.2em; height: 1.2em; border-radi
 .omen.tailwind { color: #9dffcf; border-color: rgba(157, 255, 207, 0.6); }
 .omen.hunt { color: #ff9a5a; border-color: rgba(255, 154, 90, 0.6); }
 .omen.stillness { color: #a8c8ff; border-color: rgba(168, 200, 255, 0.6); }
+.omen.lodestar { color: #7fd4ff; border-color: rgba(127, 212, 255, 0.6); }
 .omen.wildfire { color: #ff7a3a; border-color: rgba(255, 122, 58, 0.6); }
 .about { padding: 0.9em 1.1em; border-radius: 0.8em; background: rgba(18, 22, 48, 0.55); border: 1px solid var(--line); color: var(--dim); line-height: 1.6; font-size: 0.9em; margin-bottom: 0.45em; }
 .about small { color: var(--mute); font-size: 0.85em; }
