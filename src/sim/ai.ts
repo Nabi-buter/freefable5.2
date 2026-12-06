@@ -937,7 +937,7 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
             if (idx === waves && k === 0) continue;
             const a = a0 + (k / n) * Math.PI * 2;
             const d = idx === waves ? 2.5 : 6;
-            bossHazard(sim, hz, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 1.1 + k * 0.08, hz === 'frost' ? e.dmg * 0.35 : e.dmg * 0.3);
+            bossHazard(sim, hz, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 1.1 + k * 0.08, e.dmg * 0.3);
           }
         }
       }
@@ -952,7 +952,7 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
 
 function bossHazard(sim: Sim, kind: 'vent' | 'frost' | 'spore' | 'storm' | 'tide', x: number, z: number, delay: number, dmg: number) {
   sim.zones.push({
-    id: sim.id(), kind, x, z, r: kind === 'vent' || kind === 'storm' ? 3.2 : kind === 'spore' ? 3.4 : kind === 'tide' ? 3.6 : 3.8, t: 0, dur: delay, dmg,
+    id: sim.id(), kind, x, z, r: kind === 'vent' || kind === 'storm' || kind === 'frost' ? 3.2 : kind === 'spore' ? 3.4 : kind === 'tide' ? 3.6 : 3.8, t: 0, dur: delay, dmg,
     tick: 0, hostile: true, src: sim.actor, weapon: null, evolved: false, dx: kind === 'spore' ? 3 : 0, dz: 0, len: 0, alive: true,
   });
 }
