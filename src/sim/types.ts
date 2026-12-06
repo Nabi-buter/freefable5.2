@@ -319,6 +319,7 @@ export type SimEvent =
   | { t: 'charge'; x: number; z: number }
   | { t: 'revive'; x: number; z: number }
   | { t: 'veil'; x: number; z: number }
+  | { t: 'flutter'; x: number; z: number }
   | { t: 'death'; x: number; z: number }
   | { t: 'victory' }
   | { t: 'loop'; n: number }

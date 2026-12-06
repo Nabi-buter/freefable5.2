@@ -310,7 +310,7 @@ export function updateEnemies(sim: Sim, dt: number) {
                 e.tele = 1;
                 vx *= 0.1;
                 vz *= 0.1;
-                if (e.c1 <= 0) { e.st = 2; e.c1 = 0.7; e.ax = nx; e.az = nz; }
+                if (e.c1 <= 0) { e.st = 2; e.c1 = 0.7; e.ax = nx; e.az = nz; sim.events.push({ t: 'flutter', x: e.x, z: e.z }); }
               } else {
                 e.tele = 0;
                 vx = e.ax * e.speed * 2.3;
