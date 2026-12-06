@@ -560,6 +560,8 @@ export class Sim {
   actor: string | undefined;
   /** enemy kind or `hz.<zone>` that last hurt the player — shown on the defeat screen */
   lastHurtBy = '';
+  /** damage taken per `source:attack` — for balance tools */
+  hurtBy: Record<string, number> = {};
 
   applyDamage(e: Enemy, d: number, w: WeaponId | null, crit: boolean, kb = 0, sx = 0, sz = 0, silent = false): number {
     if (!e.alive) return 0;
@@ -809,7 +811,7 @@ export class Sim {
     if (!quiet && got > 0.5) this.events.push({ t: 'heal', v: got });
   }
 
-  hurtPlayer(dmg: number, sx: number, sz: number, src?: string): boolean {
+  hurtPlayer(dmg: number, sx: number, sz: number, src?: string, how = 'hit'): boolean {
     const p = this.player;
     if (!p.alive || p.iframe > 0 || this.state !== 'playing' || this.endT >= 0) return false;
     // past the 18 minute mark the night turns lethal, so no vigil can stall forever
@@ -830,7 +832,11 @@ export class Sim {
     p.iframe = 0.55;
     p.hurtT = 0.35;
     this.stats.dmgTaken += d;
-    if (src) this.lastHurtBy = src;
+    if (src) {
+      this.lastHurtBy = src;
+      const k = src + ':' + how;
+      this.hurtBy[k] = (this.hurtBy[k] ?? 0) + d;
+    }
     this.events.push({ t: 'hurt', dmg: d, x: sx, z: sz });
     if (p.hp <= 0) {
       if (p.revives > 0) {

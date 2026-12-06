@@ -908,6 +908,8 @@ function updateEclipse(sim: Sim, e: Enemy, dt: number, dist: number, nx: number,
           const n = phase === 3 ? 5 : 4;
           const a0 = sim.rng.angle();
           for (let k = 0; k < n; k++) {
+            // the closing wave leaves one side open: a gap to walk out of, not a forced dash
+            if (idx === waves && k === 0) continue;
             const a = a0 + (k / n) * Math.PI * 2;
             const d = idx === waves ? 2.5 : 6;
             bossHazard(sim, hz, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 1.1 + k * 0.08, hz === 'frost' ? e.dmg * 0.35 : e.dmg * 0.3);

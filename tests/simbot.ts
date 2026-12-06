@@ -12,6 +12,7 @@ export interface BotResult {
   win: boolean;
   wildKills: number;
   killedBy: string;
+  hurtBy: Record<string, number>;
   time: number;
   level: number;
   kills: number;
@@ -180,6 +181,7 @@ export function runBot(seed: number, difficulty = 0, char: CharId = 'kindler', s
     loops: sim.stats.loops,
     wildKills: sim.stats.wildKills,
     killedBy: sim.state === 'dead' ? sim.lastHurtBy : '',
+    hurtBy: sim.hurtBy,
     wstats: p.weapons.map((w) => ({ id: w.id, dealt: w.dealt, owned: sim.time - (got[w.id] ?? 0), level: w.level })),
   };
 }
@@ -200,6 +202,7 @@ if (isMain) {
   let loops = 0;
   let total = 0;
   const killers: Record<string, number> = {};
+  const hurt: Record<string, number> = {};
   for (let i = 0; i < runs; i++) {
     const char = (charArg === 'all' ? CHAR_IDS[i % CHAR_IDS.length] : charArg) as CharId;
     const r = runBot(1000 + i * 7919, diff, char, skill, endless ? 3600 : 1500, runs === 1, biome, metaLevel, endless, alt, trial, gauntlet);
@@ -207,11 +210,16 @@ if (isMain) {
     loops += r.loops;
     total += r.time;
     if (r.killedBy) killers[r.killedBy] = (killers[r.killedBy] ?? 0) + 1;
+    for (const [k, v] of Object.entries(r.hurtBy)) hurt[k] = (hurt[k] ?? 0) + v;
     console.log(`#${i} ${char} ${r.win ? 'WIN ' : 'LOSS'}${r.killedBy ? ` by=${r.killedBy}` : ''} t=${(r.time / 60).toFixed(1)}m lvl=${r.level} kills=${r.kills} beacons=${r.beacons} minHp=${(r.hpLow * 100).toFixed(0)}% lateHp=${(r.hpLowLate * 100).toFixed(0)}% loops=${r.loops} maxEn=${r.maxEnemies} step=${r.stepMs.toFixed(3)}ms`);
     console.log('   ' + r.weapons);
     if (runs <= 3 && runs !== 1) r.log.forEach((l) => console.log(l));
   }
   const ks = Object.entries(killers).sort((a, b) => b[1] - a[1]);
+  if (process.env.HURT) {
+    const tot = Object.values(hurt).reduce((a, b) => a + b, 0) || 1;
+    console.log('damage taken: ' + Object.entries(hurt).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${k} ${(v / tot * 100).toFixed(1)}%`).join(', '));
+  }
   if (ks.length) console.log('felled by: ' + ks.map(([k, n]) => `${k} ${n}`).join(', '));
   console.log(`wins ${wins}/${runs}  avg ${(total / runs / 60).toFixed(1)}m${endless ? `  avg loops ${(loops / runs).toFixed(2)}` : ''}`);
 }

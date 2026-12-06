@@ -647,7 +647,7 @@ export function updateEProjs(sim: Sim, dt: number) {
     const dx = p.x - b.x, dz = p.z - b.z;
     const rr = b.r + 0.45;
     if (dx * dx + dz * dz < rr * rr) {
-      if (sim.hurtPlayer(b.dmg, b.x, b.z, b.src)) b.alive = false;
+      if (sim.hurtPlayer(b.dmg, b.x, b.z, b.src, 'shot' + b.kind)) b.alive = false;
       else if (p.dashT <= 0 && p.iframe <= 0) b.alive = false;
     }
   }
@@ -763,7 +763,7 @@ export function updateZones(sim: Sim, dt: number) {
           z.alive = false;
           sim.events.push({ t: 'explode', x: z.x, z: z.z, r: z.r, c: 0xb04aff, hostile: true });
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind);
+          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind, z.kind);
         }
         break;
       }
@@ -784,7 +784,7 @@ export function updateZones(sim: Sim, dt: number) {
             sim.burn(e, 8 + 2 * I, 3);
           }
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind);
+          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind, z.kind);
         }
         break;
       }
@@ -802,7 +802,7 @@ export function updateZones(sim: Sim, dt: number) {
             if (e.alive) sim.chill(e, 1.5);
           }
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind);
+          if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind, z.kind);
         }
         break;
       }
@@ -844,7 +844,7 @@ export function updateZones(sim: Sim, dt: number) {
             sim.applyDamage(e, (40 + 10 * I) * (e.boss ? 0.5 : 1), null, false, 0, 0, 0);
           }
           const dx = p.x - z.x, dz = p.z - z.z;
-          if (z.hostile && dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind);
+          if (z.hostile && dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind, z.kind);
         }
         break;
       }
@@ -863,7 +863,7 @@ export function updateZones(sim: Sim, dt: number) {
               if (e.alive) sim.chill(e, 0.8);
             }
             const dx = p.x - z.x, dz = p.z - z.z;
-            if (dx * dx + dz * dz < z.r * z.r) sim.hurtPlayer(z.dmg, p.x, p.z, z.src ?? 'hz.' + z.kind);
+            if (dx * dx + dz * dz < z.r * z.r) sim.hurtPlayer(z.dmg, p.x, p.z, z.src ?? 'hz.' + z.kind, z.kind);
           }
           if (z.len <= 0) z.alive = false;
           break;
@@ -890,7 +890,7 @@ export function updateZones(sim: Sim, dt: number) {
           }
           const dx = p.x - z.x, dz = p.z - z.z;
           if (dx * dx + dz * dz < (z.r + 0.3) * (z.r + 0.3)) {
-            if (sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind)) p.slowT = 2.4;
+            if (sim.hurtPlayer(z.dmg, z.x, z.z, z.src ?? 'hz.' + z.kind, z.kind)) p.slowT = z.src === 'eclipse' ? 1.2 : 2.4; // a long numb under the Eclipse's slams is a death sentence
           }
         }
         break;
