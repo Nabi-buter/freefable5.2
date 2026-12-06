@@ -528,6 +528,18 @@ describe('simulation', () => {
     finishRun(save, sim);
     expect(save.achievements.wildfire).toBeTruthy();
   });
+  it('lost runs tally their killer and the veil achievement unlocks', () => {
+    const save = defaultSave();
+    const sim = new Sim({ seed: 18, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    sim.lastHurtBy = 'wraith';
+    sim.state = 'dead';
+    sim.stats.veilBlocks = 25;
+    const sum = finishRun(save, sim);
+    expect(sum.killedBy).toBe('wraith');
+    expect(save.stats.felledBy?.wraith).toBe(1);
+    expect(save.history[0].by).toBe('wraith');
+    expect(save.achievements.veil).toBeTruthy();
+  });
   it('the merchant appears once and sells for this run\'s cinders', () => {
     const sim = new Sim({ seed: 16, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
     const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: true, dash: false };
@@ -582,6 +594,7 @@ describe('simulation', () => {
     expect(sim.hurtPlayer(20, p.x, p.z, 'shade')).toBe(true);
     expect(p.hp).toBe(hp);
     expect(sim.events.some((e) => e.t === 'veil')).toBe(true);
+    expect(sim.stats.veilBlocks).toBe(1);
     p.iframe = 0;
     sim.hurtPlayer(20, p.x, p.z, 'shade');
     expect(p.hp).toBeLessThan(hp);

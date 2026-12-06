@@ -781,7 +781,7 @@ export class UI {
       <div class="set-sec">${t('rec.bychar')}</div>
       <div class="statlist">${CHAR_IDS.map((c) => row(`${icon(c, 14)} ${t('c.' + c)}`, sv.chars.includes(c) ? fmtNum(st.winsByChar[c] ?? 0) : '🔒')).join('')}</div>
       <div class="set-sec">${t('rec.bybiome')}</div>
-      <div class="statlist">${BIOMES.map((b) => row(`${icon(BIOME_ICON[b], 14)} ${t('b.' + b)}`, sv.biomes.includes(b) ? fmtNum(st.winsByBiome[b] ?? 0) + (Array.isArray(st.endlessByBiome?.[b]) ? ` <small style="color:var(--violet)">· ${icon('reroll', 11)}${st.endlessByBiome![b]![0]}</small>` : '') : '🔒')).join('')}</div>`;
+      <div class="statlist">${BIOMES.map((b) => row(`${icon(BIOME_ICON[b], 14)} ${t('b.' + b)}`, sv.biomes.includes(b) ? fmtNum(st.winsByBiome[b] ?? 0) + (Array.isArray(st.endlessByBiome?.[b]) ? ` <small style="color:var(--violet)">· ${icon('reroll', 11)}${st.endlessByBiome![b]![0]}</small>` : '') : '🔒')).join('')}</div>${this.felledHtml(row)}`;
     } else {
       const item = (ic: string, color: string, name: string, desc: string, extra = '') => `<div class="mcard" style="--c:${color}"><span class="pic">${icon(ic, 22)}</span><div class="body"><div class="nm">${name}</div><div class="ds">${desc}</div>${extra}</div></div>`;
       const sec = (label: string) => `<div class="set-sec" style="grid-column:1/-1">${label}</div>`;
@@ -1504,6 +1504,15 @@ export class UI {
   /** one quiet line under the cinder total: what it was made of */
   private killerName(by: string): string {
     return t(by.startsWith('hz.') ? by : 'e.' + by);
+  }
+
+  /** the five things that ended the most runs, for the stats tab */
+  private felledHtml(row: (k: string, v: string) => string): string {
+    const fb = this.save.stats.felledBy;
+    if (!fb || typeof fb !== 'object') return '';
+    const top = Object.entries(fb).filter(([k, n]) => typeof n === 'number' && n > 0 && (k.startsWith('hz.') ? has(k) : has('e.' + k))).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!top.length) return '';
+    return `<div class="set-sec">${t('rec.felled')}</div><div class="statlist">${top.map(([k, n]) => row(`${icon('skull', 14)} ${this.killerName(k)}`, fmtNum(n))).join('')}</div>`;
   }
 
   /** one line of advice for whatever ended the run */

@@ -333,6 +333,8 @@ export interface RunStats {
   kills: number;
   /** kills made while the Wildfire omen burns */
   wildKills: number;
+  /** blows swallowed by the Ember Veil */
+  veilBlocks: number;
   eliteKills: number;
   dmgDealt: number;
   dmgTaken: number;

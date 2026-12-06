@@ -146,7 +146,7 @@ export class Sim {
   events: SimEvent[] = [];
   pending: Pending[] = [];
   blasts: Blast[] = [];
-  stats: RunStats = { kills: 0, wildKills: 0, eliteKills: 0, dmgDealt: 0, dmgTaken: 0, cinders: 0, beacons: 0, bossKilled: false, loops: 0, maxCombo: 0, healed: 0 };
+  stats: RunStats = { kills: 0, wildKills: 0, veilBlocks: 0, eliteKills: 0, dmgDealt: 0, dmgTaken: 0, cinders: 0, beacons: 0, bossKilled: false, loops: 0, maxCombo: 0, healed: 0 };
   boss: Enemy | null = null;
   dir: DirectorState;
   banished = new Set<string>();
@@ -819,6 +819,7 @@ export class Sim {
     if (p.veilT <= 0 && this.hasRelic('veil')) {
       // Ember Veil: the blow breaks on the veil instead
       p.veilT = 9;
+      this.stats.veilBlocks++;
       p.iframe = 0.55;
       this.events.push({ t: 'veil', x: p.x, z: p.z });
       this.events.push({ t: 'nova', x: p.x, z: p.z, r: 2.4, c: 0xffe6a8 });

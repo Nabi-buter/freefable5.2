@@ -48,6 +48,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'offerer', reward: 100 },
   { id: 'blessed', reward: 80 },
   { id: 'wildfire', reward: 60 },
+  { id: 'veil', reward: 40 },
 ];
 
 export interface RunSummary {
@@ -116,6 +117,10 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
     const cur = rec[b];
     const ok = Array.isArray(cur) && cur.length === 2;
     if (!ok || sim.stats.loops > cur[0] || (sim.stats.loops === cur[0] && sim.time > cur[1])) rec[b] = [sim.stats.loops, Math.round(sim.time)];
+  }
+  if (!win && sim.lastHurtBy) {
+    const fb = st.felledBy && typeof st.felledBy === 'object' ? st.felledBy : (st.felledBy = {});
+    fb[sim.lastHurtBy] = (Number(fb[sim.lastHurtBy]) || 0) + 1;
   }
   let newBest = false;
   let unlockedDiff = -1;
@@ -226,6 +231,7 @@ export function finishRun(save: SaveData, sim: Sim, daily = false): RunSummary {
   ach('relics10', p.relics.length >= 10);
   ach('offerer', (st.offerings ?? 0) >= 10);
   ach('wildfire', sim.stats.wildKills >= 300);
+  ach('veil', sim.stats.veilBlocks >= 25);
   ach('blessed', fullWin && (sim.cfg.offerings?.length ?? 0) >= 2);
   ach('allbiomes', (['ashwood', 'frostmere', 'emberwaste', 'gloommire', 'stormcrag', 'drowned'] as BiomeId[]).every((b) => (st.winsByBiome[b] ?? 0) > 0));
   save.cinders += bonus;

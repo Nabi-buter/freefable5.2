@@ -69,6 +69,8 @@ export interface LifetimeStats {
   bestGauntlet?: number;
   /** best endless run per region: [loops, seconds] — late regions bite harder, so each keeps its own record */
   endlessByBiome?: Partial<Record<BiomeId, [number, number]>>;
+  /** lost runs by what landed the final blow (enemy kind or `hz.<zone>`) */
+  felledBy?: Record<string, number>;
 }
 
 export interface RunRecord {
