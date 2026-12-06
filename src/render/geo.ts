@@ -133,6 +133,21 @@ export function geoStormling(): THREE.BufferGeometry {
   return merge(parts);
 }
 
+export function geoMoth(): THREE.BufferGeometry {
+  // a dusky moth with pale, faintly glowing wings, drawn to the lantern
+  const body = 0x4a3a2a, wing = 0xe8cf98, eye = 0xffe08a;
+  return merge([
+    part(sph(0.16, 6, 4), body, { pos: [0, 0, 0], scl: [2.1, 0.9, 0.9], jitter: 0.12 }),
+    part(sph(0.12, 6, 4), body, { pos: [0.32, 0.03, 0] }),
+    part(sph(0.04, 4, 3), eye, { pos: [0.42, 0.07, 0.07], glow: 3 }),
+    part(sph(0.04, 4, 3), eye, { pos: [0.42, 0.07, -0.07], glow: 3 }),
+    part(box(0.42, 0.02, 0.62), wing, { pos: [0.05, 0.04, 0.38], rot: [0.25, 0, 0], glow: 0.55, jitter: 0.1 }),
+    part(box(0.42, 0.02, 0.62), wing, { pos: [0.05, 0.04, -0.38], rot: [-0.25, 0, 0], glow: 0.55, jitter: 0.1 }),
+    part(box(0.28, 0.02, 0.4), wing, { pos: [-0.24, 0.02, 0.26], rot: [0.2, 0.4, 0], glow: 0.45 }),
+    part(box(0.28, 0.02, 0.4), wing, { pos: [-0.24, 0.02, -0.26], rot: [-0.2, -0.4, 0], glow: 0.45 }),
+  ]);
+}
+
 export function geoThief(): THREE.BufferGeometry {
   const cloak = 0x3a2a4a, dark = 0x1c1426, sack = 0x6a4a2a, glow = 0xffc04a;
   return merge([

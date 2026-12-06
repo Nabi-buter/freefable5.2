@@ -605,6 +605,18 @@ describe('simulation', () => {
     sim.hurtPlayer(20, p.x, p.z, 'shade');
     expect(p.hp).toBe(hp2);
   });
+  it('the Lantern Moth circles, shivers, then dives', () => {
+    const sim = new Sim({ seed: 25, char: 'kindler', difficulty: 0, biome: 'ashwood', meta: {} });
+    const input = { mx: 0, mz: 0, aimX: 1, aimZ: 0, autoAim: false, dash: false };
+    sim.dir.graceT = 99;
+    sim.player.weapons.length = 0;
+    const p = sim.player;
+    const m = sim.spawnEnemy('moth', p.x + 4.5, p.z, false, 1);
+    const seen = new Set<number>();
+    for (let i = 0; i < 400 && m.alive; i++) { p.iframe = 1; sim.step(1 / 60, input); seen.add(m.st); }
+    expect(seen.has(1)).toBe(true);
+    expect(seen.has(2)).toBe(true);
+  });
   it('runs every character', () => {
     for (const c of ['stormcaller', 'warden', 'frostweaver', 'ashwalker', 'stargazer'] as const) {
       const r = runBot(77, 1, c, 0.6, 90);

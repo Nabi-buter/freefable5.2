@@ -64,7 +64,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
     props: [['rock', 5], ['stump', 2], ['shroom', 2], ['crystal', 1]],
     treeDensity: 0.68,
     hill: 1,
-    enemyHp: 1, enemySpeed: 1, enemyDmg: 1, cinder: 1, weights: {}, hazard: 'none',
+    enemyHp: 1, enemySpeed: 1, enemyDmg: 1, cinder: 1, weights: { shieldbearer: 0.7 }, hazard: 'none',
   },
   frostmere: {
     id: 'frostmere',

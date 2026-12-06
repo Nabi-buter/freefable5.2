@@ -179,11 +179,11 @@ interface KindRender {
   cap: number;
 }
 
-const CAPS: Record<EnemyKind, number> = { shade: 460, skitter: 460, brute: 200, spitter: 200, wraith: 220, bomber: 220, husk: 200, rime: 160, worm: 160, sporecap: 180, thief: 40, stormling: 160, tidecaller: 140, shieldbearer: 120, mender: 60, herald: 10, eclipse: 2 };
+const CAPS: Record<EnemyKind, number> = { shade: 460, skitter: 460, brute: 200, spitter: 200, wraith: 220, bomber: 220, husk: 200, rime: 160, worm: 160, sporecap: 180, thief: 40, stormling: 160, tidecaller: 140, shieldbearer: 120, mender: 60, moth: 200, herald: 10, eclipse: 2 };
 /** colour of each kind's glow, used for death sparks */
 export const KIND_COLOR: Record<EnemyKind, [number, number, number]> = {
   shade: [1.0, 0.25, 0.5], skitter: [0.6, 1.0, 0.35], brute: [1.0, 0.55, 0.15], spitter: [0.65, 1.0, 0.25], wraith: [0.4, 0.95, 1.0],
-  bomber: [1.0, 0.25, 0.4], husk: [1.0, 0.82, 0.3], rime: [0.55, 0.92, 1.0], worm: [1.0, 0.5, 0.18], sporecap: [0.6, 1.0, 0.55], thief: [1.0, 0.75, 0.3], stormling: [0.75, 0.88, 1.0], tidecaller: [0.35, 1.0, 0.9], shieldbearer: [1.0, 0.8, 0.4], mender: [0.5, 1.0, 0.6], herald: [0.7, 0.3, 1.0], eclipse: [1.0, 0.4, 0.2],
+  bomber: [1.0, 0.25, 0.4], husk: [1.0, 0.82, 0.3], rime: [0.55, 0.92, 1.0], worm: [1.0, 0.5, 0.18], sporecap: [0.6, 1.0, 0.55], thief: [1.0, 0.75, 0.3], stormling: [0.75, 0.88, 1.0], tidecaller: [0.35, 1.0, 0.9], shieldbearer: [1.0, 0.8, 0.4], mender: [0.5, 1.0, 0.6], moth: [1.0, 0.85, 0.45], herald: [0.7, 0.3, 1.0], eclipse: [1.0, 0.4, 0.2],
 };
 
 const BOSS_TINT: Record<string, [number, number, number]> = {
@@ -225,7 +225,7 @@ export class EnemyRenderer {
     this.mat = makeWorldMat({ instFx: true });
     const builders: Record<EnemyKind, () => THREE.BufferGeometry> = {
       shade: G.geoShade, skitter: G.geoSkitter, brute: G.geoBrute, spitter: G.geoSpitter, wraith: G.geoWraith,
-      bomber: G.geoBomber, husk: G.geoHusk, rime: G.geoRime, worm: G.geoWorm, sporecap: G.geoSporecap, thief: G.geoThief, stormling: G.geoStormling, tidecaller: G.geoTidecaller, shieldbearer: G.geoShieldbearer, mender: G.geoMender, herald: () => G.geoHerald(biome), eclipse: G.geoEclipse,
+      bomber: G.geoBomber, husk: G.geoHusk, rime: G.geoRime, worm: G.geoWorm, sporecap: G.geoSporecap, thief: G.geoThief, stormling: G.geoStormling, tidecaller: G.geoTidecaller, shieldbearer: G.geoShieldbearer, mender: G.geoMender, moth: G.geoMoth, herald: () => G.geoHerald(biome), eclipse: G.geoEclipse,
     };
     for (const kind of ENEMY_KINDS) {
       const geo = builders[kind]();
@@ -339,6 +339,13 @@ export class EnemyRenderer {
               sx *= sw; sy *= sw * 1.04; sz *= sw;
             }
             break;
+          case 'moth': {
+            // flutter: bob, and the wings (spread along z) beat
+            y += 0.9 + Math.sin(tp * 1.3) * 0.25;
+            const beat = e.tele ? 24 : 13;
+            sz *= 0.45 + 0.55 * Math.abs(Math.sin(time * beat + e.seed * 9));
+            break;
+          }
           case 'stormling':
             y += 0.3 + Math.sin(tp * 0.7) * 0.2;
             if (e.tele) {

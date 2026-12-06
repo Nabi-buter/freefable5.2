@@ -32,6 +32,7 @@ const UNLOCKS: { kind: EnemyKind; at: number; w: number; only?: string }[] = [
   { kind: 'worm', at: 3.6, w: 1.5, only: 'emberwaste' },
   { kind: 'sporecap', at: 3.2, w: 2.3, only: 'gloommire' },
   { kind: 'stormling', at: 3.0, w: 2.4, only: 'stormcrag' },
+  { kind: 'moth', at: 1.2, w: 2.2, only: 'ashwood' },
   { kind: 'tidecaller', at: 3.2, w: 1.8, only: 'drowned' },
 ];
 
@@ -293,6 +294,30 @@ export function updateEnemies(sim: Sim, dt: number) {
             const w = Math.sin(e.t * 1.7 + e.seed * 40) * 0.28;
             vx = (nx - nz * w) * e.speed;
             vz = (nz + nx * w) * e.speed;
+            if (e.kind === 'moth') {
+              // circles the lantern, then shivers and dives straight at it
+              e.c1 -= dt * speedMul;
+              if (e.st === 0) {
+                if (dist < 6.5) {
+                  const dir = e.seed > 0.5 ? 1 : -1;
+                  const pull = dist > 3.6 ? 0.45 : -0.25;
+                  vx = (nx * pull - nz * dir) * e.speed * 0.95;
+                  vz = (nz * pull + nx * dir) * e.speed * 0.95;
+                  if (e.c1 <= 0) { e.st = 1; e.c1 = 0.4; }
+                } else if (e.c1 < 1.2) e.c1 = 1.2 + e.seed;
+              } else if (e.st === 1) {
+                // wind-up: hangs in the air, wings ablur
+                e.tele = 1;
+                vx *= 0.1;
+                vz *= 0.1;
+                if (e.c1 <= 0) { e.st = 2; e.c1 = 0.7; e.ax = nx; e.az = nz; }
+              } else {
+                e.tele = 0;
+                vx = e.ax * e.speed * 2.3;
+                vz = e.az * e.speed * 2.3;
+                if (e.c1 <= 0) { e.st = 0; e.c1 = 2.2 + e.seed * 1.5; }
+              }
+            }
             if (e.kind === 'stormling') {
               // hover in, crackle for a moment, then lash out with a bolt
               e.c1 -= dt * speedMul;

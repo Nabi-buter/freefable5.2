@@ -62,7 +62,7 @@ const META_COLOR: Record<MetaId, string> = {
 /** elite trait colours (match the health-bar tags drawn by the view) */
 const AFFIX_HEX: Record<number, string> = { 1: '#6cf2ff', 2: '#7dff9b', 3: '#ff6a5a', 4: '#ffe36b', 5: '#c8d2e6', 6: '#c6a2ff', 7: '#9fe8ff' };
 const ENEMY_COLOR: Record<string, string> = {
-  shade: '#ff4d86', skitter: '#9dff5a', brute: '#ff8a2a', spitter: '#a6ff3a', wraith: '#6cf2ff', bomber: '#ff3a6a', husk: '#ffd24a', rime: '#8fe0ff', worm: '#ff7a2a', sporecap: '#9cff8a', thief: '#ffc04a', mender: '#7dff9a', tidecaller: '#4fe0d0', stormling: '#bfe0ff', shieldbearer: '#c8a060', herald: '#b04aff', eclipse: '#ff5a3c',
+  shade: '#ff4d86', skitter: '#9dff5a', brute: '#ff8a2a', spitter: '#a6ff3a', wraith: '#6cf2ff', bomber: '#ff3a6a', husk: '#ffd24a', rime: '#8fe0ff', worm: '#ff7a2a', sporecap: '#9cff8a', thief: '#ffc04a', mender: '#7dff9a', moth: '#ffd98a', tidecaller: '#4fe0d0', stormling: '#bfe0ff', shieldbearer: '#c8a060', herald: '#b04aff', eclipse: '#ff5a3c',
 };
 
 export class UI {
