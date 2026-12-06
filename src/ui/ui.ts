@@ -4,7 +4,7 @@ import '@fontsource/cinzel/latin-900.css';
 import type { AudioEngine } from '../audio/audio';
 import { ALT_SKINS, CHAR_PRICE, GAUNTLET_SKIN, MASTERY_WINS, MAX_OFFERINGS, masteryOf, OFFERINGS, OFFERING_IDS, PACTS, PACT_IDS, type OfferingId, SKILLS, SYNERGIES, SYNERGY_IDS, SYNERGY_LEVEL, type PactId, type SkillId } from '../sim/defs';
 import { BIND_ACTIONS, DEFAULT_BINDS, DEFAULT_PAD, PAD_ACTIONS, isTouchPrimary, keyLabel, padLabel, type BindAction, type Input, type PadAction } from '../core/input';
-import { evoHint, fmtNum, fmtTime, getLang, passiveText, setLang, t, weaponLevelText, weaponName } from '../core/i18n';
+import { evoHint, fmtNum, fmtTime, getLang, has, passiveText, setLang, t, weaponLevelText, weaponName } from '../core/i18n';
 import { ACHIEVEMENTS, type RunSummary } from '../core/progress';
 import type { SaveStore } from '../core/save';
 import { DAILY_BONUS, dailyInfo } from '../core/daily';
@@ -1506,6 +1506,13 @@ export class UI {
     return t(by.startsWith('hz.') ? by : 'e.' + by);
   }
 
+  /** one line of advice for whatever ended the run */
+  private killerTip(by: string, biome: string): string {
+    if (has(`tip.${by}.${biome}`)) return t(`tip.${by}.${biome}`);
+    if (has('tip.' + by)) return t('tip.' + by);
+    return by.startsWith('hz.') ? '' : t(`e.${by}.d`);
+  }
+
   private cinderPartsHtml(sum: RunSummary): string {
     const c = sum.cinderParts;
     if (!c) return '';
@@ -1543,7 +1550,7 @@ export class UI {
           <div><div class="group-label">${t('result.weapons')}</div><div class="wbars">${bars}</div>
             <div class="statline" style="margin-top:0.9em"><span class="k">${t('result.dmg')}</span><span class="v">${fmtNum(sum.dmgDealt)}</span><span class="k">${t('result.combo')}</span><span class="v">×${fmtNum(sum.maxCombo)}</span>
               <span class="k">${t('setup.skill')}</span><span class="v">${icon(sum.skill, 15)} ${t('sk.' + sum.skill)}${sum.awakening ? ` · ${t('aw.' + sum.awakening)}` : ''}</span>
-              ${sum.killedBy ? `<span class="k">${t('result.killer')}</span><span class="v killer">${this.killerName(sum.killedBy)}</span>` : ''}
+              ${sum.killedBy ? `<span class="k">${t('result.killer')}</span><span class="v killer">${this.killerName(sum.killedBy)}</span><span class="killer-tip">${icon('info', 13)}${this.killerTip(sum.killedBy, sum.biome)}</span>` : ''}
               ${sum.synergies.length ? `<span class="k">${t('syn.title')}</span><span class="v">${sum.synergies.map((id) => t('syn.' + id)).join(', ')}</span>` : ''}</div></div>
           <div class="rewards"><div class="reward-big"><span>${t('result.cinders')}</span><b>${icon('cinder', 22)}<span data-count="${sum.cinders + sum.bonus + sum.dailyBonus}">0</span></b></div>${this.cinderPartsHtml(sum)}${unlocks.join('')}</div>
         </div>

@@ -177,6 +177,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .statline .k { color: var(--mute); font-size: 0.86em; }
 .statline .v { display: flex; align-items: center; gap: 0.5em; font-weight: 600; }
 .statline .v.killer { color: #ff8f80; }
+.killer-tip { grid-column: 1 / -1; font-size: 0.8em; color: var(--mute); line-height: 1.45; margin-top: -0.15em; }
+.killer-tip .ic { vertical-align: -0.15em; margin-right: 0.4em; color: #ff8f80; }
 .meter { height: 0.5em; flex: 1; max-width: 12em; border-radius: 1em; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 1em; background: linear-gradient(90deg, var(--ember), var(--amber-hot)); }
 .foot { width: 100%; max-width: 72em; display: flex; gap: 0.8em; justify-content: space-between; padding: 1.1em 1.6em 1.6em; }
